@@ -18,6 +18,7 @@ An interactive [Streamlit](https://streamlit.io) flashcard app for practising cl
 - Filter by exam (section), shuffle with an optional seed for a repeatable order
 - Single-answer and multi-select questions, with answers shuffled per card
 - Explanations for correct and incorrect choices (where the dataset has them)
+- **AI detailed explanations (Gemini + Supabase Storage)**: automatically generates and stores a detailed explanation when you miss a question (reusing cached explanations if already saved), lets you generate explanations on demand after a correct answer, and includes an **Explanations** navbar section to browse saved explanations by exam selection
 - Overall and last-10 accuracy, a progress bar, and jump-to-question
 - Keyboard shortcuts: **N** next, **P** previous
 - Light and dark mode (follows your system setting)
@@ -32,10 +33,13 @@ cd cloud-certification-dumps
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+cp .env.example .env             # Fill in GEMINI_API_KEY and SUPABASE_SECRET_KEY
 streamlit run main.py
 ```
 
 The app opens at http://localhost:8501.
+
+For Streamlit Community Cloud, add the keys from `.streamlit/secrets.toml.example` under **App Settings -> Secrets**. Explanations are persisted in the shared Supabase project's `default` storage bucket under the `cloud-certification-dumps/` prefix.
 
 You can also open the repo in GitHub Codespaces or a VS Code Dev Container: the app starts on its own (see `.devcontainer/`).
 
