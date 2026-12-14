@@ -208,16 +208,16 @@
       },
       {
         "text": "Add a tag to the instances in the cluster with the following command:gcloud compute instances add-tags INSTANCE --tags enable --autoscaling max-nodes-10",
-        "isCorrect": true,
-        "explanation": "https://cloud.google.com/kubernetes-engine/docs/concepts/cluster- autoscaler\nCluster autoscaling\n--enable-autoscaling\nEnables autoscaling for a node pool.\nEnables autoscaling in the node pool specified by --node-pool or the default node pool if -- node-pool is not provided.\nWhere:\n--max-nodes=MAX_NODES\nMaximum number of nodes in the node pool.\nMaximum number of nodes to which the node pool specified by --node-pool (or default node pool if unspecified) can scale."
-      },
-      {
-        "text": "Update the existing Container Engine cluster with the following command:gcloud alpha container clusters update mycluster --enable-autoscaling --min-nodes=1\n-- max-nodes=10",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "Create a new Container Engine cluster with the following command:gcloud alpha container clusters create mycluster --enable-autocaling --min-nodes=1 --max-\nnodes=10and redeploy your application.",
+        "text": "Update the existing Container Engine cluster with the following command: gcloud alpha container clusters update mycluster --enable-autoscaling --min-nodes=1 --max-nodes=10",
+        "isCorrect": true,
+        "explanation": "https://cloud.google.com/kubernetes-engine/docs/concepts/cluster- autoscaler\nCluster autoscaling\n--enable-autoscaling\nEnables autoscaling for a node pool.\nEnables autoscaling in the node pool specified by --node-pool or the default node pool if -- node-pool is not provided.\nWhere:\n--max-nodes=MAX_NODES\nMaximum number of nodes in the node pool.\nMaximum number of nodes to which the node pool specified by --node-pool (or default node pool if unspecified) can scale."
+      },
+      {
+        "text": "Create a new Container Engine cluster with the following command: gcloud alpha container clusters create mycluster --enable-autoscaling --min-nodes=1 --max-nodes=10 and redeploy your application.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -387,7 +387,7 @@
         "explanation": ""
       },
       {
-        "text": "Insert the KPIs into Cloud Datastore entities, and run ad hoc analysis and visualizations of them inCloud Datala",
+        "text": "Insert the KPIs into Cloud Datastore entities, and run ad hoc analysis and visualizations of them in Cloud Datalab.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -448,14 +448,9 @@
         "explanation": ""
       },
       {
-        "text": "Mount a Local SSD volume as the backup locatio",
+        "text": "Mount a Local SSD volume as the backup location. After the backup is complete, use gsutil to move the backup to Google Cloud Storage.",
         "isCorrect": true,
         "explanation": "https://cloud.google.com/compute/docs/instances/sql-server/best-practices"
-      },
-      {
-        "text": "After the backup is complete, use gsutil to move the backup to Google Cloud Storage.",
-        "isCorrect": false,
-        "explanation": ""
       },
       {
         "text": "Use gcsfuse to mount a Google Cloud Storage bucket as a volume directly on the instance and write backups to the mounted location using mysqldump",
@@ -544,7 +539,7 @@
   },
   {
     "question_id": "gcp-pca-0017",
-    "prompt": "One of the developers on your team deployed their application in Google Container Engine with the Dockerfile below. They report that their application deployments are taking too long.\nYou want to optimize this Dockerfile for faster deployment times without adversely affecting the app’s functionality.\nWhich two actions should you take? Choose 2 answers.",
+    "prompt": "One of the developers on your team deployed their application in Google Container Engine with the Dockerfile below. They report that their application deployments are taking too long.\n\n```dockerfile\nFROM ubuntu:16.04\nRUN apt-get update && apt-get install -y python python-pip\nADD . /app\nWORKDIR /app\nRUN pip install -r requirements.txt\nCMD [\"python\", \"app.py\"]\n```\n\nYou want to optimize this Dockerfile for faster deployment times without adversely affecting the app's functionality.\nWhich two actions should you take? Choose 2 answers.",
     "answers": [
       {
         "text": "Remove Python after running pip.",
@@ -1001,12 +996,7 @@
         "explanation": ""
       },
       {
-        "text": "Replicate the static content in a Cloud Storage bucke",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Point CloudCDN toward a load balancer on that bucket.",
+        "text": "Replicate the static content in a Cloud Storage bucket. Point Cloud CDN toward a load balancer on that bucket.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -1204,12 +1194,7 @@
         "explanation": "https://cloud.google.com/vpn/docs/how-to/creating-static-vpns"
       },
       {
-        "text": "Deploy Cloud VPN Gateway in each regio",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Ensure that each region has at least one VPN tunnel to the on-premises peer gateway.",
+        "text": "Deploy Cloud VPN Gateway in each region. Ensure that each region has at least one VPN tunnel to the on-premises peer gateway.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -1633,12 +1618,12 @@
     "prompt": "You want to automate the creation of a managed instance group and a startup script to install the OS package dependencies. You want to minimize the startup time for VMs in the instance group.\nWhat should you do?",
     "answers": [
       {
-        "text": "Use Terraform to create the managed instance group and a startup script to install the OS packagedependencies.",
+        "text": "Use Terraform to create the managed instance group and a startup script to install the OS package dependencies.",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "Create a custom VM image with all OS package dependencie",
+        "text": "Create a custom VM image with all OS package dependencies.",
         "isCorrect": true,
         "explanation": "\"Custom images are more deterministic and start more quickly than instances with startup scripts. However, startup scripts are more flexible and let you update the apps and settings in your instances more easily.\" https://cloud.google.com/compute/docs/instance- templates/create-instance-\ntemplates#using_custom_or_public_images_in_your_instance_templates"
       },
@@ -2178,7 +2163,7 @@
   },
   {
     "question_id": "gcp-pca-0065",
-    "prompt": "Your company pushes batches of sensitive transaction data from its application server VMs to Cloud Pub/Sub for processing and storage. What is the Google-\nrecommended way for your application to authenticate to the required Google Cloud services?",
+    "prompt": "Your company pushes batches of sensitive transaction data from its application server VMs to Cloud Pub/Sub for processing and storage. What is the Google-recommended way for your application to authenticate to the required Google Cloud services?",
     "answers": [
       {
         "text": "Ensure that VM service accounts are granted the appropriate Cloud Pub/Sub IAM roles.",
@@ -2376,7 +2361,7 @@
   },
   {
     "question_id": "gcp-pca-0071",
-    "prompt": "Your company has just recently activated Cloud Identity to manage users. The Google Cloud Organization has been configured as wed. The security learn needs to secure protects that will be part of the Organization. They want to prohibit IAM users outside the domain from gaining permissions from now on. What should they do?",
+    "prompt": "Your company has just recently activated Cloud Identity to manage users. The Google Cloud Organization has been configured as well. The security team needs to secure projects that will be part of the Organization. They want to prohibit IAM users outside the domain from gaining permissions from now on. What should they do?",
     "answers": [
       {
         "text": "Configure an organization policy to restrict identities by domain",
@@ -2389,12 +2374,12 @@
         "explanation": ""
       },
       {
-        "text": "Configure Cloud Scheduler o trigger a Cloud Function every hour that removes all users that don't belong to the Cloud identity domain from all projects.",
+        "text": "Configure Cloud Scheduler to trigger a Cloud Function every hour that removes all users that don't belong to the Cloud Identity domain from all projects.",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "Create a technical user (e g . crawler@yourdomain com), and give it the protect owner rote at root organization level Write a bash script that• Lists all me IAM\nrules of all projects within the organization• Deletes all users that do not belong to the company domainCreate a Compute Engine instance m a project within the\nOrganization and configure gcloud to be executed with technical user credentials Configure a cron job that executes the bash script every hour.",
+        "text": "Create a technical user (e.g., crawler@yourdomain.com) with the Project Owner role at the root organization level. Write a bash script that lists all IAM rules of all projects within the organization and deletes all users outside the company domain, and configure a cron job on a Compute Engine instance to run the script every hour.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -2686,7 +2671,7 @@
         "explanation": ""
       },
       {
-        "text": "Create a second GKE cluster in asia-southeast1, and expose both API’s using a Service oftype Load Balance",
+        "text": "Create a second GKE cluster in asia-southeast1, and expose both APIs using a Service of type LoadBalancer.",
         "isCorrect": false,
         "explanation": ""
       },
@@ -2697,13 +2682,13 @@
       },
       {
         "text": "Increase the memory and CPU allocated to the application in the cluster",
-        "isCorrect": true,
-        "explanation": "https://cloud.google.com/kubernetes-engine/docs/concepts/multi-cluster- ingress#how_works https://github.com/GoogleCloudPlatform/k8s-multicluster-ingress https://cloud.google.com/blog/products/gcp/how-to-deploy-geographically-distributed-services-on-\nkubernetes-engine-with-kubemci"
+        "isCorrect": false,
+        "explanation": ""
       },
       {
         "text": "Create a second GKE cluster in asia-southeast1, and use kubemci to create a global HTTP(s) load balancer",
-        "isCorrect": false,
-        "explanation": ""
+        "isCorrect": true,
+        "explanation": "https://cloud.google.com/kubernetes-engine/docs/concepts/multi-cluster- ingress#how_works https://github.com/GoogleCloudPlatform/k8s-multicluster-ingress https://cloud.google.com/blog/products/gcp/how-to-deploy-geographically-distributed-services-on-\nkubernetes-engine-with-kubemci"
       }
     ],
     "tags": [
@@ -2749,7 +2734,7 @@
   },
   {
     "question_id": "gcp-pca-0082",
-    "prompt": "A news teed web service has the following code running on Google App Engine. During peak load, users report that they can see news articles they already viewed. What is the most likely cause of this problem?",
+    "prompt": "A news feed web service runs on Google App Engine using an in-memory Python list/session cache stored in a module-level variable on each instance to track articles a user has already viewed. During peak load, users report that they can see news articles they already viewed. What is the most likely cause of this problem?",
     "answers": [
       {
         "text": "The session variable is local to just a single instance.",
@@ -2927,14 +2912,9 @@
         "explanation": ""
       },
       {
-        "text": "Stackdriver automatically collects admin activity logs for most service",
+        "text": "Stackdriver automatically collects admin activity logs for most services. The Stackdriver Logging agent must be installed on each instance to collect system logs.",
         "isCorrect": true,
         "explanation": "https://cloud.google.com/logging/docs/agent/default-logs"
-      },
-      {
-        "text": "The Stackdriver Logging agentmust be installed on each instance to collect system logs.",
-        "isCorrect": false,
-        "explanation": ""
       },
       {
         "text": "Launch a custom syslogd compute instance and configure your GCP project and VMs to forward all logs to it.",
@@ -2993,7 +2973,7 @@
     "prompt": "You are using Cloud SQL as the database backend for a large CRM deployment. You want to scale as usage increases and ensure that you don’t run out of storage, maintain 75% CPU usage cores, and keep replication lag below 60 seconds. What are the correct steps to meet your requirements?",
     "answers": [
       {
-        "text": "1) Enable automatic storage increase for the instance.2) Create a Stackdriver alert when CPU usage exceeds 75%, and change the instance type to reduceCPU usage.3) Create a Stackdriver alert for replication lag, and shard the database to reduce replication time.",
+        "text": "1) Enable automatic storage increase for the instance. 2) Create a Stackdriver alert when CPU usage exceeds 75%, and change the instance type to reduce CPU usage. 3) Create a Stackdriver alert for replication lag, and shard the database to reduce replication time.",
         "isCorrect": true,
         "explanation": ""
       },
@@ -3003,12 +2983,12 @@
         "explanation": ""
       },
       {
-        "text": "1) Create a Stackdriver alert when storage exceeds 75%, and increase the available storage on theinstance to create more space.2) Deploy memcached to reduce CPU load.3) Change the instance type to a 32-core machine type to reduce replication lag.",
+        "text": "1) Create a Stackdriver alert when storage exceeds 75%, and increase the available storage on the instance to create more space. 2) Deploy memcached to reduce CPU load. 3) Change the instance type to a 32-core machine type to reduce replication lag.",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "1) Create a Stackdriver alert when storage exceeds 75%, and increase the available storage on theinstance to create more space.2) Deploy memcached to reduce CPU load.3) Create a Stackdriver alert for replication lag, and change the instance type to a 32-core machine type to reduce replication lag.",
+        "text": "1) Create a Stackdriver alert when storage exceeds 75%, and increase the available storage on the instance to create more space. 2) Deploy memcached to reduce CPU load. 3) Create a Stackdriver alert for replication lag, and change the instance type to a 32-core machine type to reduce replication lag.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -3031,19 +3011,14 @@
         "explanation": ""
       },
       {
-        "text": "The monolithic solution can be converted to a container with Docke",
+        "text": "The monolithic solution can be converted to a container with Docker. The generated container can then be deployed into a Kubernetes cluster.",
         "isCorrect": false,
         "explanation": ""
-      },
-      {
-        "text": "The generatedcontainer can then be deployed into a Kubernetes cluster.",
-        "isCorrect": true,
-        "explanation": "The new approach will make it easier to decouple infrastructure from an application, develop and release new features, manage the underlying infrastructure, manage CI/CD pipelines and perform A/B testing, and scale the solution if necessary."
       },
       {
         "text": "The new approach will make it easier to decouple infrastructure from application, develop and release new features, manage the underlying infrastructure, manage CI/CD pipelines and perform A/B testing, and scale the solution if necessary.",
-        "isCorrect": false,
-        "explanation": ""
+        "isCorrect": true,
+        "explanation": "The new approach will make it easier to decouple infrastructure from an application, develop and release new features, manage the underlying infrastructure, manage CI/CD pipelines and perform A/B testing, and scale the solution if necessary."
       },
       {
         "text": "The process can be automated with Migrate for Compute Engine.",
@@ -3079,7 +3054,7 @@
         "explanation": "https://cloud.google.com/apis/design/versioning\nAll Google API interfaces must provide a major version number, which is encoded at the end of the protobuf package, and included as the first part of the URI path for REST APIs. If an API introduces a breaking change, such as removing or renaming a field, it must increment its API version number to ensure that existing user code does not suddenly break."
       },
       {
-        "text": "Use a versioning strategy for the APIs that adds the suffix “DEPRECATED” to the current API version number on every backward-incompatible chang",
+        "text": "Use a versioning strategy for the APIs that adds the suffix “DEPRECATED” to the current API version number on every backward-incompatible change.",
         "isCorrect": false,
         "explanation": ""
       },
@@ -3119,44 +3094,6 @@
       {
         "text": "Set up a filter in Cloud Logging and a Cloud Storage bucket as an export target for the logs you want to save",
         "isCorrect": true,
-        "explanation": ""
-      }
-    ],
-    "tags": [
-      "gcp_professional_cloud_architect"
-    ],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional Cloud Architect",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pca-0093",
-    "prompt": "Your customer is receiving reports that their recently updated Google App Engine application is taking approximately 30 seconds to load for some of their users.\nThis behavior was not reported before the update. What strategy should you take?",
-    "answers": [
-      {
-        "text": "Work with your ISP to diagnose the problem.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Open a support ticket to ask for network capture and flow data to diagnose the problem, then roll back your application.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Roll back to an earlier known good release initially, then use Stackdriver Trace and logging to diagnose the problem in a development/test/staging environment.",
-        "isCorrect": true,
-        "explanation": "Stackdriver Logging allows you to store, search, analyze, monitor, and alert on log data and events from Google Cloud Platform and Amazon Web Services\n(AWS). Our API also allows ingestion of any custom log data from any source. Stackdriver Logging is a fully managed service that performs at scale and can ingest application and system log data from thousands of VMs. Even better, you can analyze all that log data in real time.\nReferences: https://cloud.google.com/logging/"
-      },
-      {
-        "text": "Roll back to an earlier known good release, then push the release again at a quieter period to investigat",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Then use Stackdriver Trace and logging to diagnose the problem.",
-        "isCorrect": false,
         "explanation": ""
       }
     ],
@@ -3353,12 +3290,7 @@
         "explanation": "https://cloud.google.com/vpc/docs/using-firewalls\nThe best practice when configuration a health check is to check health and serve traffic on the same port. However, it is possible to perform health checks on one port, but serve traffic on another. If you do use two different ports, ensure that firewall rules and services running on instances are configured appropriately. If you run health checks and serve traffic on the same port, but decide to switch ports at some point, be sure to update both the backend service and the health check.\nBackend services that do not have a valid global forwarding rule referencing it will not be health checked and will have no health status.\nReferences: https://cloud.google.com/compute/docs/load-balancing/http/backend-service"
       },
       {
-        "text": "Create a tag on each instance with the name of the load balance",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Configure a firewall rule with the name of the load balancer as the source and the instance tag as the destination.",
+        "text": "Create a tag on each instance with the name of the load balancer. Configure a firewall rule with the name of the load balancer as the source and the instance tag as the destination.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -3442,19 +3374,19 @@
     "prompt": "You need to deploy a single stateless web application with a web interface and multiple endpoints. For security reasons, the web application must be reachable from an internal IP address from your company's private VPC and on-premises network. You also need to update the web application multiple times per day with minimal effort and want to manage a minimal amount of cloud infrastructure. What should you do?",
     "answers": [
       {
-        "text": "Deploy the web application on Google Kubernetes Engine standard edition with an internal ingress. GKE standard edition requires more infrastructure management than Cloud Run. While an internal ingress can provide internal IP access, it doesn't align with the \"minimal amount of cloud infrastructure\" requirement.",
+        "text": "Deploy the web application on Google Kubernetes Engine standard edition with an internal ingress.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "GKE standard edition requires more infrastructure management than Cloud Run. While an internal ingress can provide internal IP access, it doesn't align with the \"minimal amount of cloud infrastructure\" requirement."
       },
       {
-        "text": "Deploy the web application on Cloud Run with Private Google Access configured. Private Google Access allows VMs in your VPC network to reach Google APIs and services, but it doesn't provide internal IP access for on-premises networks.",
+        "text": "Deploy the web application on Cloud Run with Private Google Access configured.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Private Google Access allows VMs in your VPC network to reach Google APIs and services, but it doesn't provide internal IP access for on-premises networks."
       },
       {
-        "text": "Deploy the web application to GKE Autopilot with Private Google Access configured. Again, Private Google Access does not provide on premise network access. Also, GKE autopilot is more than is required for a single stateless application, and still more complex than Cloud Run.",
+        "text": "Deploy the web application to GKE Autopilot with Private Google Access configured.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Private Google Access does not provide on-premises network access, and GKE Autopilot is more complex than Cloud Run for a single stateless application."
       },
       {
         "text": "Deploy the web application on Cloud Run with Private Service Connect configured.",
@@ -3805,19 +3737,19 @@
     "prompt": "You are deploying a web application using Compute Engine. You created a managed instance group (MIG) to host the application. You want to follow Google-recommended practices to implement a secure and highly available solution. What should you do?",
     "answers": [
       {
-        "text": "Use SSL proxy load balancing for the MIG and an A record in your DNS private zone with the load balancer's IP address. o SSL proxy load balancing is for non-HTTP(S) traffic (e.g., TCP-based applications). It is not designed for web traffic. o Private DNS zones are for internal networks, not public web applications. •",
+        "text": "Use SSL proxy load balancing for the MIG and an A record in your DNS private zone with the load balancer's IP address.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "SSL proxy load balancing is for non-HTTP(S) traffic, and private DNS zones are for internal networks, not public web applications."
       },
       {
-        "text": "Use SSL proxy load balancing for the MIG and a CNAME record in your DNS public zone with the load balancer's IP address. o Again, SSL proxy load balancing is for non-HTTP(S) traffic. Also, CNAME records point to another domain name, not an IP address. While a CNAME can point to a domain that then resolves to an IP, A records are more direct in this situation. •",
+        "text": "Use SSL proxy load balancing for the MIG and a CNAME record in your DNS public zone with the load balancer's IP address.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "SSL proxy load balancing is for non-HTTP(S) traffic, and CNAME records point to another domain name rather than directly to an IP address."
       },
       {
-        "text": "Use HTTP(S) load balancing for the MIG and a CNAME record in your DNS private zone with the load balancer's IP address. o While HTTP(S) load balancing is correct, a CNAME record is not the typical or optimal way to point a domain to a load balancer's IP address. And again private DNS is for internal traffic.",
+        "text": "Use HTTP(S) load balancing for the MIG and a CNAME record in your DNS private zone with the load balancer's IP address.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "A CNAME record is not the optimal way to point a domain to a load balancer's IP address, and private DNS is for internal traffic."
       },
       {
         "text": "Use HTTP(S) load balancing for the MIG and an A record in your DNS public zone with the load balancer's IP address.",
@@ -4306,7 +4238,7 @@
     "answers": [
       {
         "text": "bigquery.tables.create",
-        "isCorrect": false,
+        "isCorrect": true,
         "explanation": ""
       },
       {
@@ -4321,7 +4253,7 @@
       },
       {
         "text": "bigquery.jobs.create",
-        "isCorrect": false,
+        "isCorrect": true,
         "explanation": ""
       },
       {
@@ -4333,7 +4265,7 @@
     "tags": [
       "gcp_professional_cloud_architect"
     ],
-    "question_choice_type": "multiple_choice",
+    "question_choice_type": "multiple_select",
     "section_name": "Google Cloud Professional Cloud Architect",
     "bloom_level": "",
     "idea_text": ""
@@ -4373,7 +4305,7 @@
   },
   {
     "question_id": "gcp-pca-0130",
-    "prompt": "A photographer wants to share images they have stored in a Cloud Storage bucket called free-photos-on-\ngcp. What command would you use to allow all users to read these files?",
+    "prompt": "A photographer wants to share images they have stored in a Cloud Storage bucket called free-photos-on-gcp. What command would you use to allow all users to read these files?",
     "answers": [
       {
         "text": "gcloud iam ch allUsers:Viewer gs://free-photos-on-gcp",
@@ -4744,7 +4676,7 @@
         "explanation": ""
       },
       {
-        "text": "gcloud reposoitories container list",
+        "text": "gcloud repositories container list",
         "isCorrect": false,
         "explanation": ""
       },
@@ -5971,7 +5903,7 @@
       },
       {
         "text": "Set storage class",
-        "isCorrect": false,
+        "isCorrect": true,
         "explanation": ""
       },
       {
@@ -5988,7 +5920,7 @@
     "tags": [
       "gcp_professional_cloud_architect"
     ],
-    "question_choice_type": "multiple_choice",
+    "question_choice_type": "multiple_select",
     "section_name": "Google Cloud Professional Cloud Architect",
     "bloom_level": "",
     "idea_text": ""
@@ -6509,7 +6441,7 @@
       },
       {
         "text": "roles/iam.serviceAccountUser",
-        "isCorrect": false,
+        "isCorrect": true,
         "explanation": ""
       },
       {
@@ -6521,7 +6453,7 @@
     "tags": [
       "gcp_professional_cloud_architect"
     ],
-    "question_choice_type": "multiple_choice",
+    "question_choice_type": "multiple_select",
     "section_name": "Google Cloud Professional Cloud Architect",
     "bloom_level": "",
     "idea_text": ""
@@ -6933,7 +6865,7 @@
       },
       {
         "text": "Namespaces",
-        "isCorrect": false,
+        "isCorrect": true,
         "explanation": ""
       },
       {
@@ -6950,7 +6882,7 @@
     "tags": [
       "gcp_professional_cloud_architect"
     ],
-    "question_choice_type": "multiple_choice",
+    "question_choice_type": "multiple_select",
     "section_name": "Google Cloud Professional Cloud Architect",
     "bloom_level": "",
     "idea_text": ""
@@ -7287,7 +7219,7 @@
   },
   {
     "question_id": "gcp-pca-0218",
-    "prompt": "GreenWorks, a new startup, is launching an eco-friendly marketplace app that must serve a large number of users quickly. To ensure minimal latency for their site, they want to set up a single HTTP reverse proxy with caching capabilities. The reverse proxy will use almost no CPU, but they require 30 GB of in-\nmemory cache, with an additional 2 GB of memory for other processes. They are also looking to keep costs as low as possible. How should they set up this reverse proxy on Google Cloud Platform?",
+    "prompt": "GreenWorks, a new startup, is launching an eco-friendly marketplace app that must serve a large number of users quickly. To ensure minimal latency for their site, they want to set up a single HTTP reverse proxy with caching capabilities. The reverse proxy will use almost no CPU, but they require 30 GB of in-memory cache, with an additional 2 GB of memory for other processes. They are also looking to keep costs as low as possible. How should they set up this reverse proxy on Google Cloud Platform?",
     "answers": [
       {
         "text": "Create a Cloud Memorystore for Redis instance with 32-GB capacity.",
@@ -7521,7 +7453,7 @@
     "prompt": "Your company, StellarApps, runs a distributed mobile application that relies on multiple backend services deployed on Compute Engine instances. For performance and security analysis, you need to collect and send all the logs from these instances to a BigQuery dataset called app-logs for further analysis. You've already ensured that the Cloud Logging agent is installed on all the instances. Since cost efficiency is a priority, you're looking for the best approach to achieve this. What should you do?",
     "answers": [
       {
-        "text": "i. Assign the BigQuery Data Editor role on the app-logs dataset to the service accounts used by your Compute Engine instances. ii. Update your instances' metadata to include the following value: logs-destination: bq://app-\nlogs.",
+        "text": "i. Assign the BigQuery Data Editor role on the app-logs dataset to the service accounts used by your Compute Engine instances. ii. Update your instances' metadata to include the following value: logs-destination: bq://app-logs.",
         "isCorrect": false,
         "explanation": ""
       },
@@ -7536,7 +7468,7 @@
         "explanation": ""
       },
       {
-        "text": "i. Develop a Cloud Function that has the BigQuery User role on the app-logs dataset. \n\n42 ii. Configure the Cloud Function to create a BigQuery job that runs the following query: INSERT INTO dataset.app-logs (timestamp, log). SELECT timestamp, log FROM compute.logs WHERE timestamp > DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY). iii. Use Cloud Scheduler to trigger this Cloud Function daily.",
+        "text": "i. Develop a Cloud Function that has the BigQuery User role on the app-logs dataset. ii. Configure the Cloud Function to create a BigQuery job that runs the following query: INSERT INTO dataset.app-logs (timestamp, log). SELECT timestamp, log FROM compute.logs WHERE timestamp > DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY). iii. Use Cloud Scheduler to trigger this Cloud Function daily.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -7625,7 +7557,7 @@
         "explanation": ""
       },
       {
-        "text": "i. Grant the Pub/Sub Subscriber role to the service account used by Cloud Run. \n\n43 ii. Create a Cloud Pub/Sub subscription for that topic. iii. Make your SnapWave application pull messages from that subscription.",
+        "text": "i. Grant the Pub/Sub Subscriber role to the service account used by Cloud Run. ii. Create a Cloud Pub/Sub subscription for that topic. iii. Make your SnapWave application pull messages from that subscription.",
         "isCorrect": false,
         "explanation": ""
       },
@@ -7716,7 +7648,7 @@
   },
   {
     "question_id": "gcp-pca-0231",
-    "prompt": "You are tasked with setting up autohealing for the backend systems of a popular multi-regional e-\ncommerce website, ShopEase, that operates on multiple Compute Engine instances. The goal is to ensure that if any backend server becomes unresponsive, it is automatically re-created after failing 2 consecutive health checks, each with a 8-second interval. You want to achieve this with the minimum number of steps. What should you do?",
+    "prompt": "You are tasked with setting up autohealing for the backend systems of a popular multi-regional e-commerce website, ShopEase, that operates on multiple Compute Engine instances. The goal is to ensure that if any backend server becomes unresponsive, it is automatically re-created after failing 2 consecutive health checks, each with a 8-second interval. You want to achieve this with the minimum number of steps. What should you do?",
     "answers": [
       {
         "text": "i. Create an HTTP load balancer with a backend configuration that references an existing instance group. ii. Set the health check to healthy (HTTP)",
@@ -7881,7 +7813,7 @@
   },
   {
     "question_id": "gcp-pca-0236",
-    "prompt": "You are the lead developer for a new social networking app, “Chatville”, which allows users to share posts and comments. Your team needs to select a cost-effective solution for storing a small set of operational relational data, all hosted in a single geographic region. The solution must also support point-\nin-time recovery for user data in case of accidental deletions or changes. What should you do?",
+    "prompt": "You are the lead developer for a new social networking app, “Chatville”, which allows users to share posts and comments. Your team needs to select a cost-effective solution for storing a small set of operational relational data, all hosted in a single geographic region. The solution must also support point-in-time recovery for user data in case of accidental deletions or changes. What should you do?",
     "answers": [
       {
         "text": "i. Select Cloud SQL (MySQL). ii. Verify that the enable binary logging option is selected.",
@@ -7947,7 +7879,7 @@
   },
   {
     "question_id": "gcp-pca-0238",
-    "prompt": "The content management team has a project named Content Analytics Hub that has the ID zephyr-\nanalytics-hub. You need to set up similar Google Cloud resources for the design team, but their resources must be organized independently of the content management team. What should you do?",
+    "prompt": "The content management team has a project named Content Analytics Hub that has the ID zephyr-analytics-hub. You need to set up similar Google Cloud resources for the design team, but their resources must be organized independently of the content management team. What should you do?",
     "answers": [
       {
         "text": "Grant the Project Editor role to the design team for zephyr-analytics-hub.",
@@ -8013,7 +7945,7 @@
   },
   {
     "question_id": "gcp-pca-0240",
-    "prompt": "You are managing a restaurant review app hosted on Google Cloud that uses Cloud Spanner to store reviews and restaurant data. Your operations team is responsible for monitoring the app’s environment, but they should not be able to access any review or restaurant details in the database. You want to set up the right permissions for your operations team while following Google-recommended best practices. What should you do? \n\n48 (Note: Stackdriver is now called 'Google Cloud's Operation Suite')",
+    "prompt": "You are managing a restaurant review app hosted on Google Cloud that uses Cloud Spanner to store reviews and restaurant data. Your operations team is responsible for monitoring the app’s environment, but they should not be able to access any review or restaurant details in the database. You want to set up the right permissions for your operations team while following Google-recommended best practices. What should you do? (Note: Stackdriver is now called 'Google Cloud's Operation Suite')",
     "answers": [
       {
         "text": "Add the operations team group to the roles/monitoring.viewer role",
@@ -8186,19 +8118,19 @@
         "explanation": ""
       },
       {
-        "text": "Public Autopilot Cluster: Nodes are publicly accessible — violates the \"not accessible from the public internet\" requirement. •",
+        "text": "Deploy a Public Autopilot Cluster.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Nodes are publicly accessible — violates the \"not accessible from the public internet\" requirement."
       },
       {
-        "text": "Standard Public Cluster with Shielded Nodes: Shielded nodes , but public network access , and higher operational overhead . •",
+        "text": "Deploy a Standard Public Cluster with Shielded Nodes.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Provides shielded nodes, but allows public network access and has higher operational overhead."
       },
       {
-        "text": "Standard Private Cluster with Shielded Nodes: Meets security and privacy , but does not minimize operational overhead (you manage the nodes yourself).",
+        "text": "Deploy a Standard Private Cluster with Shielded Nodes.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Meets security and privacy requirements, but does not minimize operational overhead because you manage the nodes yourself."
       }
     ],
     "tags": [
@@ -8262,7 +8194,7 @@
         "explanation": ""
       },
       {
-        "text": "i. Provision the solution on Google Cloud. \n\n51 ii. Keep the solution running for one week. iii. Use Cloud Monitoring to identify the provisioned and used resource amounts. iv. Multiply the one-week usage data to estimate the monthly costs.",
+        "text": "i. Provision the solution on Google Cloud. ii. Keep the solution running for one week. iii. Use Cloud Monitoring to identify the provisioned and used resource amounts. iv. Multiply the one-week usage data to estimate the monthly costs.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -8450,7 +8382,7 @@
         "explanation": ""
       },
       {
-        "text": "i. Create the instance with the default Compute Engine service account. \n\n53 ii. Add metadata to the objects on Cloud Storage that match the metadata on the new instance.",
+        "text": "i. Create the instance with the default Compute Engine service account. ii. Add metadata to the objects on Cloud Storage that match the metadata on the new instance.",
         "isCorrect": false,
         "explanation": ""
       },
@@ -8673,7 +8605,7 @@
   },
   {
     "question_id": "gcp-pca-0260",
-    "prompt": "Your team at ByteDome, a fast-growing app development company specializing in personalized game experiences, has noticed that developers frequently use multiple service account keys in their projects. To improve security and standardize practices, you need to implement a temporary solution while working on a long-term fix. Your requirements are mentioned below. You aim to implement a Google-\nrecommended approach that is cost-effective and adheres to these requirements. What should you do? - Creating all service accounts requiring keys in a centralized project named game-sa-hub. - Ensuring that any service account keys issued are valid for only one day.",
+    "prompt": "Your team at ByteDome, a fast-growing app development company specializing in personalized game experiences, has noticed that developers frequently use multiple service account keys in their projects. To improve security and standardize practices, you need to implement a temporary solution while working on a long-term fix. Your requirements are mentioned below. You aim to implement a Google-recommended approach that is cost-effective and adheres to these requirements. What should you do? - Creating all service accounts requiring keys in a centralized project named game-sa-hub. - Ensuring that any service account keys issued are valid for only one day.",
     "answers": [
       {
         "text": "i. Implement a Cloud Run job to periodically rotate all service account keys in game-sa-hub. ii. Enforce an organization policy to deny service account key creation, with an exception for game-sa-hub.",
@@ -8691,7 +8623,7 @@
         "explanation": ""
       },
       {
-        "text": "i. Enforce an organization policy constraint that denies the lifetime of service account keys beyond 24 hours. ii. Disable the attachment of service accounts to resources in all projects except for game-sa-\nhub.",
+        "text": "i. Enforce an organization policy constraint that denies the lifetime of service account keys beyond 24 hours. ii. Disable the attachment of service accounts to resources in all projects except for game-sa-hub.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -8706,7 +8638,7 @@
   },
   {
     "question_id": "gcp-pca-0261",
-    "prompt": "Your startup, DevWorks, is transitioning its app deployment process to run on Compute Engine instances. The CI/CD pipeline will now manage your cloud infrastructure entirely through infrastructure-as-\ncode. How can you make sure the pipeline has the correct permissions while following security best practices?",
+    "prompt": "Your startup, DevWorks, is transitioning its app deployment process to run on Compute Engine instances. The CI/CD pipeline will now manage your cloud infrastructure entirely through infrastructure-as-code. How can you make sure the pipeline has the correct permissions while following security best practices?",
     "answers": [
       {
         "text": "i. Attach a single service account to the Compute Engine instances. ii. Add minimal permissions to this service account. iii. Allow the service account to impersonate a Cloud Identity user with elevated permissions to create, update, or delete resources.",
@@ -8973,9 +8905,9 @@
     "prompt": "You are setting up a Windows virtual machine for ByteSpace, a fictional app that analyzes large datasets in the cloud. You want to ensure that your team can log in to the VM via Remote Desktop Protocol (RDP). What is the best approach?",
     "answers": [
       {
-        "text": "Use your Google Account credentials: This is incorrect, as Google Account credentials cannot be used directly for RDP login to a Windows VM. •",
+        "text": "Use your Google Account credentials.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Google Account credentials cannot be used directly for RDP login to a Windows VM."
       },
       {
         "text": "After the VM has been created, use “gcloud compute reset-windows-password” to retrieve the login credentials for the VM.",
@@ -8983,14 +8915,14 @@
         "explanation": ""
       },
       {
-        "text": "Add metadata with 'windows-password': This is not a valid method for setting or retrieving the password for Windows instances on Google Cloud. The password must be generated or reset using the gcloud command. •",
+        "text": "Add metadata with 'windows-password'.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Not a valid method for setting or retrieving the password for Windows instances on Google Cloud; the password must be generated or reset using gcloud."
       },
       {
-        "text": "Download the JSON private key for the default service account: The private key for the service account is used for authentication for API calls and not for RDP access to Windows VMs.",
+        "text": "Download the JSON private key for the default service account.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Service account private keys are used for API authentication, not for RDP access to Windows VMs."
       }
     ],
     "tags": [
@@ -9011,19 +8943,19 @@
         "explanation": ""
       },
       {
-        "text": "Cloud Composer: Cloud Composer is a managed Apache Airflow service, primarily used for workflow orchestration. It's not designed for VM provisioning. •",
+        "text": "Cloud Composer",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Cloud Composer is a managed Apache Airflow service primarily used for workflow orchestration, not VM provisioning."
       },
       {
-        "text": "Managed Instance Group: A Managed Instance Group (MIG) is ideal for scaling VMs automatically based on load, but you still need a configuration management tool (like Deployment Manager) to define and provision the VM specifications. MIG is more for auto-scaling rather than defining infrastructure specifications. •",
+        "text": "Managed Instance Group",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "A Managed Instance Group (MIG) is for auto-scaling VMs based on load rather than defining infrastructure specifications in a separate config file."
       },
       {
-        "text": "Unmanaged Instance Group: An Unmanaged Instance Group allows you to manage VMs individually and does not offer auto-scaling or managed configuration, which makes it less suited for automated provisioning of scalable VMs.",
+        "text": "Unmanaged Instance Group",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "An Unmanaged Instance Group manages individual VMs manually and does not offer auto-scaling or managed configuration."
       }
     ],
     "tags": [
@@ -9511,7 +9443,7 @@
         "explanation": ""
       },
       {
-        "text": "Using the Cloud SDK, create the new instance, and use the --project flag to specify the new project. \n\n69 Answer yes when prompted by Cloud SDK to enable the Compute Engine API.",
+        "text": "Using the Cloud SDK, create the new instance, and use the --project flag to specify the new project. Answer yes when prompted by Cloud SDK to enable the Compute Engine API.",
         "isCorrect": false,
         "explanation": ""
       },
@@ -9666,9 +9598,9 @@
     "prompt": "Techventure Corp, a startup developing a new social networking app, has asked you to set up the billing configuration for their newly adopted Google Cloud environment. They want to ensure that resources with similar access and permission settings can be easily managed together. How should you approach this?",
     "answers": [
       {
-        "text": "Use labels: o Labels are good for organizing resources for billing, cost tracking, or filtering, but labels do not affect IAM policies at all. •",
+        "text": "Use labels",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Labels are good for organizing resources for billing, cost tracking, or filtering, but they do not affect IAM policies."
       },
       {
         "text": "Use folders to group resources that share common IAM policies.",
@@ -9676,14 +9608,14 @@
         "explanation": ""
       },
       {
-        "text": "Billing account structure: o Billing accounts only manage financial aspects — they do not control IAM permissions. •",
+        "text": "Use the billing account structure",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Billing accounts only manage financial aspects and do not control IAM permissions."
       },
       {
-        "text": "Project naming structure: o Good naming conventions help with organization, but they don't affect IAM directly. Naming alone doesn’t group permissions. ✏️ Quick Summary: \n\n71 Option Correct? Reason A (Labels) Good for billing/organization, not IAM control B (Folders) Proper way to group for shared IAM policies C (Billing structure) Only affects billing, not IAM D (Naming) Organizational, but doesn't enforce IAM",
+        "text": "Use a project naming structure",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Good naming conventions help with organization, but they don't enforce or group IAM permissions."
       }
     ],
     "tags": [
@@ -9699,9 +9631,9 @@
     "prompt": "You are managing the infrastructure for a new application called \"Taskify,\" which helps users organize their daily to-do lists. You've deployed several Linux-based virtual machines on Compute Engine to run backend services for Taskify. Over the next few weeks, you plan to expand and add more instances. You need to ensure that you can connect to all these instances securely via SSH from your local machine, but without exposing public IP addresses for any of the Compute Engine instances. What should you do?",
     "answers": [
       {
-        "text": "Configure Cloud IAP for HTTPS IAP for HTTPS protects web apps, not SSH connections.",
+        "text": "Configure Cloud IAP for HTTPS.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "IAP for HTTPS protects web apps, not SSH connections."
       },
       {
         "text": "Configure Cloud Identity-Aware Proxy for SSH and TCP resources.",
@@ -9709,14 +9641,14 @@
         "explanation": ""
       },
       {
-        "text": "Create SSH keypair and store public key This allows access via SSH, but you'd still need public IPs if you don't have IAP or VPN.",
+        "text": "Create an SSH keypair and store the public key.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Allows SSH authentication, but you would still need public IPs without IAP or VPN."
       },
       {
-        "text": "Create SSH keypair and store private key Storing private keys in Google Cloud is very bad practice (private keys should stay local). Quick tip: When you use IAP for SSH, you connect like this: gcloud compute ssh INSTANCE_NAME --tunnel-through-iap No public IP needed. It uses your IAM permissions + your SSH keys behind the scenes safely.",
+        "text": "Create an SSH keypair and store the private key in Google Cloud.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Storing private keys in Google Cloud is bad practice; private keys should stay local. Use IAP for SSH instead."
       }
     ],
     "tags": [
@@ -9732,19 +9664,19 @@
     "prompt": "The fictional company “StellarWeb Solutions” has three projects: Apollo, Luna, and Nova. They need to set up monitoring for application performance on these projects as a unified view. The team wants to track metrics such as CPU, memory, and disk usage across all three projects. What is the best course of action?",
     "answers": [
       {
-        "text": "Share individual charts Tedious, doesn't unify views, manual effort to maintain.",
+        "text": "Share individual charts.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Tedious, doesn't unify views, and requires manual effort to maintain."
       },
       {
-        "text": "Grant metrics.reader That only gives read access to metrics; it doesn't unify them into one monitoring view.",
+        "text": "Grant metrics.reader.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Only gives read access to metrics; it doesn't unify multiple projects into one monitoring view."
       },
       {
-        "text": "Use default dashboards Each project would still have separate dashboards; no unified monitoring view. Extra Tip: When you create a Workspace, it can monitor up to 100 projects — perfect for growing companies like \"StellarWeb Solutions\"!",
+        "text": "Use default dashboards.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Each project would still have separate dashboards with no unified monitoring view."
       },
       {
         "text": "Enable the API, create a workspace under Apollo, and add Luna and Nova projects to it.",
@@ -9902,7 +9834,7 @@
         "explanation": ""
       },
       {
-        "text": "Use Cloud Spanner to store user data associated with their course completion progress. Here's why:",
+        "text": "Use Cloud Spanner to store user data associated with their course completion progress.",
         "isCorrect": true,
         "explanation": ""
       },
@@ -9963,19 +9895,19 @@
     "prompt": "Your company has built an online food delivery platform called \"QuickEats\" which runs on Google Kubernetes Engine. Some microservices, like recommendation engines, can tolerate downtime, while others, such as order processing, must remain available at all times. You are tasked with configuring a Google Kubernetes Engine (GKE) cluster in a cost-efficient way. What should you do?",
     "answers": [
       {
-        "text": "Create a cluster with a single node pool using standard VMs. Label the fault-tolerant Deployments as spot_true. o This option doesn't take advantage of Spot VMs for cost-saving and also suggests an incorrect use of labels. The spot_true label would not actually ensure that Spot VMs are used. This is not a cost-\nefficient approach. •",
+        "text": "Create a cluster with a single node pool using standard VMs. Label the fault-tolerant Deployments as spot_true.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Doesn't take advantage of Spot VMs for cost-saving and misuses labels; the spot_true label does not provision Spot VMs."
       },
       {
-        "text": "Create a cluster with a single node pool using Spot VMs. Label the critical Deployments as spot_false. o Using only Spot VMs for the cluster is not advisable for critical services, as Spot VMs can be preempted. Even if you label critical services as spot_false, they would still be deployed on Spot VMs, which are unsuitable for critical workloads. •",
+        "text": "Create a cluster with a single node pool using Spot VMs. Label the critical Deployments as spot_false.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Using only Spot VMs is unsuitable for critical services since Spot VMs can be preempted regardless of labels."
       },
       {
-        "text": "Create a cluster with both a Spot VM node pool and a node pool using standard VMs. Deploy the critical deployments on the Spot VM node pool and the fault-tolerant deployments on the node pool using standard VMs. o This approach is backwards. Critical services should be placed on standard VMs for availability, and fault-tolerant services should be placed on Spot VMs to save costs. Summary: Using a mix of Spot VM node pools for non-critical workloads and standard VM node pools for critical services is the best approach for balancing both cost and reliability in your GKE cluster. This ensures that your critical services remain available while reducing infrastructure costs for fault-tolerant services.",
+        "text": "Create a cluster with both a Spot VM node pool and a node pool using standard VMs. Deploy the critical deployments on the Spot VM node pool and the fault-tolerant deployments on the node pool using standard VMs.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Backwards: critical services should run on standard VMs for availability, and fault-tolerant services should run on Spot VMs to save costs."
       },
       {
         "text": "Create a cluster with both a Spot VM node pool and a node pool using standard VMs. Deploy the critical deployments on the node pool using standard VMs and the fault-tolerant deployments on the Spot VM node pool.",
@@ -10095,14 +10027,14 @@
     "prompt": "You are developing a fitness tracking app called FitPulse, which stores relational data from users such as workout sessions, health stats, and personal profiles. Users from all over the world will be using this app, but the potential size of the user base is unpredictable. The CTO is concerned about the app’s ability to scale efficiently without requiring significant configuration updates as more users join. You need to choose a database solution that can grow seamlessly with your app’s increasing user base. Which storage solution would be the most appropriate?",
     "answers": [
       {
-        "text": "Cloud SQL: Good for relational data but not built for seamless global scaling. It can vertically scale (bigger instance size) but not horizontally (add more instances automatically). •",
+        "text": "Cloud SQL",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Good for relational data, but not built for seamless global horizontal scaling."
       },
       {
-        "text": "Firestore: Firestore scales very well, but it's a NoSQL document database — not ideal if your app requires strong relational data modeling like multiple table joins. •",
+        "text": "Firestore",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Scales very well, but it is a NoSQL document database — not ideal for strong relational data modeling with multi-table joins."
       },
       {
         "text": "Cloud Spanner",
@@ -10110,9 +10042,9 @@
         "explanation": ""
       },
       {
-        "text": "Bigtable: Bigtable is great for time-series or wide-column data, but not relational and not meant for things like user profiles and session linking. Quick Summary: Because FitPulse needs relational data + global scale + seamless growth → Cloud Spanner is your best choice.",
+        "text": "Bigtable",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Great for time-series or wide-column data, not relational workloads requiring joins."
       }
     ],
     "tags": [
@@ -10199,19 +10131,19 @@
         "explanation": ""
       },
       {
-        "text": "Expose the application by using a TCP Proxy Load Balancer: TCP Proxy Load Balancers are Layer 4 load balancers but they do not preserve the original client IP address by default. They terminate the client connection at the load balancer and establish a new connection to the backend instances, using the load balancer's IP address as the source IP. While there are ways to get some client information via a proxy protocol, it requires configuration on both the load balancer and the application and isn't the direct and standard way to preserve the original IP. •",
+        "text": "Expose the application by using a TCP Proxy Load Balancer.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "TCP Proxy Load Balancers terminate the client connection and do not preserve the original client IP address by default."
       },
       {
-        "text": "Expose the application by using an SSL Proxy Load Balancer: SSL Proxy Load Balancers are Layer 4 load balancers that terminate SSL (TLS) connections at the load balancer. While they can handle TCP traffic, the SSL termination is an unnecessary step for this application, and like TCP Proxy Load Balancers, they don't directly preserve the original client IP address without additional configuration (like the proxy protocol). •",
+        "text": "Expose the application by using an SSL Proxy Load Balancer.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "SSL Proxy Load Balancers terminate SSL/TLS and do not preserve the original client IP address by default."
       },
       {
-        "text": "Expose the application by using an internal TCP Network Load Balancer: Internal load balancers are used to distribute traffic to backend instances within the same VPC network or peered VPC networks. They are not designed for direct internet accessibility. Therefore, the external TCP Network Load Balancer is the most appropriate choice to meet both the requirement of handling TCP traffic on port 389 and preserving the original client IP address while making the application accessible from the internet.",
+        "text": "Expose the application by using an internal TCP Network Load Balancer.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Internal load balancers are for traffic within a VPC, not direct internet accessibility."
       }
     ],
     "tags": [
@@ -10242,7 +10174,7 @@
         "explanation": ""
       },
       {
-        "text": "Grant roles/bigquery.dataViewer role to QuickServe-database and appropriate roles to QuickServe-\nfrontend.",
+        "text": "Grant roles/bigquery.dataViewer role to QuickServe-database and appropriate roles to QuickServe-frontend.",
         "isCorrect": true,
         "explanation": ""
       }
@@ -10308,7 +10240,7 @@
         "explanation": ""
       },
       {
-        "text": "Create a Metadata entry on the Compute Engine page with key compute/zone and value europe-\nwest1-d.",
+        "text": "Create a Metadata entry on the Compute Engine page with key compute/zone and value europe-west1-d.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -10488,7 +10420,7 @@
   },
   {
     "question_id": "gcp-pca-0315",
-    "prompt": "The fictional company \"DataHaven\" runs a large analytics platform using BigQuery, and they've hired an external auditing firm to review their data access logs. As part of their security audit, DataHaven wants to ensure proper IAM access audit logging is configured for the external auditors, following Google-\nrecommended practices. What should DataHaven do?",
+    "prompt": "The fictional company \"DataHaven\" runs a large analytics platform using BigQuery, and they've hired an external auditing firm to review their data access logs. As part of their security audit, DataHaven wants to ensure proper IAM access audit logging is configured for the external auditors, following Google-recommended practices. What should DataHaven do?",
     "answers": [
       {
         "text": "Add the auditors group to the 'logging.viewer' and 'bigquery.dataViewer' predefined IAM roles.",
@@ -10653,7 +10585,7 @@
   },
   {
     "question_id": "gcp-pca-0320",
-    "prompt": "Your company, DataBreeze Solutions, is launching a cloud-native analytics platform. As part of your infrastructure, you're setting up a Google Kubernetes Engine (GKE) cluster with the cluster autoscaler \n\n86 feature enabled. You need to ensure that a monitoring pod is deployed on each node of the cluster to collect and send container metrics to a third-party monitoring tool. What should you do?",
+    "prompt": "Your company, DataBreeze Solutions, is launching a cloud-native analytics platform. As part of your infrastructure, you're setting up a Google Kubernetes Engine (GKE) cluster with the cluster autoscaler feature enabled. You need to ensure that a monitoring pod is deployed on each node of the cluster to collect and send container metrics to a third-party monitoring tool. What should you do?",
     "answers": [
       {
         "text": "Deploy the monitoring pod in a StatefulSet object.",
@@ -10737,7 +10669,7 @@
         "explanation": ""
       },
       {
-        "text": "In the WorkSuite admin panel, add the users to a group called cloud-project-\nusers@yourcompany.com and rely on Cloud Platform’s default settings to grant access to users in this group.",
+        "text": "In the WorkSuite admin panel, add the users to a group called cloud-project-users@yourcompany.com and rely on Cloud Platform’s default settings to grant access to users in this group.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -10785,7 +10717,7 @@
   },
   {
     "question_id": "gcp-pca-0324",
-    "prompt": "You are managing cloud resources for a fictional company, \"TechEase Solutions,\" which runs both production and development environments on the Google Cloud Platform. You are tasked with setting up \n\n87 an automated process to retrieve a list of all compute instances across both environments daily. What should you do?",
+    "prompt": "You are managing cloud resources for a fictional company, \"TechEase Solutions,\" which runs both production and development environments on the Google Cloud Platform. You are tasked with setting up an automated process to retrieve a list of all compute instances across both environments daily. What should you do?",
     "answers": [
       {
         "text": "Create two configurations using gcloud config. Write a script that sets configurations as active, individually. For each configuration, use “gcloud compute instances list” to get a list of compute resources.",
@@ -11034,7 +10966,7 @@
         "explanation": ""
       },
       {
-        "text": "- Add a new node pool with GPU support to the existing GKE cluster. - Then, request the Data Analytics team to use the cloud.google.com/gke-accelerator: nvidia-tesla-\np100 nodeSelector in their pod specification.",
+        "text": "- Add a new node pool with GPU support to the existing GKE cluster. - Then, request the Data Analytics team to use the cloud.google.com/gke-accelerator: nvidia-tesla-p100 nodeSelector in their pod specification.",
         "isCorrect": true,
         "explanation": ""
       }
@@ -11052,9 +10984,9 @@
     "prompt": "You are the project owner of a new online photo-sharing platform called \"Snapify,\" which allows users to upload, share, and store their photos. You want to delegate control to your colleagues so they can manage the storage buckets and files where the photos are stored. Following Google-recommended practices, which IAM roles should you grant your colleagues?",
     "answers": [
       {
-        "text": "Project Editor o Gives broad permissions across the whole project — not just Cloud Storage. Too much access, violating least privilege. •",
+        "text": "Project Editor",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Gives broad permissions across the whole project, violating least privilege."
       },
       {
         "text": "Storage Admin",
@@ -11062,14 +10994,14 @@
         "explanation": ""
       },
       {
-        "text": "Storage Object Admin o Allows full control over objects (files) but does not allow creating/deleting buckets. •",
+        "text": "Storage Object Admin",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Allows full control over objects (files), but does not allow creating or deleting buckets."
       },
       {
-        "text": "Storage Object Creator o Only allows uploading (creating) new objects — no ability to delete or manage buckets or existing objects.",
+        "text": "Storage Object Creator",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Only allows uploading (creating) new objects — no ability to delete or manage buckets or existing objects."
       }
     ],
     "tags": [
@@ -11095,7 +11027,7 @@
         "explanation": ""
       },
       {
-        "text": "- Create a new cluster with n2-highmem-16 nodes. \n\n90 - Redeploy the pods and delete the old cluster.",
+        "text": "- Create a new cluster with n2-highmem-16 nodes. - Redeploy the pods and delete the old cluster.",
         "isCorrect": false,
         "explanation": ""
       },
@@ -11280,7 +11212,7 @@
   },
   {
     "question_id": "gcp-pca-0339",
-    "prompt": "You are managing an online platform called \"EcoCrafts\" that operates several microservices deployed across multiple Google Cloud projects. Each of these projects is associated with different billing accounts. To better estimate and track future charges, you want a single, unified visual representation of all \n\n92 the costs across these projects. You also want to ensure that the latest cost data is incorporated quickly. What should you do?",
+    "prompt": "You are managing an online platform called \"EcoCrafts\" that operates several microservices deployed across multiple Google Cloud projects. Each of these projects is associated with different billing accounts. To better estimate and track future charges, you want a single, unified visual representation of all the costs across these projects. You also want to ensure that the latest cost data is incorporated quickly. What should you do?",
     "answers": [
       {
         "text": "Configure Billing Data Export to BigQuery and visualize the data in Data Studio.",
@@ -11445,7 +11377,7 @@
   },
   {
     "question_id": "gcp-pca-0344",
-    "prompt": "Your startup, which manages a range of digital products through several Google Cloud projects, needs to track expenses across these projects. To ensure accurate and real-time reporting, you want to set \n\n94 up a system where the cost metrics are tailored to your company's evolving financial requirements. The solution should also be automated to reduce manual work. What should you do?",
+    "prompt": "Your startup, which manages a range of digital products through several Google Cloud projects, needs to track expenses across these projects. To ensure accurate and real-time reporting, you want to set up a system where the cost metrics are tailored to your company's evolving financial requirements. The solution should also be automated to reduce manual work. What should you do?",
     "answers": [
       {
         "text": "In the Google Cloud console, visualize the costs related to the projects in the Reports section.",
@@ -11544,7 +11476,7 @@
   },
   {
     "question_id": "gcp-pca-0347",
-    "prompt": "Your company specializes in providing fitness-tracking devices that monitor user activity in real-\ntime. These devices collect various health metrics such as heart rate, steps taken, calories burned, and more. The collected data is sent to your platform every few seconds. Users are charged based on the duration and intensity of their activities as tracked by these devices. You expect to handle a high volume of incoming data – up to thousands of data points per device every hour – and need to ensure consistent retrieval based on the event timestamps. Each data entry should be processed atomically. What should you do?",
+    "prompt": "Your company specializes in providing fitness-tracking devices that monitor user activity in real-time. These devices collect various health metrics such as heart rate, steps taken, calories burned, and more. The collected data is sent to your platform every few seconds. Users are charged based on the duration and intensity of their activities as tracked by these devices. You expect to handle a high volume of incoming data – up to thousands of data points per device every hour – and need to ensure consistent retrieval based on the event timestamps. Each data entry should be processed atomically. What should you do?",
     "answers": [
       {
         "text": "Create files in Cloud Storage as data comes in.",
@@ -11557,7 +11489,7 @@
         "explanation": ""
       },
       {
-        "text": "- Ingest the data into Cloud SQL. \n\n95 - Use multiple read replicas to match the throughput.",
+        "text": "- Ingest the data into Cloud SQL. - Use multiple read replicas to match the throughput.",
         "isCorrect": false,
         "explanation": ""
       },
@@ -11775,7 +11707,7 @@
   },
   {
     "question_id": "gcp-pca-0354",
-    "prompt": "Your company, FreshApps, develops custom software applications for local businesses. All the development teams are based in the United States, and each team is responsible for its own Google Cloud \n\n98 project. You want to make sure that each development team can only create cloud resources within the United States to comply with local regulations. How should you set up this restriction?",
+    "prompt": "Your company, FreshApps, develops custom software applications for local businesses. All the development teams are based in the United States, and each team is responsible for its own Google Cloud project. You want to make sure that each development team can only create cloud resources within the United States to comply with local regulations. How should you set up this restriction?",
     "answers": [
       {
         "text": "- Create a folder to contain all the development projects. - Create an organization policy to limit resources to US locations.",
@@ -12006,7 +11938,7 @@
   },
   {
     "question_id": "gcp-pca-0361",
-    "prompt": "Your company, CloudSnap Technologies, manages all service accounts in a project called central-\nsa. You need to enable a service account from central-sa to take snapshots of virtual machines (VMs) running in a separate project called prod-vm. What steps should you take to achieve this?",
+    "prompt": "Your company, CloudSnap Technologies, manages all service accounts in a project called central-sa. You need to enable a service account from central-sa to take snapshots of virtual machines (VMs) running in a separate project called prod-vm. What steps should you take to achieve this?",
     "answers": [
       {
         "text": "Download the private key from the service account and add it to each VM’s custom metadata.",
@@ -12105,7 +12037,7 @@
   },
   {
     "question_id": "gcp-pca-0364",
-    "prompt": "Your company, Horizon Games, operates an online multiplayer gaming platform, and all of your on-\npremises servers are running at full capacity due to high user demand. You want to expand your operations to Google Cloud to handle the additional load. It's essential that the workloads running in Google Cloud can communicate directly with your on-premises servers using a private IP range, as some services require low-latency, private communication. What should you do?",
+    "prompt": "Your company, Horizon Games, operates an online multiplayer gaming platform, and all of your on-premises servers are running at full capacity due to high user demand. You want to expand your operations to Google Cloud to handle the additional load. It's essential that the workloads running in Google Cloud can communicate directly with your on-premises servers using a private IP range, as some services require low-latency, private communication. What should you do?",
     "answers": [
       {
         "text": "In Google Cloud, configure the VPC as a host for Shared VPC.",
@@ -12179,7 +12111,7 @@
         "explanation": ""
       },
       {
-        "text": "Change the region property setting in the existing App Engine application from us-central1 to asia-\nnortheast1.",
+        "text": "Change the region property setting in the existing App Engine application from us-central1 to asia-northeast1.",
         "isCorrect": false,
         "explanation": ""
       },
@@ -12237,7 +12169,7 @@
   },
   {
     "question_id": "gcp-pca-0368",
-    "prompt": "You have been hired as a cloud engineer for a fictional company called SkyApp, which runs a cloud-\nbased weather forecasting service. You need to verify the IAM users and roles assigned within a GCP project named skyapp-weather. What should you do?",
+    "prompt": "You have been hired as a cloud engineer for a fictional company called SkyApp, which runs a cloud-based weather forecasting service. You need to verify the IAM users and roles assigned within a GCP project named skyapp-weather. What should you do?",
     "answers": [
       {
         "text": "- Run “gcloud iam roles list”. - Review the output section.",
@@ -12303,7 +12235,7 @@
   },
   {
     "question_id": "gcp-pca-0370",
-    "prompt": "Imagine you are developing a cloud-based platform called CodeHive, where different clients can run their own code in isolated environments. Each client has a dedicated pod running on a shared Google Kubernetes Engine (GKE) cluster. Since clients can execute arbitrary code within their respective pods, your goal is to enhance the isolation between these environments to maintain security and separation. What is the best way to ensure the maximum level of isolation between your clients' pods? Your answer is incorrect",
+    "prompt": "Imagine you are developing a cloud-based platform called CodeHive, where different clients can run their own code in isolated environments. Each client has a dedicated pod running on a shared Google Kubernetes Engine (GKE) cluster. Since clients can execute arbitrary code within their respective pods, your goal is to enhance the isolation between these environments to maintain security and separation. What is the best way to ensure the maximum level of isolation between your clients' pods?",
     "answers": [
       {
         "text": "Use Binary Authorization to whitelist only the container images that are allowed to run inside your clients' pods.",
@@ -12339,14 +12271,14 @@
     "prompt": "You are managing a global platform called PixelWear, which allows users worldwide to design and customize their own apparel. Lately, you've observed that some of the users are experiencing read latency issues when accessing data from a particular table. The data is primarily accessed using the primary key. The table schema is given below. What should you do to resolve the performance issues? CREATE TABLE Designers ( designer_id INT64 NOT NULL, // sequential number based on sign-up order signup_date DATE, // date of account creation first_name STRING (255), // first name of the designer last_name STRING (255), // last name of the designer birth_date DATE, // birthdate of the designer avatar_image BYTES (255) // profile picture ) PRIMARY KEY (designer_id)",
     "answers": [
       {
-        "text": "Removing avatar_image: Might slightly improve performance if you’re fetching full rows, but it's not the root cause of read latency related to primary key access. •",
+        "text": "Remove avatar_image from the table.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Might slightly reduce row size if fetching full rows, but it is not the root cause of primary-key read latency."
       },
       {
-        "text": "Add a secondary index on designer_id: It's already the primary key, so this is redundant. •",
+        "text": "Add a secondary index on designer_id.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "designer_id is already the primary key, so indexing it again is redundant."
       },
       {
         "text": "Make sure the primary key does not have monotonically increasing values.",
@@ -12354,9 +12286,9 @@
         "explanation": ""
       },
       {
-        "text": "Create a secondary index and access via primary key: This makes no sense—you don’t need a secondary index to query by primary key. Recommended Fix: To resolve the issue: • Use a UUID or hashed key instead of a strictly increasing designer_id. • Or prefix designer_id with a random shard key or region-specific tag to distribute inserts more evenly.",
+        "text": "Create a secondary index and access via primary key.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "You don't need a secondary index to query by primary key; use a UUID, hash, or bit-reversed key instead of strictly increasing IDs."
       }
     ],
     "tags": [
@@ -12438,14 +12370,14 @@
     "prompt": "You are managing the infrastructure of an online platform called \"SkylineStream,\" which operates a video streaming service across several regions. The resources for this platform are spread across different Google Cloud projects. You want to consolidate monitoring for all these projects under one unified Stackdriver Monitoring dashboard. How would you achieve this? (Note: Stackdriver is now called 'Google Cloud's Operation Suite')",
     "answers": [
       {
-        "text": "Use Shared VPC…: Shared VPC is for networking, not monitoring. It doesn’t affect how Stackdriver Monitoring aggregates data. •",
+        "text": "Use Shared VPC to link all projects.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Shared VPC is for networking and does not aggregate Stackdriver Monitoring data across projects."
       },
       {
-        "text": "Create separate accounts and service accounts…: Overcomplicated and unnecessary. Also, “Stackdriver Account Editor” is not a valid role anymore. •",
+        "text": "Create separate accounts and grant the Stackdriver Account Editor role.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Overcomplicated and unnecessary; Stackdriver Account Editor is not the right mechanism to unify views."
       },
       {
         "text": "Configure a single Stackdriver Monitoring account, and link all projects to the same account.",
@@ -12453,9 +12385,9 @@
         "explanation": ""
       },
       {
-        "text": "Create a group in Stackdriver…: Groups in Monitoring are used to group resources (e.g., VMs), not projects. You can’t use them to unify project-level monitoring.",
+        "text": "Create a Stackdriver Monitoring group across projects.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Groups in Monitoring group resources (like VMs) within a workspace, not projects."
       }
     ],
     "tags": [
@@ -12831,7 +12763,7 @@
   },
   {
     "question_id": "gcp-pca-0386",
-    "prompt": "You manage an online booking platform called QuickStay, hosted on Cloud Run, which serves a few hundred users. Recently, some customers have reported that the initial load time of the homepage is \n\n109 significantly slower compared to the subsequent pages. You decide to follow Google's best practices to resolve the issue. What should you do?",
+    "prompt": "You manage an online booking platform called QuickStay, hosted on Cloud Run, which serves a few hundred users. Recently, some customers have reported that the initial load time of the homepage is significantly slower compared to the subsequent pages. You decide to follow Google's best practices to resolve the issue. What should you do?",
     "answers": [
       {
         "text": "Set the minimum number of instances for your Cloud Run service to 3.",
@@ -12996,7 +12928,7 @@
   },
   {
     "question_id": "gcp-pca-0391",
-    "prompt": "TechWorld Solutions, a fictional e-commerce company, is planning to migrate its on-premises data management systems to Google Cloud. Their current setup is mentioned below. TechWorld wants to follow Google’s best practices for migration, ensuring that its new cloud infrastructure scales globally while requiring minimal operational management. What steps should TechWorld take to achieve this? - A MySQL cluster for handling customer transactions and product inventory. - Apache Kafka to manage real-time order and delivery event streams. - A PostgreSQL database for generating analytical reports and business insights. Your answer is incorrect",
+    "prompt": "TechWorld Solutions, a fictional e-commerce company, is planning to migrate its on-premises data management systems to Google Cloud. Their current setup is mentioned below. TechWorld wants to follow Google’s best practices for migration, ensuring that its new cloud infrastructure scales globally while requiring minimal operational management. What steps should TechWorld take to achieve this? - A MySQL cluster for handling customer transactions and product inventory. - Apache Kafka to manage real-time order and delivery event streams. - A PostgreSQL database for generating analytical reports and business insights.",
     "answers": [
       {
         "text": "- Migrate from MySQL to Cloud SQL - From Kafka to Pub/Sub - From PostgreSQL to BigQuery.",
@@ -13062,7 +12994,7 @@
   },
   {
     "question_id": "gcp-pca-0393",
-    "prompt": "Your company, WebServe Solutions, requires that all services deployed in Google Cloud follow specific configurations to meet internal security policies. You need to set up a process that ensures software engineers can deploy and update Google Cloud services in a way that aligns with these pre-\napproved configurations. What should you do?",
+    "prompt": "Your company, WebServe Solutions, requires that all services deployed in Google Cloud follow specific configurations to meet internal security policies. You need to set up a process that ensures software engineers can deploy and update Google Cloud services in a way that aligns with these pre-approved configurations. What should you do?",
     "answers": [
       {
         "text": "- Create Java packages that use the Google Cloud Client Libraries for Java to configure Google Cloud services. - Store and share the packages in a source code repository.",
@@ -13128,7 +13060,7 @@
   },
   {
     "question_id": "gcp-pca-0395",
-    "prompt": "You are deploying a video streaming platform called StreamFlix using Compute Engine. You created a managed instance group (MIG) to host the platform's backend services. You want to follow Google-\nrecommended practices to ensure StreamFlix is both secure and highly available. What should you do?",
+    "prompt": "You are deploying a video streaming platform called StreamFlix using Compute Engine. You created a managed instance group (MIG) to host the platform's backend services. You want to follow Google-recommended practices to ensure StreamFlix is both secure and highly available. What should you do?",
     "answers": [
       {
         "text": "Use SSL proxy load balancing for the MIG and an A record in your DNS private zone with the load balancer's IP address.",
@@ -13227,7 +13159,7 @@
   },
   {
     "question_id": "gcp-pca-0398",
-    "prompt": "Your startup, \"PixelStitch,\" develops a web-based design tool that lets users store and access graphic assets like photos and templates. A freelance designer on your team needs access to a specific \n\n113 project’s cloud resources to list available disk images and snapshots stored in Google Cloud for a new feature they're working on. To ensure security and follow Google's best practices, what should you do?",
+    "prompt": "Your startup, \"PixelStitch,\" develops a web-based design tool that lets users store and access graphic assets like photos and templates. A freelance designer on your team needs access to a specific project’s cloud resources to list available disk images and snapshots stored in Google Cloud for a new feature they're working on. To ensure security and follow Google's best practices, what should you do?",
     "answers": [
       {
         "text": "- Create a custom role, and add all the required compute.disks.list and compute.images.list permissions as includedPermissions. - Grant the custom role to the designer at the project level.",
@@ -13334,19 +13266,19 @@
         "explanation": ""
       },
       {
-        "text": "Kubernetes Engine with node pool autoscaling: While valid for containerized workloads, it’s not required here—your app is running directly on VMs, not in containers. •",
+        "text": "Deploy on Google Kubernetes Engine with node pool autoscaling.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Valid for containerized workloads, but unnecessary here since the app runs directly on VMs."
       },
       {
-        "text": "Cloud Functions: Only suitable for event-driven, short-lived functions, not full-fledged stateless applications running on VMs. •",
+        "text": "Deploy on Cloud Functions.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Suitable for short-lived event-driven functions, not full-fledged VM applications."
       },
       {
-        "text": "Cloud Run: Ideal for containerized stateless services. But your app isn’t described as containerized—so Cloud Run isn’t appropriate here.",
+        "text": "Deploy on Cloud Run.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Ideal for containerized stateless services, not an application running directly on VMs."
       }
     ],
     "tags": [
@@ -13461,14 +13393,14 @@
     "prompt": "Your mobile game platform, \"PixelQuest,\" is hosted on Cloud Run and needs to interact with a Cloud SQL database to fetch player data. Every morning, during peak gaming hours, you notice API quota errors appearing in the Cloud SQL logs. Your project has already reached the maximum allowed API quota. You want to adjust the configuration to reduce the issue. What should you do?",
     "answers": [
       {
-        "text": "Modify the minimum number of instances: This affects warm-up time, not peak scaling or quota issues. •",
+        "text": "Modify the minimum number of instances.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Affects warm-up time, not peak scaling or Cloud SQL quota limits."
       },
       {
-        "text": "Use traffic splitting: Used for canary deployments or gradual rollouts, not for quota control. •",
+        "text": "Use traffic splitting.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Used for canary deployments or gradual rollouts, not for controlling peak quota usage."
       },
       {
         "text": "Modify the maximum number of Cloud Run instances.",
@@ -13476,9 +13408,9 @@
         "explanation": ""
       },
       {
-        "text": "Set minimum concurrent requests env variable: There's no such environment variable. You can set concurrency per instance, but that’s not the root issue here—the total number of instances is.",
+        "text": "Set a minimum concurrent requests environment variable.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "There is no such environment variable; capping max instances controls peak Cloud SQL connections."
       }
     ],
     "tags": [
@@ -13494,19 +13426,19 @@
     "prompt": "You are managing a fleet of automated weather monitoring stations for a fictional company, WeatherWise Analytics. Each station runs on virtual machines in a managed instance group with autoscaling enabled to handle spikes in data processing. The autoscaling policy is set up so that if CPU utilization of the VMs exceeds 85%, additional instances are added to the group. Currently, HTTP health checks with an initial delay of 45 seconds are configured to verify instance availability. However, each VM takes about two minutes to become ready for data processing. You've noticed that when traffic increases and the instance group autoscales, it often adds more instances than necessary. You aim to balance the instance group size more accurately with user demand during autoscaling. What should you do?",
     "answers": [
       {
-        "text": "Set max instances to 1: Completely breaks autoscaling. Doesn’t solve the readiness issue. •",
+        "text": "Set max instances to 1.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Breaks autoscaling and does not solve the readiness check issue."
       },
       {
-        "text": "Decrease max to 3: Limits scaling capacity arbitrarily and still doesn’t address the core problem of false health checks. \n\n118 •",
+        "text": "Decrease max instances to 3.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Arbitrarily limits scaling capacity and still doesn't address premature failed health checks."
       },
       {
-        "text": "Use TCP health check: TCP checks only validate port responsiveness—not full service readiness. HTTP checks are better when application-level readiness is important.",
+        "text": "Use a TCP health check.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "TCP checks only validate port responsiveness, not full application-level readiness."
       },
       {
         "text": "Increase the initial delay of the HTTP health check to 200 seconds.",
@@ -13659,14 +13591,14 @@
     "prompt": "Your team at the startup QuickFoodie is working on a new food delivery application, and you've been tasked with testing a new feature that interacts with Cloud Datastore. You have a developer laptop running Ubuntu, and the Cloud SDK has already been installed via the Google Cloud Ubuntu package repository. You need to test your app locally by simulating Cloud Datastore. What should you do?",
     "answers": [
       {
-        "text": "gcloud datastore export: Used for exporting production data, not for local simulation. •",
+        "text": "Run gcloud datastore export.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Used for exporting production data, not for local simulation."
       },
       {
-        "text": "gcloud datastore indexes create: Manages indexes, not related to emulation. •",
+        "text": "Run gcloud datastore indexes create.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Manages indexes, not local emulation."
       },
       {
         "text": "Install the google-cloud-sdk-datastore-emulator component using the “apt get install” command.",
@@ -13674,9 +13606,9 @@
         "explanation": ""
       },
       {
-        "text": "gcloud components install: Not available when the SDK is installed via apt.",
+        "text": "Run gcloud components install.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Not available when the Cloud SDK is installed via apt on Ubuntu."
       }
     ],
     "tags": [
@@ -13725,19 +13657,19 @@
     "prompt": "Your team at TechTonic Solutions recently developed a new productivity app called WorkSync. After running “gcloud app deploy” to push the app to the cloud, you noticed that the deployment didn't happen on the correct Google Cloud project. Now, you're trying to figure out what went wrong and where the app was actually deployed. What should you do to investigate this issue?",
     "answers": [
       {
-        "text": "app.yaml: Does not contain project info — it's for runtime and service-level settings. •",
+        "text": "Inspect app.yaml.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Does not contain target project info — it defines runtime and service-level settings."
       },
       {
-        "text": "web-application.xml: Relevant only for Java EE apps; not used in Google Cloud deployment context. •",
+        "text": "Inspect web-application.xml.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Relevant only for Java EE apps, not Google Cloud CLI deployment target configuration."
       },
       {
-        "text": "Deployment Manager: Is used for infrastructure deployments via configuration files — not relevant for App Engine app deployments.",
+        "text": "Check Deployment Manager.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Used for infrastructure templates, not App Engine CLI project configuration."
       },
       {
         "text": "Go to Cloud Shell and run “gcloud config list” to see the Google Cloud configuration used for the deployment.",
@@ -13821,7 +13753,7 @@
   },
   {
     "question_id": "gcp-pca-0416",
-    "prompt": "The team at a fictional company, SynthX, develops AI models and occasionally requires access to a Google Kubernetes Engine (GKE) cluster that you oversee. Their AI models need GPUs for running long-\nduration, non-restartable tasks. To ensure that these operations are cost-efficient, what would you do?",
+    "prompt": "The team at a fictional company, SynthX, develops AI models and occasionally requires access to a Google Kubernetes Engine (GKE) cluster that you oversee. Their AI models need GPUs for running long-duration, non-restartable tasks. To ensure that these operations are cost-efficient, what would you do?",
     "answers": [
       {
         "text": "Enable node auto-provisioning on the GKE cluster.",
@@ -14019,7 +13951,7 @@
   },
   {
     "question_id": "gcp-pca-0422",
-    "prompt": "FlickerTech, a fictional company, runs a popular web app hosted on a virtual machine currently configured with 2 vCPUs and 4 GB of memory. Recently, they have noticed that the app is running out of memory. The company wants to upgrade the virtual machine to have 8 GB of memory to handle the increasing load. What is the best approach to achieve this? Your answer is incorrect",
+    "prompt": "FlickerTech, a fictional company, runs a popular web app hosted on a virtual machine currently configured with 2 vCPUs and 4 GB of memory. Recently, they have noticed that the app is running out of memory. The company wants to upgrade the virtual machine to have 8 GB of memory to handle the increasing load. What is the best approach to achieve this?",
     "answers": [
       {
         "text": "Rely on live migration to move the workload to a machine with more memory.",
@@ -14121,9 +14053,9 @@
     "prompt": "Your startup, Appverse Solutions, has implemented a hybrid cloud approach where some of your services are hosted on Google Cloud. You have a Virtual Private Network (VPN) tunnel linking your Virtual Private Cloud (VPC) on Google Cloud with your on-premises infrastructure. Several cloud-based services need to connect to an on-premises database, and you'd like to avoid reconfiguring all the services every time the database's IP address changes. What should you do?",
     "answers": [
       {
-        "text": "Cloud NAT is for allowing egress (outbound) traffic from private VMs to the internet — irrelevant for internal on-prem DB access. •",
+        "text": "Configure Cloud NAT.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Cloud NAT allows outbound internet egress from private VMs — irrelevant for internal on-prem DB access over VPN."
       },
       {
         "text": "Set up a private zone in Cloud DNS and update the applications to use a DNS name for the database.",
@@ -14131,14 +14063,14 @@
         "explanation": ""
       },
       {
-        "text": "Custom metadata is not a dynamic or scalable way to manage frequently changing IPs. •",
+        "text": "Store the database IP in Compute Engine custom metadata.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Custom metadata is not a dynamic or scalable way to manage frequently changing IPs."
       },
       {
-        "text": "Compute Engine internal DNS resolves only GCP internal resources, not on-premise systems.",
+        "text": "Use Compute Engine internal DNS.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Compute Engine internal DNS resolves only GCP internal resources, not on-premises systems."
       }
     ],
     "tags": [
@@ -14184,7 +14116,7 @@
   },
   {
     "question_id": "gcp-pca-0427",
-    "prompt": "Your company, QuickShift, runs an online marketplace for fast, local deliveries. You've been using Cloud Run for Anthos to manage your microservices architecture successfully. Now, you want to test an updated version of your app by directing a specific percentage of your production users to this new version while continuing to serve the rest with the current one (canary deployment). What steps should you take? Your answer is incorrect",
+    "prompt": "Your company, QuickShift, runs an online marketplace for fast, local deliveries. You've been using Cloud Run for Anthos to manage your microservices architecture successfully. Now, you want to test an updated version of your app by directing a specific percentage of your production users to this new version while continuing to serve the rest with the current one (canary deployment). What steps should you take?",
     "answers": [
       {
         "text": "- Create a new service with the updated version of the app. - Split traffic between this version and the current one.",
@@ -14220,19 +14152,19 @@
     "prompt": "Your company has created a live quiz app that users can play on their smartphones over the internet. The app needs to send UDP packets to the backend servers in real time to update players' scores and actions during multiplayer sessions. The backend system is designed to scale across several virtual machines (VMs), and you want to make these VMs accessible via a single IP address. What approach should you take?",
     "answers": [
       {
-        "text": "SSL Proxy Load Balancer: Only supports TCP traffic on SSL ports, not UDP. •",
+        "text": "Configure an SSL Proxy Load Balancer.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Only supports TCP traffic on SSL ports, not UDP."
       },
       {
-        "text": "Internal UDP Load Balancer: Used within a VPC, not for public internet-facing apps. •",
+        "text": "Configure an Internal UDP Load Balancer.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Used within a VPC, not for public internet-facing apps."
       },
       {
-        "text": "External HTTP(S) Load Balancer: Only supports HTTP/HTTPS, not suitable for UDP.",
+        "text": "Configure an External HTTP(S) Load Balancer.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Only supports HTTP/HTTPS traffic, not UDP."
       },
       {
         "text": "Configure an External Network load balancer in front of the application servers.",
@@ -14283,12 +14215,12 @@
   },
   {
     "question_id": "gcp-pca-0430",
-    "prompt": "You are managing the server fleet for an online video streaming platform, StreamFlix, which runs on Google Cloud. Your application servers are part of a managed instance group (MIG). Recently, you noticed in Cloud Logging that one of the virtual machines (VMs) in the group has a process that is no longer responding. You need to quickly replace this unresponsive VM to ensure seamless service. What should you do? Your answer is incorrect",
+    "prompt": "You are managing the server fleet for an online video streaming platform, StreamFlix, which runs on Google Cloud. Your application servers are part of a managed instance group (MIG). Recently, you noticed in Cloud Logging that one of the virtual machines (VMs) in the group has a process that is no longer responding. You need to quickly replace this unresponsive VM to ensure seamless service. What should you do?",
     "answers": [
       {
-        "text": "Use the “gcloud compute instances update” command with a REFRESH action for the VM: The gcloud compute instances update command is used to modify the properties of existing instances. It does not support replacing a non-responsive VM. •",
+        "text": "Use the “gcloud compute instances update” command with a REFRESH action for the VM.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "gcloud compute instances update modifies instance properties; it does not recreate/replace a non-responsive VM."
       },
       {
         "text": "Use the “gcloud compute instance-groups managed recreate-instances” command to recreate the VM.",
@@ -14296,14 +14228,14 @@
         "explanation": ""
       },
       {
-        "text": "Select the MIG from the Compute Engine console and, in the menu, select Replace VMs: This option does not exist in the Compute Engine console. There isn't a direct \"Replace VMs\" option. •",
+        "text": "Select the MIG from the Compute Engine console and, in the menu, select Replace VMs.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "There is no direct \"Replace VMs\" menu option in that form."
       },
       {
-        "text": "Update and apply the instance template of the MIG: This would create new instances with the updated template, but it would not specifically target and replace the unresponsive VM.",
+        "text": "Update and apply the instance template of the MIG.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Applies to new instances or rolling updates rather than immediately recreating one unresponsive VM."
       }
     ],
     "tags": [
@@ -14316,7 +14248,7 @@
   },
   {
     "question_id": "gcp-pca-0431",
-    "prompt": "Your startup, AeroLogix, is using Google Workspace to manage user accounts. Over the next two years, your team is expected to expand 10x as you scale your aviation logistics platform. Many of these new team members will need access to your Google Cloud resources. Your goal is to ensure that the systems and processes in place can handle the tenfold growth smoothly, without impacting performance, adding unnecessary complexity, or introducing security risks. What is the best course of action? Your answer is incorrect",
+    "prompt": "Your startup, AeroLogix, is using Google Workspace to manage user accounts. Over the next two years, your team is expected to expand 10x as you scale your aviation logistics platform. Many of these new team members will need access to your Google Cloud resources. Your goal is to ensure that the systems and processes in place can handle the tenfold growth smoothly, without impacting performance, adding unnecessary complexity, or introducing security risks. What is the best course of action?",
     "answers": [
       {
         "text": "- Migrate the user accounts to Active Directory. - Connect the HR management system to Active Directory. - Enable Google Cloud Directory Sync (GCDS) for Cloud Identity - Activate Identity Federation between Cloud Identity and Active Directory.",
@@ -14382,22 +14314,22 @@
   },
   {
     "question_id": "gcp-pca-0433",
-    "prompt": "You are working for a new app called \"BookBox,\" a platform that helps users track and organize their personal libraries. The platform's data warehouse is built on BigQuery. During the day, BookBox appends new data to its warehouse, and each night the daily summary is recalculated by overwriting a specific table. Recently, you noticed that the visualizations in Looker Studio, used for generating insights and reports for BookBox, are broken. You need to investigate the issue and understand the root cause of the problem. What should you do? Your answer is incorrect",
+    "prompt": "You are working for a new app called \"BookBox,\" a platform that helps users track and organize their personal libraries. The platform's data warehouse is built on BigQuery. During the day, BookBox appends new data to its warehouse, and each night the daily summary is recalculated by overwriting a specific table. Recently, you noticed that the visualizations in Looker Studio, used for generating insights and reports for BookBox, are broken. You need to investigate the issue and understand the root cause of the problem. What should you do?",
     "answers": [
       {
-        "text": "In Cloud Logging, create a filter for your Looker Studio report: This would be useful if you are trying to track errors specifically from Looker Studio itself, but the problem seems to lie with the BigQuery job that is feeding data to Looker Studio. The logs in BigQuery will be more relevant in this case. •",
+        "text": "In Cloud Logging, create a filter for your Looker Studio report.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Useful for Looker Studio errors, not the nightly BigQuery job overwriting the summary table."
       },
       {
-        "text": "Use the open-source CLI tool, Snapshot Debugger, to find out why the data was not refreshed correctly: Snapshot Debugger is useful for debugging data flow in Cloud Dataflow or other data processing pipelines, not for issues in BigQuery or Looker Studio. •",
+        "text": "Use the open-source CLI tool, Snapshot Debugger, to find out why the data was not refreshed correctly.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Snapshot Debugger is for debugging application/pipeline code, not BigQuery scheduled queries."
       },
       {
-        "text": "Review the Error Reporting page in the Google Cloud console to find any errors: Error Reporting is more focused on catching exceptions in your applications running on Google Cloud, rather than in BigQuery jobs or Looker Studio. Thus, the best approach is to go to BigQuery and review the job that runs nightly to identify if any issues occurred during the process that overwrites the summary table.",
+        "text": "Review the Error Reporting page in the Google Cloud console to find any errors.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Error Reporting targets application exceptions rather than BigQuery batch job failures."
       },
       {
         "text": "Use the BigQuery interface to review the nightly job and look for any errors.",
@@ -14418,9 +14350,9 @@
     "prompt": "You are working for a social media startup called ShareNest, which uses Google Cloud services to handle its messaging infrastructure. One of the Pub/Sub topics that manages real-time notifications is being handled by Config Connector, and now you need to permanently delete this topic from your Google Cloud project. What should you do?",
     "answers": [
       {
-        "text": "Use kubectl to create the label deleted-by-cnrm: This is not a standard label or deletion method for Config Connector resources. •",
+        "text": "Use kubectl to create the label deleted-by-cnrm.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Not a standard label or deletion method for Config Connector resources."
       },
       {
         "text": "Use kubectl to delete the topic resource.",
@@ -14428,14 +14360,14 @@
         "explanation": ""
       },
       {
-        "text": "Use gcloud CLI to delete the topic: This will trigger drift detection, and Config Connector will recreate the topic automatically. •",
+        "text": "Use gcloud CLI to delete the topic.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Triggers drift detection, and Config Connector will recreate the topic automatically."
       },
       {
-        "text": "Use gcloud CLI to update the topic label managed-by-cnrm to false: This is not a valid method to remove Config Connector management or delete the resource. Correct approach: kubectl delete pubsubtopic <topic-name> This will delete the Kubernetes resource, and Config Connector will delete the corresponding GCP resource (the Pub/Sub topic).",
+        "text": "Use gcloud CLI to update the topic label managed-by-cnrm to false.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Not a valid method to remove Config Connector management or delete the resource."
       }
     ],
     "tags": [
@@ -14616,9 +14548,9 @@
     "prompt": "Your company, ByteFleet, recently created a new SaaS platform that provides real-time analytics for transportation companies. To manage and automate resource access within the platform, you received a JSON file that contains a private key tied to a Service Account. You've already downloaded and installed the Cloud SDK and now need to use this private key to authenticate and authorize yourself for running gcloud commands to interact with the various services in your Google Cloud project. What is the correct next step?",
     "answers": [
       {
-        "text": "gcloud auth login This is used for user account login, not service accounts. It opens a browser for OAuth flow. •",
+        "text": "Run gcloud auth login.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Used for interactive user account OAuth login, not service account key files."
       },
       {
         "text": "Use the command “gcloud auth activate-service-account” and point it to the private key.",
@@ -14626,14 +14558,14 @@
         "explanation": ""
       },
       {
-        "text": "Place key in installation dir & rename There’s no such convention; gcloud won’t automatically detect renamed key files in the SDK path. •",
+        "text": "Place the key file in the Cloud SDK installation directory and rename it.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "gcloud won't automatically detect renamed key files in the SDK path."
       },
       {
-        "text": "Rename file to GOOGLE_APPLICATION_CREDENTIALS This is only useful when you set an environment variable in app code — not for gcloud CLI use.",
+        "text": "Rename the file to GOOGLE_APPLICATION_CREDENTIALS.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "GOOGLE_APPLICATION_CREDENTIALS is an environment variable for application code (ADC), not for gcloud CLI."
       }
     ],
     "tags": [
@@ -14679,12 +14611,12 @@
   },
   {
     "question_id": "gcp-pca-0442",
-    "prompt": "Your company, BrightTech Solutions, is expanding its cloud infrastructure for a new mobile application. You need to establish a direct connection between your on-premises data center and several virtual machines hosted inside a virtual private cloud (VPC) on Google Cloud. The goal is to provide fast, secure access for your team to these VMs, while also keeping the solution low-maintenance and cost-\neffective. What should you do? Your answer is incorrect",
+    "prompt": "Your company, BrightTech Solutions, is expanding its cloud infrastructure for a new mobile application. You need to establish a direct connection between your on-premises data center and several virtual machines hosted inside a virtual private cloud (VPC) on Google Cloud. The goal is to provide fast, secure access for your team to these VMs, while also keeping the solution low-maintenance and cost-effective. What should you do?",
     "answers": [
       {
-        "text": "Cloud Interconnect While it offers higher throughput and lower latency, it's expensive and complex to set up — overkill unless you're handling large data transfers regularly. •",
+        "text": "Configure Cloud Interconnect.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Offers higher throughput and lower latency, but is expensive and complex for simple low-maintenance VM access."
       },
       {
         "text": "Use Cloud VPN to create a bridge between the VPC and your network.",
@@ -14692,14 +14624,14 @@
         "explanation": ""
       },
       {
-        "text": "Public IP + Strong Password Exposes your VMs to the internet — not secure, even with strong passwords. Lacks encryption and centralized management. •",
+        "text": "Assign public IPs with strong passwords.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Exposes VMs to the public internet without VPN encryption or centralized private access."
       },
       {
-        "text": "Software Router Tunnel Complex to manage and not scalable. Also introduces a single point of failure and higher maintenance overhead. Summary: Use Cloud VPN when you want a secure, scalable, and cost-effective connection between your on-premises systems and Google Cloud VMs without the complexity of dedicated hardware.",
+        "text": "Deploy a custom software router tunnel.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Complex to manage, not scalable, and introduces a single point of failure."
       }
     ],
     "tags": [
@@ -14715,14 +14647,14 @@
     "prompt": "You are designing a new weather-tracking app that collects and stores data from thousands of sensors spread across the country. The app will store up to 15 petabytes (PB) of weather data and needs to support fast reads and writes of small data packets from each sensor. The data schema for these sensor readings is simple. You want to choose the most cost-effective solution for storing this data. What should you do?",
     "answers": [
       {
-        "text": "Cloud Spanner Best for relational, strongly consistent, and globally distributed workloads — not optimized for high-ingest sensor data. Also, more expensive. •",
+        "text": "Store the data in Cloud Spanner.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Best for strongly consistent relational workloads — not cost-effective for 15 PB of simple sensor writes."
       },
       {
-        "text": "Cloud Storage + Cloud CDN Cloud Storage is good for blobs and large files, not small frequent writes. Cloud CDN improves read speed but doesn’t help with writes. •",
+        "text": "Use Cloud Storage + Cloud CDN.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Cloud Storage is for blobs/files, not small frequent IoT sensor writes and low-latency point lookups."
       },
       {
         "text": "- Store the data in Cloud Bigtable - Implement the business logic in the programming language of your choice.",
@@ -14730,9 +14662,9 @@
         "explanation": ""
       },
       {
-        "text": "BigQuery Excellent for analytics, but not for high-frequency writes or real-time ingestion. Not optimized for write-heavy IoT workloads. Summary: Use Cloud Bigtable for cost-effective, scalable, and performant handling of massive, fast sensor data ingestion with simple key-based schema.",
+        "text": "Stream directly into BigQuery.",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Great for analytics, but Bigtable is designed for petabyte-scale, high-throughput, low-latency key-based sensor reads/writes."
       }
     ],
     "tags": [
@@ -14778,7 +14710,7 @@
   },
   {
     "question_id": "gcp-pca-0445",
-    "prompt": "You are managing a delivery tracking platform called \"ParcelFlow\" deployed on Google Kubernetes Engine (GKE). The system has two main components: the backend service that processes parcel data and the frontend service used by customers to track their packages. To ensure seamless communication \n\n140 between your frontend pods and backend service pods, even during pod movement or restarts, what steps should you take?",
+    "prompt": "You are managing a delivery tracking platform called \"ParcelFlow\" deployed on Google Kubernetes Engine (GKE). The system has two main components: the backend service that processes parcel data and the frontend service used by customers to track their packages. To ensure seamless communication between your frontend pods and backend service pods, even during pod movement or restarts, what steps should you take?",
     "answers": [
       {
         "text": "Create a service that groups your backend service pods, and configure the frontend pods to communicate through this service.",
@@ -15573,22 +15505,22 @@
     "prompt": "Which is the correct command to bind an IAM policy to a service account at an organization level?",
     "answers": [
       {
-        "text": "gcloud organizations add-iam-policy-binding org_id --member serviceAccount:whizlab@whizlabs-\nprj.iam.gserviceaccount.com --role roles/viewer",
+        "text": "gcloud organizations add-iam-policy-binding org_id --member serviceAccount:whizlab@whizlabs-prj.iam.gserviceaccount.com --role roles/viewer",
         "isCorrect": true,
         "explanation": ""
       },
       {
-        "text": "gcloud projects add-iam-policy-binding whizlabs-prj --member serviceAccount:whizlabswhizlabs-\nprj.iam.gserviceaccount.com --role roles/viewer",
+        "text": "gcloud projects add-iam-policy-binding whizlabs-prj --member serviceAccount:whizlabswhizlabs-prj.iam.gserviceaccount.com --role roles/viewer",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "gcloud iam service-accounts keys create whizlabs-prj --iam-account whizlabs@whizlabs-\nprj.iam.gserviceaccount.com",
+        "text": "gcloud iam service-accounts keys create whizlabs-prj --iam-account whizlabs@whizlabs-prj.iam.gserviceaccount.com",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "gcloud organizations add-iam-policy-binding --member serviceAccount:whizlab@whizlabs-\nprj.iam.gserviceaccount.com --role roles/viewer",
+        "text": "gcloud organizations add-iam-policy-binding --member serviceAccount:whizlab@whizlabs-prj.iam.gserviceaccount.com --role roles/viewer",
         "isCorrect": false,
         "explanation": ""
       }
@@ -16827,24 +16759,24 @@
     "prompt": "Your company hired a Big Data consultant for creating real-time reporting application using Google Cloud service like BigQuery and PowerBI reporting tool. Your manager asked you to create an IAM user which gives him access to read, update, and delete the dataset but not to create one. Which role would you assign to him on dataset level?",
     "answers": [
       {
-        "text": "roles/bigquery.dataOwner — Grants full control over data, including the ability to share datasets. More than what's needed. •",
+        "text": "roles/bigquery.dataOwner",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Grants full control over data, including the ability to share datasets — more than what's needed."
       },
       {
-        "text": "roles/bigquery.dataEditor — Grants permission to read, update, and delete table data within datasets, but not create datasets. This matches the requirement perfectly. •",
+        "text": "roles/bigquery.dataEditor",
         "isCorrect": true,
-        "explanation": ""
+        "explanation": "Grants permission to read, update, and delete table data within datasets, without creating datasets."
       },
       {
-        "text": "roles/bigquery.datasetEditor — Grants permission to create and update datasets, not manage the data inside tables. This is not suitable for the stated requirement. •",
+        "text": "roles/bigquery.datasetEditor",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Grants permission to create and update datasets, not manage table data inside them."
       },
       {
-        "text": "roles/bigquery.admin — Grants full access to all BigQuery resources, including creating and deleting datasets. This violates least privilege principle.",
+        "text": "roles/bigquery.admin",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Grants full access to all BigQuery resources, including creating and deleting datasets, violating least privilege."
       }
     ],
     "tags": [
@@ -16893,14 +16825,14 @@
     "prompt": "You have been asked to create VPC for a two-tier architecture for the frontend and backend of the application. Additionally, you need to make sure that backend instances are only reachable via frontend instances. What is the best approach to achieve this?",
     "answers": [
       {
-        "text": "Labels — Labels cannot be used in firewall rules as source/target filters. •",
+        "text": "Labels",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Labels cannot be used in VPC firewall rules as source or target filters."
       },
       {
-        "text": "Network tags — Tags can be used, but they are less secure and more error-prone than service accounts. They're purely manual and lack IAM-level control. •",
+        "text": "Network tags",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Can be used, but are less secure and lack IAM-level control compared to service accounts."
       },
       {
         "text": "Select the service account attached to your frontend instance as a source filter while creating a firewall.",
@@ -16908,9 +16840,9 @@
         "explanation": ""
       },
       {
-        "text": "IP addresses — Hardcoding IP addresses is not scalable or reliable, especially in dynamic environments like Google Cloud where IPs may change.",
+        "text": "IP addresses",
         "isCorrect": false,
-        "explanation": ""
+        "explanation": "Hardcoding IP addresses is not scalable or reliable in dynamic cloud environments."
       }
     ],
     "tags": [
@@ -17035,7 +16967,7 @@
         "explanation": ""
       },
       {
-        "text": "Create a new Google Group and add all users to the group. Use \"gcloud projects add-iam-policy-\nbinding\" with the Project Viewer role and Group email address.",
+        "text": "Create a new Google Group and add all users to the group. Use \"gcloud projects add-iam-policy-binding\" with the Project Viewer role and Group email address.",
         "isCorrect": true,
         "explanation": ""
       },
@@ -17134,7 +17066,7 @@
         "explanation": ""
       },
       {
-        "text": "gcloud container node-pools update default-pool --cluster mycluster --machine-type n1-standard-",
+        "text": "gcloud container node-pools update default-pool --cluster mycluster --machine-type n1-standard-4",
         "isCorrect": true,
         "explanation": ""
       },
@@ -17223,22 +17155,22 @@
     "prompt": "Your project has a requirement of high GPU capacity and your manager has asked you to spin up a new ubuntu instance with NVIDIA Tesla k80 GPU in us-east1-d zone. Which of the following command would you use to do the following?",
     "answers": [
       {
-        "text": "gcloud compute instances create gpu-instance-1 \\ --machine-type n1-standard-2 --zone us-\neast1-d \\ --accelerator type=nvidia-tesla-k80,count=1 \\ --image-family ubuntu-1604-lts --\nimage-project ubuntu-os-cloud \\ --maintenance-policy TERMINATE --restart-on-failure",
+        "text": "gcloud compute instances create gpu-instance-1 \\ --machine-type n1-standard-2 --zone us-east1-d \\ --accelerator type=nvidia-tesla-k80,count=1 \\ --image-family ubuntu-1604-lts --\nimage-project ubuntu-os-cloud \\ --maintenance-policy TERMINATE --restart-on-failure",
         "isCorrect": true,
         "explanation": ""
       },
       {
-        "text": "gcloud compute instances create gpu-instance-1 \\ --machine-type nvidia-tesla-k80 --zone us-\neast1-d count=1 \\ --image-family ubuntu-1604-lts --maintenance-policy TERMINATE --restart-\non-failure",
+        "text": "gcloud compute instances create gpu-instance-1 \\ --machine-type nvidia-tesla-k80 --zone us-east1-d count=1 \\ --image-family ubuntu-1604-lts --maintenance-policy TERMINATE --restart-on-failure",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "gcloud compute instances create gpu-instance-1 \\ --machine-type=n1-standard-2 --zone us-\neast1-d \\ --accelerator type=nvidia-tesla-k80,count=1 \\ --image-family ubuntu-1604-lts --\nimage-project ubuntu-os-cloud \\ --maintenance-policy TERMINATE --restart-on-failure",
+        "text": "gcloud compute instances create gpu-instance-1 \\ --machine-type=n1-standard-2 --zone us-east1-d \\ --accelerator type=nvidia-tesla-k80,count=1 \\ --image-family ubuntu-1604-lts --\nimage-project ubuntu-os-cloud \\ --maintenance-policy TERMINATE --restart-on-failure",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "gcloud compute instances create gpu-instance-1 \\ --machine-type n1-standard-2 --zone us-\neast1-d \\ --accelerator type nvidia-tesla-k80,count 1 \\ --image-family ubuntu-1604-lts --image-\nproject ubuntu-os-cloud \\ --maintenance-policy TERMINATE --restart-on-failure",
+        "text": "gcloud compute instances create gpu-instance-1 \\ --machine-type n1-standard-2 --zone us-east1-d \\ --accelerator type nvidia-tesla-k80,count 1 \\ --image-family ubuntu-1604-lts --image-project ubuntu-os-cloud \\ --maintenance-policy TERMINATE --restart-on-failure",
         "isCorrect": false,
         "explanation": ""
       }
@@ -17286,7 +17218,7 @@
   },
   {
     "question_id": "gcp-pca-0521",
-    "prompt": "In your company, there are massive data services that are currently running Hadoop/Spark on-\npremises. The Architects start their work on a Migration plan to Google Cloud. However, the big data team wants to use the existing workflows during the migration. The main focus is to continue working on their \n\n157 Hadoop cluster and Spark jobs with the scaling and data processing capacity of GCP. Which tool would be the right option to choose?",
+    "prompt": "In your company, there are massive data services that are currently running Hadoop/Spark on-premises. The Architects start their work on a Migration plan to Google Cloud. However, the big data team wants to use the existing workflows during the migration. The main focus is to continue working on their Hadoop cluster and Spark jobs with the scaling and data processing capacity of GCP. Which tool would be the right option to choose?",
     "answers": [
       {
         "text": "Data flow",
@@ -17564,7 +17496,7 @@
       },
       {
         "text": "Modify the existing health-check configuration and increase the timeout values",
-        "isCorrect": false,
+        "isCorrect": true,
         "explanation": ""
       },
       {
@@ -17586,7 +17518,7 @@
     "tags": [
       "gcp_professional_cloud_architect"
     ],
-    "question_choice_type": "multiple_choice",
+    "question_choice_type": "multiple_select",
     "section_name": "Google Cloud Professional Cloud Architect",
     "bloom_level": "",
     "idea_text": ""
@@ -17678,7 +17610,7 @@
       },
       {
         "text": "Enable the Workload Identity on your GKE cluster",
-        "isCorrect": false,
+        "isCorrect": true,
         "explanation": ""
       },
       {
@@ -17690,7 +17622,7 @@
     "tags": [
       "gcp_professional_cloud_architect"
     ],
-    "question_choice_type": "multiple_choice",
+    "question_choice_type": "multiple_select",
     "section_name": "Google Cloud Professional Cloud Architect",
     "bloom_level": "",
     "idea_text": ""
@@ -17796,7 +17728,7 @@
   },
   {
     "question_id": "gcp-pca-0536",
-    "prompt": "You deployed your application to GKE, but you don't have a way of accessing it outside of the cluster. By default, the containers you run on GKE are not accessible from the internet because they do not \n\n161 have external IP addresses. You must explicitly expose your application to traffic from the internet via a Service resource. Which of the following commands should be run to expose your website to the internet?",
+    "prompt": "You deployed your application to GKE, but you don't have a way of accessing it outside of the cluster. By default, the containers you run on GKE are not accessible from the internet because they do not have external IP addresses. You must explicitly expose your application to traffic from the internet via a Service resource. Which of the following commands should be run to expose your website to the internet?",
     "answers": [
       {
         "text": "kubectl expose deployment UAT --type=publicIP --port 80 --target-port 443",
@@ -17961,7 +17893,7 @@
   },
   {
     "question_id": "gcp-pca-0541",
-    "prompt": "Your organization is growing rapidly, and managing user accounts manually in Cloud Identity is becoming inefficient. What is the most effective approach to automate user account provisioning and de-\nprovisioning to ensure consistent access control?",
+    "prompt": "Your organization is growing rapidly, and managing user accounts manually in Cloud Identity is becoming inefficient. What is the most effective approach to automate user account provisioning and de-provisioning to ensure consistent access control?",
     "answers": [
       {
         "text": "Implement Cloud Identity APIs to script user creation and deletion",
@@ -18225,7 +18157,7 @@
   },
   {
     "question_id": "gcp-pca-0549",
-    "prompt": "Your organization needs to manage and deploy resources in a hybrid environment using both Google Cloud and on-premises infrastructure. They also want to maintain compliance with Kubernetes-\nnative configuration. Which IaC tool is the most suitable for this requirement?",
+    "prompt": "Your organization needs to manage and deploy resources in a hybrid environment using both Google Cloud and on-premises infrastructure. They also want to maintain compliance with Kubernetes-native configuration. Which IaC tool is the most suitable for this requirement?",
     "answers": [
       {
         "text": "Config Connector",
@@ -18423,7 +18355,7 @@
   },
   {
     "question_id": "gcp-pca-0555",
-    "prompt": "Your team is deploying a stateless web application that must quickly scale with unpredictable traffic patterns. The application does not require Kubernetes-specific features, but it should be cost-\neffective and simple to manage. Which Google Cloud platform should you choose?",
+    "prompt": "Your team is deploying a stateless web application that must quickly scale with unpredictable traffic patterns. The application does not require Kubernetes-specific features, but it should be cost-effective and simple to manage. Which Google Cloud platform should you choose?",
     "answers": [
       {
         "text": "Cloud Functions",
@@ -18591,7 +18523,7 @@
     "prompt": "You are tasked with deploying a Compute Engine instance for a web application that requires persistent storage, automatic restart on failure, and secure access. Which of the following configurations should you choose?",
     "answers": [
       {
-        "text": "Use a local SSD, set the instance availability policy to \"Terminate on failure,\" and use password-\nbased SSH access",
+        "text": "Use a local SSD, set the instance availability policy to \"Terminate on failure,\" and use password-based SSH access",
         "isCorrect": false,
         "explanation": ""
       },
@@ -18885,7 +18817,7 @@
   },
   {
     "question_id": "gcp-pca-0569",
-    "prompt": "You have an on-premise MySQL database that you have been asked to move to Google Cloud. Users should run SQL queries to fetch data from the database. Your solution should be cost-effective and \n\n168 allow increasing read capacities in the future. Which of the following Google Cloud product is the best for this scenario?",
+    "prompt": "You have an on-premise MySQL database that you have been asked to move to Google Cloud. Users should run SQL queries to fetch data from the database. Your solution should be cost-effective and allow increasing read capacities in the future. Which of the following Google Cloud product is the best for this scenario?",
     "answers": [
       {
         "text": "Cloud Storage",
@@ -19347,7 +19279,7 @@
   },
   {
     "question_id": "gcp-pca-0583",
-    "prompt": "Your client has a web application that is currently using a single GCE to read the messages from a pub/sub topic, process them and store them in Cloud Bigtable by its unique order id. When a user uploads an order to Cloud Storage, it triggers a Cloud Function that inserts a message to pub/subtopic. The traffic is expected to increase next week and as a cloud engineer, you are expected to resolve any possible auto scaling problem. \n\n171 Which service is not likely to auto scale when the traffic is increased?",
+    "prompt": "Your client has a web application that is currently using a single GCE to read the messages from a pub/sub topic, process them and store them in Cloud Bigtable by its unique order id. When a user uploads an order to Cloud Storage, it triggers a Cloud Function that inserts a message to pub/subtopic. The traffic is expected to increase next week and as a cloud engineer, you are expected to resolve any possible auto scaling problem. Which service is not likely to auto scale when the traffic is increased?",
     "answers": [
       {
         "text": "Cloud Storage",
@@ -20670,7 +20602,7 @@
     "prompt": "An organization is implementing a new security protocol that requires all resources across different departments to adhere to a strict set of security rules. However, the finance department needs even stricter policies due to compliance requirements. How should the organization implement these policies in the Google Cloud hierarchy?",
     "answers": [
       {
-        "text": "Apply the strictest security policies at the organization level and manage exceptions for non-\nfinance departments at the project level",
+        "text": "Apply the strictest security policies at the organization level and manage exceptions for non-finance departments at the project level",
         "isCorrect": false,
         "explanation": ""
       },
@@ -21921,7 +21853,7 @@
   },
   {
     "question_id": "gcp-pca-0661",
-    "prompt": "You're managing an external review for a fictional company, ByteLens, which develops a photo-\nsharing application. You need to assign a Cloud Identity and Access Management (Cloud IAM) role to an external auditor. The auditor’s task is to review ByteLens' Google Cloud Platform (GCP) Audit Logs and also examine the Data Access logs to ensure regulatory compliance. What should you do?",
+    "prompt": "You're managing an external review for a fictional company, ByteLens, which develops a photo-sharing application. You need to assign a Cloud Identity and Access Management (Cloud IAM) role to an external auditor. The auditor’s task is to review ByteLens' Google Cloud Platform (GCP) Audit Logs and also examine the Data Access logs to ensure regulatory compliance. What should you do?",
     "answers": [
       {
         "text": "- Assign the auditor the IAM role roles/logging.privateLogViewer. - Perform the export of logs to Cloud Storage.",
@@ -22155,7 +22087,7 @@
     "prompt": "You need to adjust the network configuration so that Tier #1 can communicate with Tier #2, and Tier #2 can communicate with Tier #3. What steps should you take?",
     "answers": [
       {
-        "text": "Create the following two firewall rules: #1: Ingress: Target: All instances, Source IP range: 10.1.2.0/24, Protocols: allow all \n\n194 #2: Ingress: Target: All instances, Source IP range: 10.2.2.0/24, Protocols: allow all",
+        "text": "Create the following two firewall rules: #1: Ingress: Target: All instances, Source IP range: 10.1.2.0/24, Protocols: allow all #2: Ingress: Target: All instances, Source IP range: 10.2.2.0/24, Protocols: allow all",
         "isCorrect": false,
         "explanation": ""
       },
@@ -22251,7 +22183,7 @@
   },
   {
     "question_id": "gcp-pca-0671",
-    "prompt": "You are managing the backend services for a new mobile app, QuickBuy, which allows users to make instant purchases from various online retailers. Recently, some users have reported an issue where their purchases are failing. After investigating, you discover that the problem stems from a Service Account that lacks the necessary permissions to complete the purchase process. You resolve the issue by updating the Service Account’s permissions. However, you want to ensure that you are alerted if this issue happens again in the future. What should you do? Your answer is incorrect",
+    "prompt": "You are managing the backend services for a new mobile app, QuickBuy, which allows users to make instant purchases from various online retailers. Recently, some users have reported an issue where their purchases are failing. After investigating, you discover that the problem stems from a Service Account that lacks the necessary permissions to complete the purchase process. You resolve the issue by updating the Service Account’s permissions. However, you want to ensure that you are alerted if this issue happens again in the future. What should you do?",
     "answers": [
       {
         "text": "In the Log Viewer, filter the logs on severity 'Error' and the name of the Service Account.",
@@ -22317,7 +22249,7 @@
   },
   {
     "question_id": "gcp-pca-0673",
-    "prompt": "Your team manages a project for StreamTrack, a company that specializes in delivering real-time analytics for live events. A data pipeline continuously streams event metrics into BigQuery. The analytics team at StreamTrack needs to run custom SQL queries to analyze the most recent data in BigQuery. How should you enable this? Your answer is incorrect",
+    "prompt": "Your team manages a project for StreamTrack, a company that specializes in delivering real-time analytics for live events. A data pipeline continuously streams event metrics into BigQuery. The analytics team at StreamTrack needs to run custom SQL queries to analyze the most recent data in BigQuery. How should you enable this?",
     "answers": [
       {
         "text": "- Create a Data Studio dashboard that connects to the relevant BigQuery tables. - Provide the analytics team with view access to the Data Studio dashboard.",
@@ -22548,7 +22480,7 @@
   },
   {
     "question_id": "gcp-pca-0680",
-    "prompt": "You are managing a custom-built data processing tool for a local art marketplace platform. This tool processes transaction records in-memory every midnight, and the processing takes about 50 minutes. The size of the transaction records varies between 1 GB and 20 GB. You are now planning to migrate this \n\n198 tool to Google Cloud while aiming for minimal effort and cost. What approach should you take? Your answer is incorrect",
+    "prompt": "You are managing a custom-built data processing tool for a local art marketplace platform. This tool processes transaction records in-memory every midnight, and the processing takes about 50 minutes. The size of the transaction records varies between 1 GB and 20 GB. You are now planning to migrate this tool to Google Cloud while aiming for minimal effort and cost. What approach should you take?",
     "answers": [
       {
         "text": "- Create a container for the data processing tool. - Use Cloud Scheduler to start a Cloud Run job for the container.",
@@ -22746,7 +22678,7 @@
   },
   {
     "question_id": "gcp-pca-0686",
-    "prompt": "Your creative app, BrightRecipes, which helps users find personalized cooking recipes, has been growing rapidly in popularity. Currently, BrightRecipes is hosted on a single-zone Google Kubernetes Engine (GKE) cluster in the europe-west1 region. You’re preparing to make it available for general use, and you need to ensure that the deployment is highly available and resilient. You also want to align with Google’s recommended practices for production environments. What should you do? Your answer is incorrect",
+    "prompt": "Your creative app, BrightRecipes, which helps users find personalized cooking recipes, has been growing rapidly in popularity. Currently, BrightRecipes is hosted on a single-zone Google Kubernetes Engine (GKE) cluster in the europe-west1 region. You’re preparing to make it available for general use, and you need to ensure that the deployment is highly available and resilient. You also want to align with Google’s recommended practices for production environments. What should you do?",
     "answers": [
       {
         "text": "Use the gcloud container clusters create command with the options --enable-multi-networking and --enable-autoscaling to create an autoscaling zonal cluster and deploy the application to it.",
@@ -22764,7 +22696,7 @@
         "explanation": ""
       },
       {
-        "text": "Use the gcloud container clusters update command with the option --node-locations europe-\nwest1-b,europe-west1-c to update the cluster and deploy the application to the nodes.",
+        "text": "Use the gcloud container clusters update command with the option --node-locations europe-west1-b,europe-west1-c to update the cluster and deploy the application to the nodes.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -23028,7 +22960,7 @@
         "explanation": ""
       },
       {
-        "text": "Assign the “bigquery.dataViewer” role to quickretail-crm-db and appropriate roles to quickretail-\nweb.",
+        "text": "Assign the “bigquery.dataViewer” role to quickretail-crm-db and appropriate roles to quickretail-web.",
         "isCorrect": true,
         "explanation": ""
       }
@@ -23142,7 +23074,7 @@
   },
   {
     "question_id": "gcp-pca-0698",
-    "prompt": "Your company, BrightLens Analytics, specializes in advanced video analytics for security systems. You need to deploy a third-party video processing application onto a single Compute Engine VM instance to process real-time security footage. The application has stringent requirements for high-speed disk access to manage its internal database of processed video frames. Additionally, you need to ensure the system can recover seamlessly in case of a failure. What should you do? Your answer is incorrect",
+    "prompt": "Your company, BrightLens Analytics, specializes in advanced video analytics for security systems. You need to deploy a third-party video processing application onto a single Compute Engine VM instance to process real-time security footage. The application has stringent requirements for high-speed disk access to manage its internal database of processed video frames. Additionally, you need to ensure the system can recover seamlessly in case of a failure. What should you do?",
     "answers": [
       {
         "text": "- Create an instance template. - Set the disk type to be an SSD Persistent Disk. - Launch the instance template as part of a stateful managed instance group.",

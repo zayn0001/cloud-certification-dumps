@@ -372,17 +372,17 @@
         "explanation": ""
       },
       {
-        "text": "Download a JSON Private Key for the service account. On the Project Metadata, add that JSON as the value for the key compute-engine-\nservice- account.",
+        "text": "Download a JSON Private Key for the service account. On the Project Metadata, add that JSON as the value for the key compute-engine-service-account.",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "Download a JSON Private Key for the service account. On the Custom Metadata of the VM, add that JSON as the value for the key compute-\nengine- service-account.",
+        "text": "Download a JSON Private Key for the service account. On the Custom Metadata of the VM, add that JSON as the value for the key compute-engine-service-account.",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "Download a JSON Private Key for the service account. After creating the VM, ssh into the VM and save the JSON under ~/.gcloud/compute-\nengine-service- account.json.",
+        "text": "Download a JSON Private Key for the service account. After creating the VM, ssh into the VM and save the JSON under ~/.gcloud/compute-engine-service-account.json.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -448,7 +448,7 @@
         "explanation": ""
       },
       {
-        "text": "Execute the Deployment Manager template using the \"-preview option in the same project, and observe the state of interdependent resources.",
+        "text": "Execute the Deployment Manager template using the --preview option in the same project, and observe the state of interdependent resources.",
         "isCorrect": true,
         "explanation": ""
       }
@@ -562,7 +562,7 @@
   },
   {
     "question_id": "gcp-ace-0018",
-    "prompt": "You have an object in a Cloud Storage bucket that you want to share with an external company. The object contains sensitive data. You want access to the content to be removed after four hours. The external company does not have a Google account to which you can grant specific user-\nbased access privileges. You want to use the most secure method that requires the fewest steps. What should you do?",
+    "prompt": "You have an object in a Cloud Storage bucket that you want to share with an external company. The object contains sensitive data. You want access to the content to be removed after four hours. The external company does not have a Google account to which you can grant specific user-based access privileges. You want to use the most secure method that requires the fewest steps. What should you do?",
     "answers": [
       {
         "text": "Create a signed URL with a four-hour expiration and share the URL with the company.",
@@ -1288,25 +1288,25 @@
   },
   {
     "question_id": "gcp-ace-0040",
-    "prompt": "Your company has a 3-tier solution running on Compute Engine. The configuration of the current infrastructure is shown below.\nEach tier has a service account that is associated with all instances within it. You need to enable communication on TCP port 8080 between tiers as follows:\n* Instances in tier #1 must communicate with tier #2.\n* Instances in tier #2 must communicate with tier #3.\nWhat should you do?",
+    "prompt": "Your company has a 3-tier solution running on Compute Engine (tier #1 web, tier #2 app, tier #3 database).\nEach tier has a service account that is associated with all instances within it. You need to enable communication on TCP port 8080 between tiers as follows:\n* Instances in tier #1 must communicate with tier #2.\n* Instances in tier #2 must communicate with tier #3.\nWhat should you do?",
     "answers": [
       {
-        "text": "1. Create an ingress firewall rule with the following settings: ¢ Targets: all instances ¢ Source filter: IP ranges (with the range set to\n10.0.2.0/24) ¢ Protocols: allow all 2. Create an ingress firewall rule with the following settings: ¢ Targets: all instances ¢ Source filter:\nIP ranges (with the range set to 10.0.1.0/24) ¢ Protocols: allow all",
+        "text": "1. Create an ingress firewall rule with: Targets: all instances, Source filter: IP ranges (10.0.2.0/24), Protocols: allow all.\n2. Create an ingress firewall rule with: Targets: all instances, Source filter: IP ranges (10.0.1.0/24), Protocols: allow all.",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "1. Create an ingress firewall rule with the following settings: ¢ Targets: all instances with tier #2 service account ¢ Source filter: all instances with tier #1 service account ¢ Protocols: allow TCP:8080 2. Create an ingress firewall rule with the following settings: ¢\nTargets: all instances with tier #3 service account ¢ Source filter: all instances with tier #2 service account ¢ Protocols: allow TCP: 8080",
+        "text": "1. Create an ingress firewall rule with: Targets: all instances with tier #2 service account, Source filter: all instances with tier #1 service account, Protocols: allow TCP:8080.\n2. Create an ingress firewall rule with: Targets: all instances with tier #3 service account, Source filter: all instances with tier #2 service account, Protocols: allow TCP:8080.",
         "isCorrect": true,
         "explanation": ""
       },
       {
-        "text": "1. Create an ingress firewall rule with the following settings: ¢ Targets: all instances with tier #2 service account ¢ Source filter: all instances with tier #1 service account ¢ Protocols: allow all 2. Create an ingress firewall rule with the following settings: ¢ Targets: all instances with tier #3 service account ¢ Source filter: all instances with tier #2 service account ¢ Protocols: allow all",
+        "text": "1. Create an ingress firewall rule with: Targets: all instances with tier #2 service account, Source filter: all instances with tier #1 service account, Protocols: allow all.\n2. Create an ingress firewall rule with: Targets: all instances with tier #3 service account, Source filter: all instances with tier #2 service account, Protocols: allow all.",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "1. Create an egress firewall rule with the following settings: ¢ Targets: all instances ¢ Source filter: IP ranges (with the range set to\n10.0.2.0/24) ¢ Protocols: allow TCP: 8080 2. Create an egress firewall rule with the following settings: ¢ Targets: all instances ¢ Source filter: IP ranges (with the range set to 10.0.1.0/24) ¢ Protocols: allow TCP: 8080",
+        "text": "1. Create an egress firewall rule with: Targets: all instances, Source filter: IP ranges (10.0.2.0/24), Protocols: allow TCP:8080.\n2. Create an egress firewall rule with: Targets: all instances, Source filter: IP ranges (10.0.1.0/24), Protocols: allow TCP:8080.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -1618,7 +1618,7 @@
   },
   {
     "question_id": "gcp-ace-0050",
-    "prompt": "You are hosting an application on bare-metal servers in your own data center. The application needs access to Cloud Storage. However, security policies prevent the servers hosting the application from having public IP addresses or access to the internet. You want to follow Google-\nrecommended practices to provide the application with access to Cloud Storage. What should you do?",
+    "prompt": "You are hosting an application on bare-metal servers in your own data center. The application needs access to Cloud Storage. However, security policies prevent the servers hosting the application from having public IP addresses or access to the internet. You want to follow Google-recommended practices to provide the application with access to Cloud Storage. What should you do?",
     "answers": [
       {
         "text": "1. Use nslookup to get the IP address for storage.googleapis.com. 2. Negotiate with the security team to be able to give a public IP address to the servers. 3. Only allow egress traffic from those servers to the IP addresses for storage.googleapis.com.",
@@ -2084,7 +2084,7 @@
     "answers": [
       {
         "text": "Fill in local SSD. Fill in persistent disk storage and snapshot storage.",
-        "isCorrect": false,
+        "isCorrect": true,
         "explanation": ""
       },
       {
@@ -2094,7 +2094,7 @@
       },
       {
         "text": "Select Add GPUs. Fill in persistent disk storage and snapshot storage.",
-        "isCorrect": true,
+        "isCorrect": false,
         "explanation": ""
       },
       {
@@ -2778,7 +2778,7 @@
   },
   {
     "question_id": "gcp-ace-0085",
-    "prompt": "Your customer has implemented a solution that uses Cloud Spanner and notices some read latency-related performance issues on one table. This table is accessed only by their users using a primary key. The table schema is shown below.\nYou want to resolve the issue. What should you do?",
+    "prompt": "Your customer has implemented a solution that uses Cloud Spanner and notices some read latency-related performance issues on one table. This table is accessed only by their users using a primary key. The table schema is shown below:\n\n```sql\nCREATE TABLE Persons (\n  person_id INT64 NOT NULL, -- sequential number based on sign-up order\n  account_creation_date DATE,\n  first_name STRING(255),\n  last_name STRING(255),\n  profile_picture BYTES(255)\n) PRIMARY KEY (person_id);\n```\n\nYou want to resolve the issue. What should you do?",
     "answers": [
       {
         "text": "Remove the profile_picture field from the table.",
@@ -2792,12 +2792,12 @@
       },
       {
         "text": "Change the primary key to not have monotonically increasing values.",
-        "isCorrect": false,
+        "isCorrect": true,
         "explanation": ""
       },
       {
-        "text": "Create a secondary index using the following Data Definition Language (DDL):",
-        "isCorrect": true,
+        "text": "Create a secondary index using the Data Definition Language (DDL): CREATE INDEX PersonIdIndex ON Persons (person_id).",
+        "isCorrect": false,
         "explanation": ""
       }
     ],
@@ -3075,7 +3075,7 @@
   },
   {
     "question_id": "gcp-ace-0094",
-    "prompt": "A team of data scientists infrequently needs to use a Google Kubernetes Engine (GKE) cluster that you manage. They require GPUs for some long-\nrunning, non- restartable jobs. You want to minimize cost. What should you do?",
+    "prompt": "A team of data scientists infrequently needs to use a Google Kubernetes Engine (GKE) cluster that you manage. They require GPUs for some long-running, non- restartable jobs. You want to minimize cost. What should you do?",
     "answers": [
       {
         "text": "Enable node auto-provisioning on the GKE cluster.",
@@ -4073,17 +4073,17 @@
         "explanation": ""
       },
       {
-        "text": "In the Settings page for Compute Engine under Default location, set the zone to europe\"west1-d.",
+        "text": "In the Settings page for Compute Engine under Default location, set the zone to europe-west1-d.",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "In the CLI installation directory, create a file called default.conf containing zone=europe\"west1\"d.",
+        "text": "In the CLI installation directory, create a file called default.conf containing zone=europe-west1-d.",
         "isCorrect": true,
         "explanation": ""
       },
       {
-        "text": "Create a Metadata entry on the Compute Engine page with key compute/zone and value europe\"west1\"d.",
+        "text": "Create a Metadata entry on the Compute Engine page with key compute/zone and value europe-west1-d.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -4098,7 +4098,7 @@
   },
   {
     "question_id": "gcp-ace-0125",
-    "prompt": "The core business of your company is to rent out construction equipment at large scale. All the equipment that is being rented out has been equipped with multiple sensors that send event information every few seconds. These signals can vary from engine status, distance traveled, fuel level, and more. Customers are billed based on the consumption monitored by these sensors. You expect high throughput `\" up to thousands of events per hour per device `\" and need to retrieve consistent data based on the time of the event. Storing and retrieving individual signals should be atomic. What should you do?",
+    "prompt": "The core business of your company is to rent out construction equipment at large scale. All the equipment that is being rented out has been equipped with multiple sensors that send event information every few seconds. These signals can vary from engine status, distance traveled, fuel level, and more. Customers are billed based on the consumption monitored by these sensors. You expect high throughput — up to thousands of events per hour per device — and need to retrieve consistent data based on the time of the event. Storing and retrieving individual signals should be atomic. What should you do?",
     "answers": [
       {
         "text": "Create a file in Cloud Storage per device and append new data to that file.",
@@ -4266,12 +4266,12 @@
     "prompt": "You have a Compute Engine instance hosting an application used between 9 AM and 6 PM on weekdays. You want to back up this instance daily for disaster recovery purposes. You want to keep the backups for 30 days. You want the Google-recommended solution with the least management overhead and the least number of services. What should you do?",
     "answers": [
       {
-        "text": "1. Update your instances' metadata to add the following value: snapshot\"schedule: 0 1 * *\n2. Update your instances' metadata to add the following value: snapshot\"retention: 30",
+        "text": "1. Update your instances' metadata to add the following value: snapshot-schedule: 0 1 * *\n2. Update your instances' metadata to add the following value: snapshot-retention: 30",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "1. In the Cloud Console, go to the Compute Engine Disks page and select your instance's disk. 2. In the Snapshot Schedule section, select\nCreate Schedule and configure the following parameters: - Schedule frequency: Daily - Start time: 1:00 AM 2:00 \"€ג AM - Autodelete snapshots after: 30 days",
+        "text": "1. In the Cloud Console, go to the Compute Engine Disks page and select your instance's disk.\n2. In the Snapshot Schedule section, select Create Schedule and configure: Schedule frequency: Daily, Start time: 1:00 AM - 2:00 AM, Autodelete snapshots after: 30 days.",
         "isCorrect": true,
         "explanation": ""
       },
@@ -4296,7 +4296,7 @@
   },
   {
     "question_id": "gcp-ace-0131",
-    "prompt": "Your existing application running in Google Kubernetes Engine (GKE) consists of multiple pods running on four GKE n1`\"standard`\"2 nodes. You need to deploy additional pods requiring n2`\"highmem`\"16 nodes without any downtime. What should you do?",
+    "prompt": "Your existing application running in Google Kubernetes Engine (GKE) consists of multiple pods running on four GKE n1-standard-2 nodes. You need to deploy additional pods requiring n2-highmem-16 nodes without any downtime. What should you do?",
     "answers": [
       {
         "text": "Use gcloud container clusters upgrade. Deploy the new services.",
@@ -4304,17 +4304,17 @@
         "explanation": ""
       },
       {
-        "text": "Create a new Node Pool and specify machine type n2\"highmem16\"€ג. Deploy the new pods.",
+        "text": "Create a new Node Pool and specify machine type n2-highmem-16. Deploy the new pods.",
         "isCorrect": true,
         "explanation": ""
       },
       {
-        "text": "Create a new cluster with n2\"highmem16\"€ג nodes. Redeploy the pods and delete the old cluster.",
+        "text": "Create a new cluster with n2-highmem-16 nodes. Redeploy the pods and delete the old cluster.",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "Create a new cluster with both n1\"standard2\"€ג and n2\"highmem16\"€ג nodes. Redeploy the pods and delete the old cluster.",
+        "text": "Create a new cluster with both n1-standard-2 and n2-highmem-16 nodes. Redeploy the pods and delete the old cluster.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -4362,25 +4362,25 @@
   },
   {
     "question_id": "gcp-ace-0133",
-    "prompt": "You are hosting an application from Compute Engine virtual machines (VMs) in us`\"central1`\"a. You want to adjust your design to support the failure of a single\nCompute Engine zone, eliminate downtime, and minimize cost. What should you do?",
+    "prompt": "You are hosting an application from Compute Engine virtual machines (VMs) in us-central1-a. You want to adjust your design to support the failure of a single\nCompute Engine zone, eliminate downtime, and minimize cost. What should you do?",
     "answers": [
       {
-        "text": "\" Create Compute Engine resources in us\"central1\"b. \" Balance the load across both us\"central1\"a and us\"central1\"b.",
+        "text": "- Create Compute Engine resources in us-central1-b.\n- Balance the load across both us-central1-a and us-central1-b.",
         "isCorrect": true,
         "explanation": ""
       },
       {
-        "text": "\" Create a Managed Instance Group and specify us\"central1\"a as the zone. \" Configure the Health Check with a short Health\nInterval.",
+        "text": "- Create a Managed Instance Group and specify us-central1-a as the zone.\n- Configure the Health Check with a short Health Interval.",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "\" Create an HTTP(S) Load Balancer. \" Create one or more global forwarding rules to direct traffic to your VMs.",
+        "text": "- Create an HTTP(S) Load Balancer.\n- Create one or more global forwarding rules to direct traffic to your VMs.",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "\" Perform regular backups of your application. \" Create a Cloud Monitoring Alert and be notified if your application becomes unavailable. \" Restore from backups when notified.",
+        "text": "- Perform regular backups of your application.\n- Create a Cloud Monitoring Alert and be notified if your application becomes unavailable.\n- Restore from backups when notified.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -4413,7 +4413,7 @@
         "explanation": ""
       },
       {
-        "text": "Use the command gcloud projects get\"iam\"policy to view the current role assignments.",
+        "text": "Use the command gcloud projects get-iam-policy to view the current role assignments.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -5196,7 +5196,7 @@
     "answers": [
       {
         "text": "In the Log Viewer, filter the logs on severity 'Error' and the name of the Service Account.",
-        "isCorrect": true,
+        "isCorrect": false,
         "explanation": ""
       },
       {
@@ -5206,7 +5206,7 @@
       },
       {
         "text": "Create a custom log-based metric for the specific error to be used in an Alerting Policy.",
-        "isCorrect": false,
+        "isCorrect": true,
         "explanation": ""
       },
       {
@@ -5423,7 +5423,7 @@
   },
   {
     "question_id": "gcp-ace-0165",
-    "prompt": "Your company is moving its entire workload to Compute Engine. Some servers should be accessible through the Internet, and other servers should only be accessible over the internal network. All servers need to be able to talk to each other over specific ports and protocols. The current on-\npremises network relies on a demilitarized zone (DMZ) for the public servers and a Local Area Network (LAN) for the private servers. You need to design the networking infrastructure on\nGoogle Cloud to match these requirements. What should you do?",
+    "prompt": "Your company is moving its entire workload to Compute Engine. Some servers should be accessible through the Internet, and other servers should only be accessible over the internal network. All servers need to be able to talk to each other over specific ports and protocols. The current on-premises network relies on a demilitarized zone (DMZ) for the public servers and a Local Area Network (LAN) for the private servers. You need to design the networking infrastructure on\nGoogle Cloud to match these requirements. What should you do?",
     "answers": [
       {
         "text": "1. Create a single VPC with a subnet for the DMZ and a subnet for the LAN. 2. Set up firewall rules to open up relevant traffic between the\nDMZ and the LAN subnets, and another firewall rule to allow public ingress traffic for the DMZ.",
@@ -5992,12 +5992,12 @@
         "explanation": ""
       },
       {
-        "text": "Create a node pool with compute-optimized machine type nodes for the image rendering microservice. Use the node pool with general-\npurpose machine type nodes for the other microservices.",
+        "text": "Create a node pool with compute-optimized machine type nodes for the image rendering microservice. Use the node pool with general-purpose machine type nodes for the other microservices.",
         "isCorrect": true,
         "explanation": ""
       },
       {
-        "text": "Use the node pool with general-purpose machine type nodes for the image rendering microservice. Create a node pool with compute-\noptimized machine type nodes for the other microservices.",
+        "text": "Use the node pool with general-purpose machine type nodes for the image rendering microservice. Create a node pool with compute-optimized machine type nodes for the other microservices.",
         "isCorrect": false,
         "explanation": ""
       },

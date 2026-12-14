@@ -10,8 +10,8 @@ An interactive [Streamlit](https://streamlit.io) flashcard app for practising cl
 | --- | --- | ---: |
 | Azure Administrator (AZ-104) | `data/az-104.json` | 267 |
 | Google Cloud Associate Cloud Engineer | `data/gcp-ace.json` | 183 |
-| Google Cloud Professional Cloud Architect | `data/gcp-pca.json` | 701 |
-| Google Cloud Professional ML Engineer | `data/gcp-pmle.json` | 790 |
+| Google Cloud Professional Cloud Architect | `data/gcp-pca.json` | 700 |
+| Google Cloud Professional ML Engineer | `data/gcp-pmle.json` | 770 |
 
 ## Features
 

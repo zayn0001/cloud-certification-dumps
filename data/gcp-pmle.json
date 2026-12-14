@@ -27695,8 +27695,13 @@
         "explanation": ""
       },
       {
-        "text": "1. Define the optimal route as the shortest route that passes by all shutt",
+        "text": "1. Define the optimal route as the shortest route that passes by all shuttle stations with confirmed passengers. 2. Dispatch an available shuttle and provide the map with the required stops.",
         "isCorrect": true,
+        "explanation": ""
+      },
+      {
+        "text": "1. Use a clustering model to group shuttle stations by historical ridership. 2. Dispatch shuttles to each cluster on a fixed schedule.",
+        "isCorrect": false,
         "explanation": ""
       }
     ],
@@ -27739,7 +27744,7 @@
   },
   {
     "question_id": "gcp-pmle-0673",
-    "prompt": "You want to rebuild your ML pipeline for structured data on Google Cloud. You are using PySpark to conduct data transformations at scale, but your pipelines are taking over 12 hours to run. To speed up development and pipeline run time, you want to use a serverless tool and SQL syntax. You have already moved your raw data into Cloud Storage. How should you build the pipeline on Google Cloud while meeting the speed and processing requirements? ???",
+    "prompt": "You want to rebuild your ML pipeline for structured data on Google Cloud. You are using PySpark to conduct data transformations at scale, but your pipelines are taking over 12 hours to run. To speed up development and pipeline run time, you want to use a serverless tool and SQL syntax. You have already moved your raw data into Cloud Storage. How should you build the pipeline on Google Cloud while meeting the speed and processing requirements?",
     "answers": [
       {
         "text": "Use Data Fusion's GUI to build the transformation pipelines, and then write the data into BigQuery.",
@@ -27757,7 +27762,7 @@
         "explanation": ""
       },
       {
-        "text": "Ingest your data into BigQuery using BigQuery Load, convert",
+        "text": "Ingest your data into BigQuery using BigQuery Load, convert your PySpark commands into BigQuery SQL queries to transform the data, and write the transformed data to a new BigQuery table.",
         "isCorrect": true,
         "explanation": ""
       }
@@ -27809,7 +27814,7 @@
         "explanation": ""
       },
       {
-        "text": "Use L 1 regularization to reduce the coefficients of uninformative features to 0.",
+        "text": "Use L1 regularization to reduce the coefficients of uninformative features to 0.",
         "isCorrect": true,
         "explanation": ""
       },
@@ -27819,7 +27824,7 @@
         "explanation": ""
       },
       {
-        "text": "Use an iterative dropout technique to identify which features do not degrade the model when removed",
+        "text": "Use an iterative dropout technique to identify which features do not degrade the model when removed.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -27850,33 +27855,7 @@
         "explanation": ""
       },
       {
-        "text": "Update your test dataset with images of the newer products when your evaluation metrics drop below a pre-",
-        "isCorrect": false,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0677",
-    "prompt": "You work for a global footwear retailer and need to predict when an item will be out of stock based on historical inventory data. Customer behavior is highly dynamic since footwear demand is influenced by many different factors. You want to serve models that are trained on all available data, but track your performance on specific subsets of data before pushing to production. What is the most streamlined and reliable way to perform this validation?",
-    "answers": [
-      {
-        "text": "Use the TFX Mode!Validator tools to specify performance metrics for production readinessB. Use k-fold cross-validation as a validation strategy to ensure that your model is ready for production.",
-        "isCorrect": true,
-        "explanation": ""
-      },
-      {
-        "text": "Use the last relevant week of data as a validation set to ensure that your model is performing accurately on current data.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Use the entire dataset and treat the area under the receiver operating characteristics curve (AUC ROC) as the main metric.",
+        "text": "Update your test dataset with images of the newer products when your evaluation metrics drop below a predefined threshold.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -27938,7 +27917,7 @@
         "explanation": ""
       },
       {
-        "text": "Use Cloud Composer to programmatically schedule a Dataflow job that executes the workflow from training to deploying your",
+        "text": "Use Cloud Composer to programmatically schedule a Dataflow job that executes the workflow from training to deploying your model.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -27964,12 +27943,12 @@
         "explanation": ""
       },
       {
-        "text": "Use Cloud Data Fusion to assign each city to a region labeled as 1, 2. 3, 4, or Sr and then use that number to represent the city in the model.",
+        "text": "Use Cloud Data Fusion to assign each city to a region labeled as 1, 2, 3, 4, or 5, and then use that number to represent the city in the model.",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "Use TensorFlow to create a categorical variable with a vocabulary list Create the vocabulary file, and upload it as part of your model to BigQuery ML",
+        "text": "Use TensorFlow to create a categorical variable with a vocabulary list. Create the vocabulary file, and upload it as part of your model to BigQuery ML.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -27990,8 +27969,13 @@
         "explanation": ""
       },
       {
-        "text": "Use BQML XGBoost regression to train the modelC. Use AutoML Tables to train the model without early stopping.",
+        "text": "Use BQML XGBoost regression to train the model.",
         "isCorrect": true,
+        "explanation": ""
+      },
+      {
+        "text": "Use AutoML Tables to train the model without early stopping.",
+        "isCorrect": false,
         "explanation": ""
       },
       {
@@ -28057,7 +28041,7 @@
         "explanation": ""
       },
       {
-        "text": "Create two folders: one where the logo appears and one where it doesn't. Manually place images in each folder. Use AI Platform to b",
+        "text": "Create two folders: one where the logo appears and one where it doesn't. Manually place images in each folder. Use AutoML Vision to build and train an image classification model.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -28163,7 +28147,7 @@
   },
   {
     "question_id": "gcp-pmle-0687",
-    "prompt": "You are designing an ML recommendation model for shoppers on your company's ecommerce website. You will use Recommendations AI to build, test, and deploy your system. How should you develop recommendations that increase revenue while following best practices? ???",
+    "prompt": "You are designing an ML recommendation model for shoppers on your company's ecommerce website. You will use Recommendations AI to build, test, and deploy your system. How should you develop recommendations that increase revenue while following best practices?",
     "answers": [
       {
         "text": "Use the \"Other Products You May Like\" recommendation type to increase the click-through rate.",
@@ -28256,7 +28240,7 @@
   },
   {
     "question_id": "gcp-pmle-0690",
-    "prompt": "You are building a real-time prediction engine that streams files which may contain Personally Identifiable Information (PII) to Google Cloud. You want to use the Cloud Data Loss Prevention (DLP) API to scan the files. How should you ensure that the PII is not accessible by unauthorized individuals? ???",
+    "prompt": "You are building a real-time prediction engine that streams files which may contain Personally Identifiable Information (PII) to Google Cloud. You want to use the Cloud Data Loss Prevention (DLP) API to scan the files. How should you ensure that the PII is not accessible by unauthorized individuals?",
     "answers": [
       {
         "text": "Stream all files to Google Cloud, and then write the data to BigQuery. Periodically conduct a bulk scan of the table using the DLP API.",
@@ -28274,7 +28258,7 @@
         "explanation": ""
       },
       {
-        "text": "Create three buckets of data: Quarantine, Sensitive, and Non-sensitive. Write all d",
+        "text": "Create three buckets of data: Quarantine, Sensitive, and Non-sensitive. Write all data to the Quarantine bucket, scan each file with the DLP API upon arrival, and move it to the Sensitive or Non-sensitive bucket.",
         "isCorrect": true,
         "explanation": ""
       }
@@ -28380,25 +28364,25 @@
   },
   {
     "question_id": "gcp-pmle-0694",
-    "prompt": "You trained a text classification model. You have the following SignatureDefs:You started a TensorFlow-serving component server and tried to send an HTTP request to get a prediction using: headers = {\"content-type\": \"application/json\"} json_response = requests.post('http: //localhost:8501/v1/models/text_model:predict', data=data, headers=headers)What is the correct way to write the predict request?",
+    "prompt": "You trained a text classification model. You have the following SignatureDefs:\n\n```text\nsignature_def['serving_default']:\n  The given SavedModel SignatureDef contains the following input(s):\n    inputs['text'] tensor_info:\n      dtype: DT_STRING\n      shape: (-1, 2)\n      name: serving_default_text:0\n```\n\nYou started a TensorFlow Serving container and tried to send an HTTP request to get a prediction using:\n`headers = {\"content-type\": \"application/json\"}`\n`json_response = requests.post('http://localhost:8501/v1/models/text_model:predict', data=data, headers=headers)`\nWhat is the correct way to write the predict request?",
     "answers": [
       {
-        "text": "data = json.dumps({\"signature_name\": \"seving_default\", \"instances\" [['ab', 'bc', 'cd']]})",
+        "text": "data = json.dumps({\"signature_name\": \"seving_default\", \"instances\": [['ab', 'bc', 'cd']]})",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "data = json.dumps({\"signature_name\": \"serving_default\", \"instances\" [['a', 'b', 'c', 'd', 'e', 'f']]})",
+        "text": "data = json.dumps({\"signature_name\": \"serving_default\", \"instances\": [['a', 'b', 'c', 'd', 'e', 'f']]})",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "data = json.dumps({\"signature_name\": \"serving_default\", \"instances\" [['a', 'b', 'c'], ['d', 'e', 'f']]})",
+        "text": "data = json.dumps({\"signature_name\": \"serving_default\", \"instances\": [['a', 'b', 'c'], ['d', 'e', 'f']]})",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "data = json.dumps({\"signature_name\": \"serving_default\", \"instances\" [['a', 'b'], ['c', 'd'], ['e', 'f']]})",
+        "text": "data = json.dumps({\"signature_name\": \"serving_default\", \"instances\": [['a', 'b'], ['c', 'd'], ['e', 'f']]})",
         "isCorrect": true,
         "explanation": ""
       }
@@ -28491,65 +28475,8 @@
         "explanation": ""
       },
       {
-        "text": "Locate the Kubeflow Pipelines repository on GitHub. Find the BigQuery Query Component, copy that component's URL, and use it to load the component into your pipeline. Use the component to execute queries against B",
+        "text": "Locate the Kubeflow Pipelines repository on GitHub. Find the BigQuery Query Component, copy that component's URL, and use it to load the component into your pipeline. Use the component to execute queries against BigQuery.",
         "isCorrect": true,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0698",
-    "prompt": "You work for an online travel agency that also sells advertising placements on its website to other companies. You have been asked to predict the most relevant web banner that a user should see next. Security is important to your company. The model latency requirements are 300ms@p99, the inventory is thousands of web banners, and your exploratory analysis has shown that navigation context is a good predictor. You want to Implement the simplest solution. How should you configure the prediction pipeline?",
-    "answers": [
-      {
-        "text": "Embed the client on the website, and then deploy the model on AI Platform Prediction.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Embed the client on the website, deploy the gateway on App Engine, and then deploy the model on AI Platform Prediction.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Embed the client on the website, deploy the gateway on App Engine, deploy the database on Cloud Bigtable for writing and for reading the user's navigation context, and then deploy the model on AI Platform Pr",
-        "isCorrect": true,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0699",
-    "prompt": "You work for an advertising company and want to understand the effectiveness of your company's latest advertising campaign. You have streamed 500 MB of campaign data into BigQuery. You want to query the table, and then manipulate the results of that query with a pandas dataframe in an AI Platform notebook.What should you do?",
-    "answers": [
-      {
-        "text": "Use AI Platform Notebooks' BigQuery cell magic to query the data, and ingest the results as a pandas dataframe.",
-        "isCorrect": true,
-        "explanation": ""
-      },
-      {
-        "text": "Export your table as a CSV file from BigQuery to Google Drive, and use the Google Drive API to ingest the file into your notebook instance.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Download your table from BigQuery as a local CSV file, and upload it to your AI Platform notebook instance. Use pandas.read_csv to ingest he file as a pandas dataframe.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "From a bash cell in your AI Platform notebook, use the bq extract command to export the table as a CSV file to Cloud Storage, and then use gsutil cp to copy the data int",
-        "isCorrect": false,
         "explanation": ""
       }
     ],
@@ -28631,7 +28558,7 @@
         "explanation": ""
       },
       {
-        "text": "Use AutoMlL Natural Language to extract custom entities for classification.",
+        "text": "Use AutoML Natural Language to extract custom entities for classification.",
         "isCorrect": true,
         "explanation": ""
       },
@@ -28654,10 +28581,10 @@
   },
   {
     "question_id": "gcp-pmle-0703",
-    "prompt": "You are an ML engineer at a global car manufacture. You need to build an ML model to predict car sales in different cities around the world. Which features or feature crosses should you use to train city-specific relationships between car type and number of sales?",
+    "prompt": "You are an ML engineer at a global car manufacturer. You need to build an ML model to predict car sales in different cities around the world. Which features or feature crosses should you use to train city-specific relationships between car type and number of sales?",
     "answers": [
       {
-        "text": "Thee individual features: binned latitude, binned longitude, and one-hot encoded car type.",
+        "text": "Three individual features: binned latitude, binned longitude, and one-hot encoded car type.",
         "isCorrect": false,
         "explanation": ""
       },
@@ -28685,7 +28612,7 @@
   },
   {
     "question_id": "gcp-pmle-0704",
-    "prompt": "You started working on a classification problem with time series data and achieved an area under the receiver operating characteristic curve (AUC ROC) value of99% for training data after just a few experiments. You haven't explored using any sophisticated algorithms or spent any time on hyperparameter tuning. What should your next step be to identify and fix the problem?",
+    "prompt": "You started working on a classification problem with time series data and achieved an area under the receiver operating characteristic curve (AUC ROC) value of 99% for training data after just a few experiments. You haven't explored using any sophisticated algorithms or spent any time on hyperparameter tuning. What should your next step be to identify and fix the problem?",
     "answers": [
       {
         "text": "Address the model overfitting by using a less complex algorithm.",
@@ -28747,7 +28674,7 @@
   },
   {
     "question_id": "gcp-pmle-0706",
-    "prompt": "You are training a deep learning model for semantic image segmentation with reduced training time. While using a Deep Learning VM Image, you receive the following error: The resource 'projects/deeplearning-platforn/zones/europe-west4-c/acceleratorTypes/nvidia-tesla-k80' was not found. What should you do?",
+    "prompt": "You are training a deep learning model for semantic image segmentation with reduced training time. While using a Deep Learning VM Image, you receive the following error: The resource 'projects/deeplearning-platform/zones/europe-west4-c/acceleratorTypes/nvidia-tesla-k80' was not found. What should you do?",
     "answers": [
       {
         "text": "Ensure that you have GPU quota in the selected region.",
@@ -28796,7 +28723,7 @@
         "explanation": ""
       },
       {
-        "text": "Execute a query in BigQuery to retrieve all the existing table names in your project using the INFORMATION_SCHEMA metadata tables that are native to BigQuery. Use the result o find the table that you need.",
+        "text": "Execute a query in BigQuery to retrieve all the existing table names in your project using the INFORMATION_SCHEMA metadata tables that are native to BigQuery. Use the result to find the table that you need.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -28858,7 +28785,7 @@
         "explanation": ""
       },
       {
-        "text": "Set up a BigQuery sink for Cloud Logging logs that is appropriately filtered to capture information about AI Platform resource usage. In BigQuery, create a SQL view that maps users to the resources they are u",
+        "text": "Set up a BigQuery sink for Cloud Logging logs that is appropriately filtered to capture information about AI Platform resource usage. In BigQuery, create a SQL view that maps users to the resources they are using.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -28884,7 +28811,12 @@
         "explanation": ""
       },
       {
-        "text": "Stream incoming prediction request data into Cloud Spanner. Create a view to abstract your preprocessing logic. Query the view every second for new records. Submit a prediction request to AI Platform using t",
+        "text": "Stream incoming prediction request data into Cloud Spanner. Create a view to abstract your preprocessing logic. Query the view every second for new records. Submit a prediction request to AI Platform using the transformed data.",
+        "isCorrect": false,
+        "explanation": ""
+      },
+      {
+        "text": "Use TensorFlow Transform (tft) in a Dataflow pipeline to export a preprocessing graph inside the SavedModel, and deploy the SavedModel to AI Platform for online prediction.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -28897,7 +28829,7 @@
   },
   {
     "question_id": "gcp-pmle-0711",
-    "prompt": "You need to train a computer vision model that predicts the type of government ID present in a given image using a GPU-powered virtual machine on ComputeEngine. You use the following parameters:- Optimizer: SGD- Image shape = 224ֳ—224- Batch size = 64- Epochs = 10- Verbose =2During training you encounter the following error: ResourceExhaustedError: Out Of Memory (OOM) when allocating tensor. What should you do?",
+    "prompt": "You need to train a computer vision model that predicts the type of government ID present in a given image using a GPU-powered virtual machine on Compute Engine. You use the following parameters:\n- Optimizer: SGD\n- Image shape = 224x224\n- Batch size = 64\n- Epochs = 10\n- Verbose = 2\n\nDuring training you encounter the following error: `ResourceExhaustedError: Out Of Memory (OOM) when allocating tensor`. What should you do?",
     "answers": [
       {
         "text": "Change the optimizer.",
@@ -29205,12 +29137,12 @@
     "prompt": "Your team is building a convolutional neural network (CNN)-based architecture from scratch. The preliminary experiments running on your on-premises CPU-only infrastructure were encouraging, but have slow convergence. You have been asked to speed up model training to reduce time-to-market. You want to experiment with virtual machines (VMs) on Google Cloud to leverage more powerful hardware. Your code does not include any manual device placement and has not been wrapped in Estimator model-level abstraction. Which environment should you train your model on?",
     "answers": [
       {
-        "text": "AVM on Compute Engine and 1 TPU with all dependencies installed manually.",
+        "text": "A VM on Compute Engine and 1 TPU with all dependencies installed manually.",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "AVM on Compute Engine and 8 GPUs with all dependencies installed manually.",
+        "text": "A VM on Compute Engine and 8 GPUs with all dependencies installed manually.",
         "isCorrect": false,
         "explanation": ""
       },
@@ -29246,7 +29178,7 @@
         "explanation": ""
       },
       {
-        "text": "Coarsen the data by putting AGE into quantiles and rounding LATITUDE_LONGTTUDE into single precision. The other two fields are already as coarse as possible.",
+        "text": "Coarsen the data by putting AGE into quantiles and rounding LATITUDE_LONGITUDE into single precision. The other two fields are already as coarse as possible.",
         "isCorrect": false,
         "explanation": ""
       },
@@ -29406,7 +29338,7 @@
         "explanation": ""
       },
       {
-        "text": "Use UNIT_LOG_SCALE for the embedding dimension, UNIT_LINEAR_SCALE for the learning rate, and a small number of parallel trials.Reveal Solution",
+        "text": "Use UNIT_LOG_SCALE for the embedding dimension, UNIT_LINEAR_SCALE for the learning rate, and a small number of parallel trials.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -29654,7 +29586,7 @@
         "explanation": ""
       },
       {
-        "text": "Use a classification model to classify inventory levels as UNDER_STOCKED, OVER_STOCKED, and CORRECTLY_STOCKEGive the report to the logistics team each month so they can fine-tune inventory levels.",
+        "text": "Use a classification model to classify inventory levels as UNDER_STOCKED, OVER_STOCKED, and CORRECTLY_STOCKED. Give the report to the logistics team each month so they can fine-tune inventory levels.",
         "isCorrect": false,
         "explanation": ""
       }
@@ -29670,8 +29602,13 @@
     "prompt": "You work for a gaming company that develops massively multiplayer online (MMO) games. You built a TensorFlow model that predicts whether players will make in-app purchases of more than $10 in the next two weeks. The model's predictions will be used to adapt each user's game experience. User data is stored in BigQuery. How should you serve your model while optimizing cost, user experience, and ease of management?",
     "answers": [
       {
-        "text": "Import the model into BigQuery ML. Make predictions using batch reading data from BigQuery, and push the data to Cloud SQLB. Deploy the model to Vertex AI Prediction. Make predictions using batch reading data from Cloud Bigtable, and push the data to Cloud SQL.",
+        "text": "Import the model into BigQuery ML. Make predictions using batch reading data from BigQuery, and push the data to Cloud SQL.",
         "isCorrect": true,
+        "explanation": ""
+      },
+      {
+        "text": "Deploy the model to Vertex AI Prediction. Make predictions using batch reading data from Cloud Bigtable, and push the data to Cloud SQL.",
+        "isCorrect": false,
         "explanation": ""
       },
       {
@@ -29693,7 +29630,7 @@
   },
   {
     "question_id": "gcp-pmle-0737",
-    "prompt": "You are experimenting with a built-in distributed XGBoost model in Vertex AI Workbench user-managed notebooks. You use BigQuery to split your data into training and validation sets using the following queries:CREATE OR REPLACE TABLE 'myproject.mydataset.training' AS(SELECTFROM 'myproject.mydataset.mytable' WHERE RAND() <= 0.8);CREATE OR REPLACE TABLE 'myproject.mydataset.validation' AS(SELECTFROM 'myproject.mydataset.mytable' WHERE RAND() <= 0.2);After training the model, you achieve an area under the receiver operating characteristic curve (AUC ROC) value of 0.8, but after deploying the model to production, you notice that your model performance has dropped to an AUC ROC value of 0.65. What problem is most likely occurring?",
+    "prompt": "You are experimenting with a built-in distributed XGBoost model in Vertex AI Workbench user-managed notebooks. You use BigQuery to split your data into training and validation sets using the following queries:CREATE OR REPLACE TABLE 'myproject.mydataset.training' AS(SELECT * FROM 'myproject.mydataset.mytable' WHERE RAND() <= 0.8);CREATE OR REPLACE TABLE 'myproject.mydataset.validation' AS(SELECT * FROM 'myproject.mydataset.mytable' WHERE RAND() <= 0.2);After training the model, you achieve an area under the receiver operating characteristic curve (AUC ROC) value of 0.8, but after deploying the model to production, you notice that your model performance has dropped to an AUC ROC value of 0.65. What problem is most likely occurring?",
     "answers": [
       {
         "text": "There is training-serving skew in your production environment.",
@@ -29851,7 +29788,17 @@
     "prompt": "You are an ML engineer at a manufacturing company. You need to build a model that identifies defects in products based on images of the product taken at the end of the assembly line. You want your model to preprocess the images with lower computation to quickly extract features of defects in products. Which approach should you use to build the model?",
     "answers": [
       {
-        "text": "Reinforcement learningB. Recommender systemC. Recurrent Neural Networks (RNN)",
+        "text": "Reinforcement learning",
+        "isCorrect": false,
+        "explanation": ""
+      },
+      {
+        "text": "Recommender system",
+        "isCorrect": false,
+        "explanation": ""
+      },
+      {
+        "text": "Recurrent Neural Networks (RNN)",
         "isCorrect": false,
         "explanation": ""
       },
@@ -30303,10 +30250,10 @@
   },
   {
     "question_id": "gcp-pmle-0757",
-    "prompt": "You work for a global footwear retailer and need to predict when an item will be out of stock based on historical inventory data Customer behavior is highly dynamic since footwear demand is influenced by many different factors. You want to serve models that are trained on all available data, but track your performance on specific subsets of data before pushing to production. What is the most streamlined and reliable way to perform this validation?",
+    "prompt": "You work for a global footwear retailer and need to predict when an item will be out of stock based on historical inventory data. Customer behavior is highly dynamic since footwear demand is influenced by many different factors. You want to serve models that are trained on all available data, but track your performance on specific subsets of data before pushing to production. What is the most streamlined and reliable way to perform this validation?",
     "answers": [
       {
-        "text": "Use then TFX ModelValidator tools to specify performance metrics for production readiness.",
+        "text": "Use the TFX ModelValidator tool to specify performance metrics for production readiness.",
         "isCorrect": false,
         "explanation": ""
       },
@@ -30613,7 +30560,7 @@
   },
   {
     "question_id": "gcp-pmle-0767",
-    "prompt": "Your team is working on an NLP research project to predict political affiliation of authors based on articles they have written. You have a large training dataset that is structured like this:You followed the standard 80%-10%-10% data distribution across the training, testing, and evaluation subsets. How should you distribute the training examples across the train-test-eval subsets while maintaining the 80-10-10 proportion?",
+    "prompt": "Your team is working on an NLP research project to predict political affiliation of authors based on articles they have written. You have a large training dataset that is structured like this:\n\n- Author A -> [TextA1, TextA2, ...] -> [SentenceA11, SentenceA12, ...]\n- Author B -> [TextB1, TextB2, ...] -> [SentenceB11, SentenceB12, ...]\n- Author C -> [TextC1, TextC2, ...] -> [SentenceC11, SentenceC12, ...]\n- Author D -> [TextD1, TextD2, ...] -> [SentenceD11, SentenceD12, ...]\n\nYou followed the standard 80%-10%-10% data distribution across the training, testing, and evaluation subsets. How should you distribute the training examples across the train-test-eval subsets while maintaining the 80-10-10 proportion?",
     "answers": [
       {
         "text": "Distribute texts randomly across the train-test-eval subsets: Train set: [TextA1, TextB2, ...] Test set: [TextA2, TextC1, TextD2, ...] Eval set: [TextB1, TextC2, TextD1, ...]",
@@ -30621,7 +30568,7 @@
         "explanation": ""
       },
       {
-        "text": "Distribute authors randomly across the train-test-eval subsets: (*) Train set: [TextA1, TextA2, TextD1, TextD2, ...] Test set: [TextB1, TextB2, ...] Eval set: [TexC1,TextC2 ...]",
+        "text": "Distribute authors randomly across the train-test-eval subsets: Train set: [TextA1, TextA2, TextD1, TextD2, ...] Test set: [TextB1, TextB2, ...] Eval set: [TextC1, TextC2, ...]",
         "isCorrect": true,
         "explanation": ""
       },
@@ -30705,37 +30652,6 @@
     "idea_text": ""
   },
   {
-    "question_id": "gcp-pmle-0770",
-    "prompt": "You work for an online travel agency that also sells advertising placements on its website to other companies. You have been asked to predict the most relevant web banner that a user should see next. Security is important to your company. The model latency requirements are 300ms@p99, the inventory is thousands of web banners, and your exploratory analysis has shown that navigation context is a good predictor. You want to Implement the simplest solution. How should you configure the prediction pipeline?",
-    "answers": [
-      {
-        "text": "Embed the client on the website, and then deploy the model on AI Platform Prediction.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Embed the client on the website, deploy the gateway on App Engine, and then deploy the model on AI Platform Prediction.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Embed the client on the website, deploy the gateway on App Engine, deploy the database on Cloud Bigtable for writing and for reading the user's navigation context, and then deploy the model on AI Platform Prediction.",
-        "isCorrect": true,
-        "explanation": ""
-      },
-      {
-        "text": "Embed the client on the website, deploy the gateway on App Engine, deploy the database on Memorystore for writing and for reading the user's navigation context, and then deploy the model on Google Kubernetes Engine.",
-        "isCorrect": false,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
     "question_id": "gcp-pmle-0771",
     "prompt": "Your team is building an application for a global bank that will be used by millions of customers. You built a forecasting model that predicts customers' account balances 3 days in the future. Your team will use the results in a new feature that will notify users when their account balance is likely to drop below $25. How should you serve your predictions?",
     "answers": [
@@ -30781,7 +30697,7 @@
         "explanation": ""
       },
       {
-        "text": "Download your table from BigQuery as a local CSV file, and upload it to your AI Platform notebook instance. Use pandas.read_csv to ingest he file as a pandas dataframe.",
+        "text": "Download your table from BigQuery as a local CSV file, and upload it to your AI Platform notebook instance. Use pandas.read_csv to ingest the file as a pandas dataframe.",
         "isCorrect": false,
         "explanation": ""
       },
@@ -30799,7 +30715,7 @@
   },
   {
     "question_id": "gcp-pmle-0773",
-    "prompt": "You are using transfer learning to train an image classifier based on a pre-trained EfficientNet model. Your training dataset has 20,000 images. Youplan to retrain the model once per day. You need to minimize the cost of infrastructure. What platform components and configuration environmentshould you use?",
+    "prompt": "You are using transfer learning to train an image classifier based on a pre-trained EfficientNet model. Your training dataset has 20,000 images. You plan to retrain the model once per day. You need to minimize the cost of infrastructure. What platform components and configuration environment should you use?",
     "answers": [
       {
         "text": "A Deep Learning VM with 4 V100 GPUs and local storage.",
@@ -30812,132 +30728,13 @@
         "explanation": ""
       },
       {
-        "text": "A Google Kubernetes Engine cluster with a V100 GPU Node Pool and an NFS ServerD. An AI Platform Training job using a custom scale tier with 4 V100 GPUs and Cloud Storage",
+        "text": "A Google Kubernetes Engine cluster with a V100 GPU Node Pool and an NFS Server.",
+        "isCorrect": false,
+        "explanation": ""
+      },
+      {
+        "text": "An AI Platform Training job using a custom scale tier with 4 V100 GPUs and Cloud Storage.",
         "isCorrect": true,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0774",
-    "prompt": "You work for a large retailer and have been asked to segment your customers by their purchasing habits. The purchase history of all customershas been uploaded to BigQuery. You suspect that there may be several distinct customer segments, however you are unsure of how many, and youdon't yet understand the commonalities in their behavior. You want to find the most efficient solution. What should you do?",
-    "answers": [
-      {
-        "text": "Create a k-means clustering model using BigQuery ML. Allow BigQuery to automatically optimize the number of clusters.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Create a new dataset in Dataprep that references your BigQuery table. Use Dataprep to identify similarities within each column.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Use the Data Labeling Service to label each customer record in BigQuery. Train a model on your labeled data using AutoML Tables. Reviewthe evaluation metrics to understand whether there is an underlying pattern in the data.",
-        "isCorrect": true,
-        "explanation": ""
-      },
-      {
-        "text": "Get a list of the customer segments",
-        "isCorrect": false,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0775",
-    "prompt": "You have a large corpus of written support cases that can be classified into 3 separate categories: Technical Support, Billing Support, or OtherIssues. You need to quickly build, test, and deploy a service that will automatically classify future written requests into one of the categories. Howshould you configure the pipeline?",
-    "answers": [
-      {
-        "text": "Use the Cloud Natural Language API to obtain metadata to classify the incoming cases.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Use AutoML Natural Language to build and test a classifier. Deploy the model as a REST API.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Use BigQuery ML to build and test a logistic regression model to classify incoming requests. Use BigQuery ML to perform inference.",
-        "isCorrect": true,
-        "explanation": ""
-      },
-      {
-        "text": "Create a TensorFlow model using Google's BERT pre-trained model. Build and test a classifier, and deploy the model using Vertex AI.",
-        "isCorrect": false,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0776",
-    "prompt": "You are profiling the performance of your TensorFlow model training time and notice a performance issue caused by inefficiencies in the inputdata pipeline for a single 5 terabyte CSV file dataset on Cloud Storage. You need to optimize the input pipeline performance. Which action shouldyou try first to increase the efficiency of your pipeline?",
-    "answers": [
-      {
-        "text": "Preprocess the input CSV file into a TFRecord file.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Randomly select a 10 gigabyte subset of the data to train your model.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Split into multiple CSV files and use a parallel interleave transformation.",
-        "isCorrect": true,
-        "explanation": ""
-      },
-      {
-        "text": "Set the reshuffle_each_iteration parameter to true in the tf.data.Dataset.shuffle method",
-        "isCorrect": false,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0777",
-    "prompt": "Your company manages an application that aggregates news articles from many different online sources and sends them to users. You need tobuild a recommendation model that will suggest articles to readers that are similar to the articles they are currently reading. Which approachshould you use?",
-    "answers": [
-      {
-        "text": "Create a collaborative filtering system that recommends articles to a user based on the user's past behavior.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Encode all articles into vectors using word2vec, and build a model that returns articles based on vector similarity.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Build a logistic regression model for each user that predicts whether an article should be recommended to a user.",
-        "isCorrect": true,
-        "explanation": ""
-      },
-      {
-        "text": "Manually label a few hundred articles, and then train an SVM classifier based on the manually classified articles that categorizes additionalarticles into their respective categories.",
-        "isCorrect": false,
         "explanation": ""
       }
     ],
@@ -30949,367 +30746,25 @@
   },
   {
     "question_id": "gcp-pmle-0778",
-    "prompt": "You work for a large social network service provider whose users post articles and discuss news. Millions of comments are posted online eachday, and more than 200 human moderators constantly review comments and flag those that are inappropriate. Your team is building an ML modelto help human moderators check content on the platform. The model scores each comment and flags suspicious comments to be reviewed by ahuman. Which metric(s) should you use to monitor the model's performance?",
+    "prompt": "You work for a large social network service provider whose users post articles and discuss news. Millions of comments are posted online each day, and more than 200 human moderators constantly review comments and flag those that are inappropriate. Your team is building an ML model to help human moderators check content on the platform. The model scores each comment and flags suspicious comments to be reviewed by a human. Which metric(s) should you use to monitor the model's performance?",
     "answers": [
       {
-        "text": "Number of messages flagged by the model per minuteB. Number of messages flagged by the model per minute confirmed as being inappropriate by humans.",
+        "text": "Number of messages flagged by the model per minute.",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "Precision and recall estimates based on a random sample of 0.1% of raw messages each minute sent to a human for reviewD. Precision and recall estimates based on a sample of messages flagged by the model as potentially inappropriate each minute",
-        "isCorrect": true,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0779",
-    "prompt": "You are a lead ML engineer at a retail company. You want to track and manage ML metadata in a centralized way so that your team can havereproducible experiments by generating artifacts. Which management solution should you recommend to your team?",
-    "answers": [
-      {
-        "text": "Store your tf.logging data in BigQuery.",
+        "text": "Number of messages flagged by the model per minute confirmed as being inappropriate by humans.",
         "isCorrect": false,
         "explanation": ""
       },
       {
-        "text": "Manage all relational entities in the Hive Metastore.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Store all ML metadata in Google Cloud's operations suite.",
+        "text": "Precision and recall estimates based on a random sample of 0.1% of raw messages each minute sent to a human for review.",
         "isCorrect": true,
         "explanation": ""
       },
       {
-        "text": "Manage your ML workflows with Vertex ML Metadata.",
-        "isCorrect": false,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0780",
-    "prompt": "You have been given a dataset with sales predictions based on your company's marketing activities. The data is structured and stored in BigQuery,and has been carefully managed by a team of data analysts. You need to prepare a report providing insights into the predictive capabilities of thedata. You were asked to run several ML models with different levels of sophistication, including simple models and multilayered neural networks.You only have a few hours to gather the results of your experiments. Which Google Cloud tools should you use to complete this task in the mostefficient and self-serviced way?",
-    "answers": [
-      {
-        "text": "Use BigQuery ML to run several regression models, and analyze their performance.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Read the data from BigQuery using Dataproc, and run several models using SparkML.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Use Vertex AI Workbench user-managed notebooks with scikit-learn code for a variety of ML algorithms and performance metrics.",
-        "isCorrect": true,
-        "explanation": ""
-      },
-      {
-        "text": "Train a cu",
-        "isCorrect": false,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0781",
-    "prompt": "You are developing an ML model that uses sliced frames from video feed and creates bounding boxes around specific objects. You want toautomate the following steps in your training pipeline: ingestion and preprocessing of data in Cloud Storage, followed by training andhyperparameter tuning of the object model using Vertex AI jobs, and finally deploying the model to an endpoint. You want to orchestrate the entirepipeline with minimal cluster management. What approach should you use?",
-    "answers": [
-      {
-        "text": "Use Kubeflow Pipelines on Google Kubernetes Engine.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Use Vertex AI Pipelines with TensorFlow Extended (TFX) SDK.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Use Vertex AI Pipelines with Kubeflow Pipelines SDK.",
-        "isCorrect": true,
-        "explanation": ""
-      },
-      {
-        "text": "Use Cloud Composer for the orchestration.",
-        "isCorrect": false,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0782",
-    "prompt": "You are an ML engineer at a travel company. You have been researching customers' travel behavior for many years, and you have deployed modelsthat predict customers' vacation patterns. You have observed that customers' vacation destinations vary based on seasonality and holidays;however, these seasonal variations are similar across years. You want to quickly and easily store and compare the model versions andperformance statistics across years. What should you do?",
-    "answers": [
-      {
-        "text": "Store the performance statistics in Cloud SQL. Query that database to compare the performance statistics across the model versions.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Create versions of your models for each season per year in Vertex AI. Compare the performance statistics across the models in theEvaluate tab of the Vertex AI UI.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Store the performance statistics of each pipeline run in Kubeflow under an experiment for each season per year. Compare the resultsacross the experi",
-        "isCorrect": true,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0783",
-    "prompt": "You have successfully deployed to production a large and complex TensorFlow model trained on tabular data. You want to predict the lifetimevalue (LTV) field for each subscription stored in the BigQuery table named subscription. subscriptionPurchase in the project named myfortune500-company-project.You have organized all your training code, from preprocessing data from the BigQuery table up to deploying the validated model to the Vertex AIendpoint, into a TensorFlow Extended (TFX) pipeline. You want to prevent prediction drift, i.e., a situation when a feature data distribution inproduction changes significantly over time. What should you do?",
-    "answers": [
-      {
-        "text": "Implement continuous retraining of the model daily using Vertex AI Pipelines.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Add a model monitoring job where 10% of incoming predictions are sampled 24 hours.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Add a model monitoring job where 90% of incoming predictions are sampled 24 hours.",
-        "isCorrect": true,
-        "explanation": ""
-      },
-      {
-        "text": "Add a model mo",
-        "isCorrect": false,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0784",
-    "prompt": "You work for a gaming company that develops massively multiplayer online (MMO) games. You built a TensorFlow model that predicts whetherplayers will make in-app purchases of more than $10 in the next two weeks. The model's predictions will be used to adapt each user's gameexperience. User data is stored in BigQuery. How should you serve your model while optimizing cost, user experience, and ease of management?",
-    "answers": [
-      {
-        "text": "Import the model into BigQuery ML. Make predictions using batch reading data from BigQuery, and push the data to Cloud SQLB. Deploy the model to Vertex AI Prediction. Make predictions using batch reading data from Cloud Bigtable, and push the data to Cloud SQL.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Embed the model in the mobile application. Make predictions after every in-app purchase event is published in Pub/Sub, and push the datato Cloud SQL.",
-        "isCorrect": true,
-        "explanation": ""
-      },
-      {
-        "text": "Embed the model in the streaming Dataflow pipeline. Make predictions after every in-a",
-        "isCorrect": false,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0785",
-    "prompt": "You are experimenting with a built-in distributed XGBoost model in Vertex AI Workbench user-managed notebooks. You use BigQuery to split yourdata into training and validation sets using the following queries:CREATE OR REPLACE TABLE 'myproject.mydataset.training' AS(SELECT * FROM 'myproject.mydataset.mytable' WHERE RAND() <= 0.8);CREATE OR REPLACE TABLE 'myproject.mydataset.validation' AS(SELECT * FROM 'myproject.mydataset.mytable' WHERE RAND() <= 0.2);After training the model, you achieve an area under the receiver operating characteristic curve (AUC ROC) value of 0.8, but after deploying themodel to production, you notice that your model performance has dropped to an AUC ROC value of 0.65. What problem is most likely occurring?",
-    "answers": [
-      {
-        "text": "There is training-serving skew in your production environment.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "There is not a sufficient amount of training data.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "The tables that you created to hold your training an",
-        "isCorrect": true,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0786",
-    "prompt": "You are an ML engineer at an ecommerce company and have been tasked with building a model that predicts how much inventory the logisticsteam should order each month. Which approach should you take?",
-    "answers": [
-      {
-        "text": "Use a clustering algorithm to group popular items together. Give the list to the logistics team so they can increase inventory of the popularitems.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Use a regression model to predict how much additional inventory should be purchased each month. Give the results to the logistics team atthe beginning of the month so they can increase inventory by the amount predicted by the model.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Use a time series forecasting model to predict each item's monthly sales. Give the results to the logistics team so they can base inventoryon the amount predicted by the model.",
-        "isCorrect": true,
-        "explanation": ""
-      },
-      {
-        "text": "Use a classification model to classify inventory levels as UNDER_STOCKED, OVER_STOCKED, and CORRECTLY_STOCKEGive the report to thelogistics team each m",
-        "isCorrect": false,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0787",
-    "prompt": "You work for a company that is developing a new video streaming platform. You have been asked to create a recommendation system that willsuggest the next video for a user to watch. After a review by an AI Ethics team, you are approved to start development. Each video asset in yourcompany's catalog has useful metadata (e.g., content type, release date, country), but you do not have any historical user event data. How shouldyou build the recommendation system for the first version of the product?",
-    "answers": [
-      {
-        "text": "Launch the product without machine learning. Present videos to users alphabetically, and start collecting user event data so you candevelop a recommender model in the future.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Launch the product without machine learning. Use simple heuristics based on content metadata to recommend similar videos to users, andstart collecting user event data so you can develop a recommender model in the future.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Launch the",
-        "isCorrect": true,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0788",
-    "prompt": "You are developing an ML model to predict house prices. While preparing the data, you discover that an important predictor variable, distancefrom the closest school, is often missing and does not have high variance. Every instance (row) in your data is important. How should you handlethe missing data?",
-    "answers": [
-      {
-        "text": "Delete the rows that have missing values.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Apply feature crossing with another column that does not have missing values.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Predict the missing values using linear regression.",
-        "isCorrect": true,
-        "explanation": ""
-      },
-      {
-        "text": "Replace the missing values with zeros.",
-        "isCorrect": false,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0789",
-    "prompt": "You work on a team in a data center that is responsible for server maintenance. Your management team wants you to build a predictivemaintenance solution that uses monitoring data to detect potential server failures. Incident data has not been labeled yet. What should you dofirst?",
-    "answers": [
-      {
-        "text": "Train a time-series model to predict the machines' performance values. Configure an alert if a machine's actual performance valuessignificantly differ from the predicted performance values.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Develop a simple heuristic (e.g., based on z-score) to label the machines' historical performance data. Use this heuristic to monitor serverperformance in real time.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Develop a simple heuristic (e.g., based on z-score) to label the machines' historical performance data. Train a model to predict anomaliesbased on this labeled dataset.",
-        "isCorrect": true,
-        "explanation": ""
-      },
-      {
-        "text": "Hire a team of qualified analysts to review and label the machines' historical performance data. Tra",
-        "isCorrect": false,
-        "explanation": ""
-      }
-    ],
-    "tags": [],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional ML Engineer",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pmle-0790",
-    "prompt": "You work for a retailer that sells clothes to customers around the world. You have been tasked with ensuring that ML models are built in a securemanner. Specifically, you need to protect sensitive customer data that might be used in the models. You have identified four fields containingsensitive data that are being used by your data science team: AGE, IS_EXISTING_CUSTOMER, LATITUDE_LONGITUDE, and SHIRT_SIZE. Whatshould you do with the data before it is made available to the data science team for training purposes?",
-    "answers": [
-      {
-        "text": "Tokenize all of the fields using hashed dummy values to replace the real values.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Use principal component analysis (PCA) to reduce the four sensitive fields to one PCA vector.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Coarsen the data by putting AGE into quantiles and rounding LATITUDE_LONGTTUDE into single precision. The other two fields are alreadyas coarse as possible.",
-        "isCorrect": true,
-        "explanation": ""
-      },
-      {
-        "text": "Remove all sensitive data fields, and ask the data scie",
+        "text": "Precision and recall estimates based on a sample of messages flagged by the model as potentially inappropriate each minute.",
         "isCorrect": false,
         "explanation": ""
       }

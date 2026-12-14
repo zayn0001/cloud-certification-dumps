@@ -2547,7 +2547,7 @@
   },
   {
     "question_id": "az104-0088",
-    "prompt": "To which subnets can you apply NSG1?",
+    "prompt": "You have an Azure subscription that contains the following virtual networks and network security group (NSG):\n\n| Name | Type | Location |\n| --- | --- | --- |\n| VNet1 | Virtual network | East US |\n| VNet2 | Virtual network | West US |\n| VNet3 | Virtual network | West Europe |\n| NSG1 | Network security group | West Europe |\n\nTo which subnets can you apply NSG1?",
     "answers": [
       {
         "text": "The subnets on VNet1 only",
@@ -4494,7 +4494,7 @@
   },
   {
     "question_id": "az104-0152",
-    "prompt": "You have an Azure Resource Manager template named Template1 that is used to deploy an Azure virtual machine.\nTemplate1 contains the following text:\nThe variables section in Template1 contains the following text:\n\"location\": \"westeurope\"\nThe resources section in Template1 contains the following text:\nYou need to deploy the virtual machine to the West US location by using Template1.\nWhat should you do?",
+    "prompt": "You have an Azure Resource Manager template named Template1 that is used to deploy an Azure virtual machine.\nThe variables section in Template1 contains the following text:\n\"location\": \"westeurope\"\nThe resources section in Template1 contains the following text:\n\"location\": \"[variables('location')]\"\nYou need to deploy the virtual machine to the West US location by using Template1.\nWhat should you do?",
     "answers": [
       {
         "text": "Modify the location in the resources section to westus.",
