@@ -10,6 +10,15 @@ DEFAULT_SUPABASE_URL = "https://ismyhkcsxrswqsfzfrxe.supabase.co"
 DEFAULT_SUPABASE_BUCKET = "default"
 DEFAULT_SUPABASE_PREFIX = "cloud-certification-dumps"
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_GEMINI_FALLBACK_MODELS = (
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-3.8-flash",
+    "gemini-3.1-flash-lite",
+    "gemini-2.5-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-flash-lite-latest",
+)
 
 
 @lru_cache(maxsize=1)

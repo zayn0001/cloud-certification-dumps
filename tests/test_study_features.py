@@ -461,5 +461,71 @@ class TestAnalyticsMetrics(unittest.TestCase):
             self.assertTrue(any("Performance & Exam Readiness" in s.value for s in at.subheader))
 
 
+class TestGeminiModelFallback(unittest.TestCase):
+    def test_falls_back_in_order_on_high_demand_and_rate_limit(self):
+        called_models = []
+
+        def fake_urlopen(req, timeout=45):
+            # Extract model name from .../models/<model>:generateContent
+            model_part = req.full_url.split("/models/")[1].split(":generateContent")[0]
+            called_models.append(model_part)
+            if len(called_models) == 1:
+                raise urllib.error.HTTPError(
+                    url=req.full_url,
+                    code=503,
+                    msg="Service Unavailable",
+                    hdrs=None,
+                    fp=io.BytesIO(b'{"error":{"message":"This model is currently experiencing high demand."}}'),
+                )
+            if len(called_models) == 2:
+                raise urllib.error.HTTPError(
+                    url=req.full_url,
+                    code=429,
+                    msg="Too Many Requests",
+                    hdrs=None,
+                    fp=io.BytesIO(b'{"error":{"message":"Quota exceeded."}}'),
+                )
+            payload = {"candidates": [{"content": {"parts": [{"text": "Fallback worked."}]}}]}
+            return FakeResponse(json.dumps(payload).encode("utf-8"))
+
+        def fake_setting(name, default=""):
+            if name == "GEMINI_API_KEY":
+                return "fake-key"
+            if name == "GEMINI_MODEL":
+                return "m1"
+            if name == "GEMINI_FALLBACK_MODELS":
+                return "m1, m2, m3"
+            return default
+
+        with mock.patch.object(explainer, "get_setting", side_effect=fake_setting), mock.patch(
+            "urllib.request.urlopen", side_effect=fake_urlopen
+        ):
+            text, model_used = explainer.generate_explanation(SAMPLE_PMLE[0])
+        self.assertEqual(called_models, ["m1", "m2", "m3"])
+        self.assertEqual(model_used, "m3")
+        self.assertEqual(text, "Fallback worked.")
+
+    def test_auth_error_does_not_try_fallback_models(self):
+        called_models = []
+
+        def fake_urlopen(req, timeout=45):
+            called_models.append(req.full_url)
+            raise urllib.error.HTTPError(
+                url=req.full_url,
+                code=401,
+                msg="Unauthorized",
+                hdrs=None,
+                fp=io.BytesIO(b'{"error":{"message":"API key not valid."}}'),
+            )
+
+        with mock.patch.object(
+            explainer, "get_setting", side_effect=lambda k, d="": "bad-key" if k == "GEMINI_API_KEY" else d
+        ), mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            with self.assertRaises(RuntimeError) as ctx:
+                explainer.generate_explanation(SAMPLE_PMLE[0])
+        self.assertEqual(len(called_models), 1)
+        self.assertIn("401", str(ctx.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

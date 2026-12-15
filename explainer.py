@@ -8,7 +8,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-from config import DEFAULT_GEMINI_MODEL, get_setting
+from config import DEFAULT_GEMINI_FALLBACK_MODELS, DEFAULT_GEMINI_MODEL, get_setting
 
 
 def is_configured() -> bool:
@@ -21,18 +21,44 @@ def get_model_name() -> str:
     return get_setting("GEMINI_MODEL", DEFAULT_GEMINI_MODEL)
 
 
-def _call_gemini(
-    prompt: str,
-    model: str | None = None,
-    temperature: float = 0.3,
-    response_mime_type: str | None = None,
-) -> tuple[str, str]:
-    """Send a prompt to Gemini generateContent and return (text, model_used)."""
-    api_key = get_setting("GEMINI_API_KEY", "")
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is not configured.")
+def get_model_candidates(primary_model: str | None = None) -> list[str]:
+    """Return ordered, deduplicated Gemini models to try (primary first, then fallbacks)."""
+    primary = (primary_model or get_model_name()).strip()
+    raw_fallbacks = get_setting("GEMINI_FALLBACK_MODELS", "")
+    fallbacks = (
+        [m.strip() for m in raw_fallbacks.split(",") if m.strip()]
+        if raw_fallbacks
+        else list(DEFAULT_GEMINI_FALLBACK_MODELS)
+    )
+    candidates: list[str] = []
+    for name in [primary, *fallbacks]:
+        if name and name not in candidates:
+            candidates.append(name)
+    return candidates
 
-    model_name = model or get_model_name()
+
+class _RetryableModelError(RuntimeError):
+    """Raised when a model is overloaded, rate-limited, unavailable, or times out."""
+
+
+_RETRYABLE_STATUS_CODES = {404, 408, 429, 500, 502, 503, 504}
+_RETRYABLE_BODY_RE = re.compile(
+    r"(?:high demand|overloaded|unavailable|resource_exhausted|rate limit|quota|try again|model .* not found)",
+    re.I,
+)
+
+
+def _is_retryable_http_error(status_code: int, err_body: str) -> bool:
+    return status_code in _RETRYABLE_STATUS_CODES or bool(_RETRYABLE_BODY_RE.search(err_body or ""))
+
+
+def _call_single_model(
+    api_key: str,
+    model_name: str,
+    prompt: str,
+    temperature: float,
+    response_mime_type: str | None,
+) -> str:
     encoded_model = urllib.parse.quote(model_name, safe="")
     encoded_key = urllib.parse.quote(api_key, safe="")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{encoded_model}:generateContent?key={encoded_key}"
@@ -56,18 +82,45 @@ def _call_gemini(
             data = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         err_body = e.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"Gemini API error ({e.code}): {err_body[:300]}") from None
-    except urllib.error.URLError as e:
-        raise RuntimeError(f"Gemini API request failed: {e.reason}") from None
+        msg = f"Gemini API error ({e.code}): {err_body[:300]}"
+        if _is_retryable_http_error(e.code, err_body):
+            raise _RetryableModelError(msg) from None
+        raise RuntimeError(msg) from None
+    except (urllib.error.URLError, TimeoutError) as e:
+        reason = getattr(e, "reason", str(e))
+        raise _RetryableModelError(f"Gemini API request failed: {reason}") from None
 
     candidates = data.get("candidates") or []
     if not candidates:
-        raise RuntimeError("Gemini returned no explanation candidates.")
+        raise _RetryableModelError("Gemini returned no explanation candidates.")
     parts = candidates[0].get("content", {}).get("parts") or []
     text = "".join(p.get("text", "") for p in parts if isinstance(p, dict)).strip()
     if not text:
-        raise RuntimeError("Gemini returned an empty explanation.")
-    return text, model_name
+        raise _RetryableModelError("Gemini returned an empty explanation.")
+    return text
+
+
+def _call_gemini(
+    prompt: str,
+    model: str | None = None,
+    temperature: float = 0.3,
+    response_mime_type: str | None = None,
+) -> tuple[str, str]:
+    """Send a prompt to Gemini generateContent, falling back across models on high demand/unavailability."""
+    api_key = get_setting("GEMINI_API_KEY", "")
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is not configured.")
+
+    errors: list[str] = []
+    for candidate_model in get_model_candidates(model):
+        try:
+            text = _call_single_model(api_key, candidate_model, prompt, temperature, response_mime_type)
+            return text, candidate_model
+        except _RetryableModelError as e:
+            errors.append(f"{candidate_model}: {e}")
+            continue
+
+    raise RuntimeError("All Gemini models unavailable (" + "; ".join(errors) + ")")
 
 
 def build_prompt(question: dict) -> str:
