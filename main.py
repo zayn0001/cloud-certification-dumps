@@ -1117,6 +1117,88 @@ def render_analytics_page(
 # App Initialization & Sidebar
 # ------------------------------------------------
 
+@st.cache_resource
+def _get_sidebar_storage_component():
+    return st.components.v2.component(
+        "sidebar_local_storage",
+        css=":host { display: none; }",
+        js="""
+export default function(component) {
+  const { data, setStateValue } = component;
+  const key = (data && data.key) || 'cert_flashcards_sidebar_prefs_v1';
+  if (data && data.need_read) {
+    let raw = '{}';
+    try {
+      raw = window.localStorage.getItem(key) || '{}';
+    } catch (e) {}
+    setStateValue('prefs', raw);
+    return;
+  }
+  if (data && typeof data.write === 'string') {
+    try {
+      if (window.localStorage.getItem(key) !== data.write) {
+        window.localStorage.setItem(key, data.write);
+      }
+    } catch (e) {}
+  }
+}
+""",
+    )
+
+
+def _sync_sidebar_prefs_with_local_storage(sections: list[str]) -> None:
+    """Hydrate sidebar settings from browser localStorage on initial load and persist edits."""
+    default_sections = sections[:1]
+    if "_prefs_defaults" not in st.session_state:
+        st.session_state["_prefs_defaults"] = (list(default_sections), "", "All")
+    if "selected_sections_widget" not in st.session_state:
+        st.session_state["selected_sections_widget"] = list(default_sections)
+    if "shuffle_seed_widget" not in st.session_state:
+        st.session_state["shuffle_seed_widget"] = ""
+    if "flashcard_status_filter" not in st.session_state:
+        st.session_state["flashcard_status_filter"] = "All"
+
+    current_tuple = (
+        list(st.session_state["selected_sections_widget"]),
+        str(st.session_state["shuffle_seed_widget"]),
+        str(st.session_state["flashcard_status_filter"]),
+    )
+    if not st.session_state.get("prefs_hydrated") and current_tuple != st.session_state["_prefs_defaults"]:
+        st.session_state["prefs_hydrated"] = True
+
+    hydrated = bool(st.session_state.get("prefs_hydrated", False))
+    write_payload = (
+        storage.build_sidebar_prefs(
+            st.session_state["selected_sections_widget"],
+            st.session_state["shuffle_seed_widget"],
+            st.session_state["flashcard_status_filter"],
+        )
+        if hydrated
+        else None
+    )
+    comp = _get_sidebar_storage_component()
+    res = comp(
+        key="sidebar_prefs_bridge",
+        data={
+            "key": storage.SIDEBAR_PREFS_STORAGE_KEY,
+            "need_read": not hydrated,
+            "write": write_payload,
+        },
+        on_prefs_change=lambda: None,
+    )
+    raw_prefs = getattr(res, "prefs", None)
+    if not hydrated and raw_prefs is not None:
+        st.session_state["prefs_hydrated"] = True
+        parsed = storage.parse_sidebar_prefs(raw_prefs, sections)
+        if "selected_sections" in parsed:
+            st.session_state["selected_sections_widget"] = parsed["selected_sections"]
+        if "seed" in parsed:
+            st.session_state["shuffle_seed_widget"] = parsed["seed"]
+        if "status_filter" in parsed:
+            st.session_state["flashcard_status_filter"] = parsed["status_filter"]
+        st.rerun()
+
+
 questions = load_questions()
 if not questions:
     st.error("No question files found in `data/`.")
@@ -1132,17 +1214,21 @@ cheat_cards = study_state.get("cheat_sheets") or []
 with st.sidebar:
     st.title("🧠 Cert Flashcards")
     sections = sorted({q["section_name"] for q in questions})
+    _sync_sidebar_prefs_with_local_storage(sections)
     selected_sections = st.multiselect(
         "Exam",
         sections,
-        default=sections[:1],
         placeholder="Choose an exam",
         key="selected_sections_widget",
     )
-    seed = st.text_input("Shuffle seed", help="The same seed gives the same question order. Leave blank for random.").strip()
+    seed = st.text_input(
+        "Shuffle seed",
+        help="The same seed gives the same question order. Leave blank for random.",
+        key="shuffle_seed_widget",
+    ).strip()
     status_filter = st.selectbox(
         "Card status filter",
-        ["All", "Unanswered", "Wrong"],
+        list(storage.VALID_STATUS_FILTERS),
         key="flashcard_status_filter",
     )
 

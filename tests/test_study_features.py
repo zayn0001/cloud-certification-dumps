@@ -527,5 +527,65 @@ class TestGeminiModelFallback(unittest.TestCase):
         self.assertIn("401", str(ctx.exception))
 
 
+class TestSidebarLocalStoragePrefs(unittest.TestCase):
+    def test_parse_and_build_sidebar_prefs_sanitizes_values(self):
+        valid_secs = ["Exam A", "Exam B"]
+        raw = storage.build_sidebar_prefs(["Exam B"], "seed-99", "Wrong")
+        parsed = storage.parse_sidebar_prefs(raw, valid_secs)
+        self.assertEqual(parsed, {"selected_sections": ["Exam B"], "seed": "seed-99", "status_filter": "Wrong"})
+
+        bad = json.dumps({"selected_sections": ["Unknown", "Exam A"], "seed": 123, "status_filter": "Bogus"})
+        sanitized = storage.parse_sidebar_prefs(bad, valid_secs)
+        self.assertEqual(sanitized, {"selected_sections": ["Exam A"]})
+        self.assertEqual(storage.parse_sidebar_prefs("not-json", valid_secs), {})
+
+    def test_sidebar_prefs_hydrates_from_local_storage_and_writes_back(self):
+        calls = []
+
+        class FakeResult:
+            def __init__(self, prefs):
+                self.prefs = prefs
+
+        saved_json = json.dumps({
+            "selected_sections": ["Google Cloud Professional ML Engineer"],
+            "seed": "saved-seed",
+            "status_filter": "Unanswered",
+        })
+
+        def fake_comp(**kwargs):
+            calls.append(kwargs["data"])
+            # First call simulates browser returning saved localStorage JSON
+            return FakeResult(saved_json if len(calls) == 1 else saved_json)
+
+        remote_state = storage.default_study_state()
+        import streamlit as st
+
+        st.cache_resource.clear()
+        try:
+            with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
+                storage, "load_explanations", return_value={}
+            ), mock.patch.object(
+                storage, "load_study_state", side_effect=lambda: storage.normalize_study_state(remote_state)
+            ), mock.patch.object(
+                storage, "_write_json_object", side_effect=lambda f, d: remote_state.update(d)
+            ), mock.patch("streamlit.components.v2.component", return_value=fake_comp):
+                at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=20)
+                at.run()
+                self.assertFalse(at.exception)
+                self.assertEqual(at.sidebar.multiselect[0].value, ["Google Cloud Professional ML Engineer"])
+                self.assertEqual(at.sidebar.text_input[0].value, "saved-seed")
+                self.assertEqual(at.sidebar.selectbox[0].value, "Unanswered")
+
+                # User updates shuffle seed -> write payload reflects updated sidebar setting
+                at.sidebar.text_input[0].set_value("new-seed").run()
+                self.assertFalse(at.exception)
+                last_write = json.loads(calls[-1]["write"])
+                self.assertEqual(last_write["seed"], "new-seed")
+                self.assertEqual(last_write["selected_sections"], ["Google Cloud Professional ML Engineer"])
+                self.assertEqual(last_write["status_filter"], "Unanswered")
+        finally:
+            st.cache_resource.clear()
+
+
 if __name__ == "__main__":
     unittest.main()

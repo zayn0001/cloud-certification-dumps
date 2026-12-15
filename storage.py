@@ -484,3 +484,43 @@ def revert_answer_override(
         if data_dir is not None:
             apply_answer_override_to_files(qid, prev, data_dir)
     return _persist_study_state(state)
+
+
+SIDEBAR_PREFS_STORAGE_KEY = "cert_flashcards_sidebar_prefs_v1"
+VALID_STATUS_FILTERS = ("All", "Unanswered", "Wrong")
+
+
+def parse_sidebar_prefs(raw_json: str | None, valid_sections: list[str]) -> dict:
+    """Parse and sanitize sidebar settings JSON loaded from browser localStorage."""
+    if not raw_json:
+        return {}
+    try:
+        parsed = json.loads(raw_json)
+    except (TypeError, json.JSONDecodeError):
+        return {}
+    if not isinstance(parsed, dict):
+        return {}
+
+    out: dict = {}
+    valid_set = set(valid_sections)
+    if isinstance(parsed.get("selected_sections"), list):
+        filtered = [s for s in parsed["selected_sections"] if isinstance(s, str) and s in valid_set]
+        if filtered or parsed["selected_sections"] == []:
+            out["selected_sections"] = filtered
+    if isinstance(parsed.get("seed"), str):
+        out["seed"] = parsed["seed"]
+    if parsed.get("status_filter") in VALID_STATUS_FILTERS:
+        out["status_filter"] = parsed["status_filter"]
+    return out
+
+
+def build_sidebar_prefs(selected_sections: list[str], seed: str, status_filter: str) -> str:
+    """Serialize current sidebar settings as JSON for browser localStorage."""
+    return json.dumps(
+        {
+            "selected_sections": list(selected_sections),
+            "seed": str(seed),
+            "status_filter": status_filter if status_filter in VALID_STATUS_FILTERS else "All",
+        },
+        ensure_ascii=False,
+    )
