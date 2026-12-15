@@ -264,39 +264,6 @@
     "idea_text": ""
   },
   {
-    "question_id": "gcp-pca-0009",
-    "prompt": "Your company is migrating its on-premises data center into the cloud. As part of the migration, you want to integrate Kubernetes Engine for workload orchestration.\nParts of your architecture must also be PCI DSScompliant.\nWhich of the following is most accurate?",
-    "answers": [
-      {
-        "text": "App Engine is the only compute platform on GCP that is certified for PCI DSS hosting.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Kubernetes Engine cannot be used under PCI DSS because it is considered shared hosting.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Kubernetes Engine and GCP provide the tools you need to build a PCI DSS-compliant environment.",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "All Google Cloud services are usable because Google Cloud Platform is certified PCI-compliant.",
-        "isCorrect": true,
-        "explanation": "https://cloud.google.com/security/compliance/pci-dss"
-      }
-    ],
-    "tags": [
-      "gcp_professional_cloud_architect"
-    ],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional Cloud Architect",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
     "question_id": "gcp-pca-0010",
     "prompt": "Your company places a high value on being responsive and meeting customer needs quickly. Their primary business objectives are release speed and agility. You want to reduce the chance of security errors being accidentally introduced. Which two actions can you take? Choose 2 answers",
     "answers": [
@@ -1548,39 +1515,6 @@
     "idea_text": ""
   },
   {
-    "question_id": "gcp-pca-0047",
-    "prompt": "You want to enable your running Google Kubernetes Engine cluster to scale as demand for your application changes.\nWhat should you do?",
-    "answers": [
-      {
-        "text": "Add additional nodes to your Kubernetes Engine cluster using the following command:gcloud container clusters resizeCLUSTER_Name – -size 10",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Add a tag to the instances in the cluster with the following command:gcloud compute instances add-tagsINSTANCE - -tags enable-autoscaling max-nodes-10",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Update the existing Kubernetes Engine cluster with the following command:gcloud alpha container clustersupdate mycluster - -enable-autoscaling - -min-\n\nnodes=1 - -max-nodes=10",
-        "isCorrect": true,
-        "explanation": "https://cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler To enable autoscaling for an existing node pool, run the following command:\ngcloud container clusters update [CLUSTER_NAME] --enable-autoscaling \\--min-nodes 1 -- max-nodes 10 --zone [COMPUTE_ZONE] --node-pool default-pool"
-      },
-      {
-        "text": "Create a new Kubernetes Engine cluster with the following command:gcloud alpha container clusterscreate mycluster - -enable-autoscaling - -min-nodes=1 -\n-max- nodes=10and redeploy your application",
-        "isCorrect": false,
-        "explanation": ""
-      }
-    ],
-    "tags": [
-      "gcp_professional_cloud_architect"
-    ],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional Cloud Architect",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
     "question_id": "gcp-pca-0048",
     "prompt": "You want to optimize the performance of an accurate, real-time, weather-charting application. The data comes from 50,000 sensors sending 10 readings a second, in the format of a timestamp and sensor reading. Where should you store the data?",
     "answers": [
@@ -2316,39 +2250,6 @@
         "text": "Configure a Cloud Dedicated Interconnect connection between the on-premises environment and Google Cloud.",
         "isCorrect": true,
         "explanation": "Reference https://cloud.google.com/architecture/setting-up-private-access-to-cloud-apis-through-vpn-tunnels"
-      }
-    ],
-    "tags": [
-      "gcp_professional_cloud_architect"
-    ],
-    "question_choice_type": "multiple_choice",
-    "section_name": "Google Cloud Professional Cloud Architect",
-    "bloom_level": "",
-    "idea_text": ""
-  },
-  {
-    "question_id": "gcp-pca-0070",
-    "prompt": "Your company recently acquired a company that has infrastructure in Google Cloud. Each company has its own Google Cloud organization Each company is using a Shared Virtual Private Cloud (VPC) to provide network connectivity tor its applications Some of the subnets used by both companies overlap In order for both businesses to integrate, the applications need to have private network connectivity. These applications are not on overlapping subnets. You want to provide connectivity with minimal re-engineering. What should you do?",
-    "answers": [
-      {
-        "text": "Set up VPC peering and peer each Shared VPC together",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Configure SSH port forwarding on each application to provide connectivity between applications i the different Shared VPCs",
-        "isCorrect": true,
-        "explanation": ""
-      },
-      {
-        "text": "Migrate the protects from the acquired company into your company's Google Cloud organization Re launch the instances in your companies Shared VPC",
-        "isCorrect": false,
-        "explanation": ""
-      },
-      {
-        "text": "Set up a Cloud VPN gateway in each Shared VPC and peer Cloud VPNs",
-        "isCorrect": false,
-        "explanation": ""
       }
     ],
     "tags": [
