@@ -511,16 +511,25 @@ def parse_sidebar_prefs(raw_json: str | None, valid_sections: list[str]) -> dict
         out["seed"] = parsed["seed"]
     if parsed.get("status_filter") in VALID_STATUS_FILTERS:
         out["status_filter"] = parsed["status_filter"]
+    qnum = parsed.get("question_number")
+    if isinstance(qnum, int) and not isinstance(qnum, bool) and qnum >= 1:
+        out["question_number"] = qnum
     return out
 
 
-def build_sidebar_prefs(selected_sections: list[str], seed: str, status_filter: str) -> str:
+def build_sidebar_prefs(
+    selected_sections: list[str],
+    seed: str,
+    status_filter: str,
+    question_number: int = 1,
+) -> str:
     """Serialize current sidebar settings as JSON for browser localStorage."""
     return json.dumps(
         {
             "selected_sections": list(selected_sections),
             "seed": str(seed),
             "status_filter": status_filter if status_filter in VALID_STATUS_FILTERS else "All",
+            "question_number": max(1, int(question_number)),
         },
         ensure_ascii=False,
     )

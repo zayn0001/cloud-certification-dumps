@@ -530,11 +530,19 @@ class TestGeminiModelFallback(unittest.TestCase):
 class TestSidebarLocalStoragePrefs(unittest.TestCase):
     def test_parse_and_build_sidebar_prefs_sanitizes_values(self):
         valid_secs = ["Exam A", "Exam B"]
-        raw = storage.build_sidebar_prefs(["Exam B"], "seed-99", "Wrong")
+        raw = storage.build_sidebar_prefs(["Exam B"], "seed-99", "Wrong", question_number=17)
         parsed = storage.parse_sidebar_prefs(raw, valid_secs)
-        self.assertEqual(parsed, {"selected_sections": ["Exam B"], "seed": "seed-99", "status_filter": "Wrong"})
+        self.assertEqual(
+            parsed,
+            {"selected_sections": ["Exam B"], "seed": "seed-99", "status_filter": "Wrong", "question_number": 17},
+        )
 
-        bad = json.dumps({"selected_sections": ["Unknown", "Exam A"], "seed": 123, "status_filter": "Bogus"})
+        bad = json.dumps({
+            "selected_sections": ["Unknown", "Exam A"],
+            "seed": 123,
+            "status_filter": "Bogus",
+            "question_number": 0,
+        })
         sanitized = storage.parse_sidebar_prefs(bad, valid_secs)
         self.assertEqual(sanitized, {"selected_sections": ["Exam A"]})
         self.assertEqual(storage.parse_sidebar_prefs("not-json", valid_secs), {})
@@ -550,6 +558,7 @@ class TestSidebarLocalStoragePrefs(unittest.TestCase):
             "selected_sections": ["Google Cloud Professional ML Engineer"],
             "seed": "saved-seed",
             "status_filter": "Unanswered",
+            "question_number": 12,
         })
 
         def fake_comp(**kwargs):
@@ -575,14 +584,22 @@ class TestSidebarLocalStoragePrefs(unittest.TestCase):
                 self.assertEqual(at.sidebar.multiselect[0].value, ["Google Cloud Professional ML Engineer"])
                 self.assertEqual(at.sidebar.text_input[0].value, "saved-seed")
                 self.assertEqual(at.sidebar.selectbox[0].value, "Unanswered")
+                self.assertEqual(at.session_state.index, 11)
+                self.assertEqual(at.sidebar.number_input[0].value, 12)
 
-                # User updates shuffle seed -> write payload reflects updated sidebar setting
+                # User advances to next question -> write payload updates question_number to 13
+                [b for b in at.button if "Next" in b.label][0].click().run()
+                self.assertEqual(at.session_state.index, 12)
+                self.assertEqual(json.loads(calls[-1]["write"])["question_number"], 13)
+
+                # User updates shuffle seed -> resets to question 1 and persists updated seed
                 at.sidebar.text_input[0].set_value("new-seed").run()
                 self.assertFalse(at.exception)
                 last_write = json.loads(calls[-1]["write"])
                 self.assertEqual(last_write["seed"], "new-seed")
                 self.assertEqual(last_write["selected_sections"], ["Google Cloud Professional ML Engineer"])
                 self.assertEqual(last_write["status_filter"], "Unanswered")
+                self.assertEqual(last_write["question_number"], 1)
         finally:
             st.cache_resource.clear()
 

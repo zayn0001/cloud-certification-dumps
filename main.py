@@ -1167,11 +1167,23 @@ def _sync_sidebar_prefs_with_local_storage(sections: list[str]) -> None:
         st.session_state["prefs_hydrated"] = True
 
     hydrated = bool(st.session_state.get("prefs_hydrated", False))
+    upcoming_state_key = (
+        str(st.session_state["shuffle_seed_widget"]).strip(),
+        tuple(st.session_state["selected_sections_widget"]),
+        str(st.session_state["flashcard_status_filter"]),
+    )
+    will_reset_index = (
+        st.session_state.get("state_key") is not None
+        and st.session_state.get("state_key") != upcoming_state_key
+        and not st.session_state.get("pending_restore_question_number")
+    )
+    effective_qnum = 1 if will_reset_index else (st.session_state.get("index", 0) + 1)
     write_payload = (
         storage.build_sidebar_prefs(
             st.session_state["selected_sections_widget"],
             st.session_state["shuffle_seed_widget"],
             st.session_state["flashcard_status_filter"],
+            question_number=effective_qnum,
         )
         if hydrated
         else None
@@ -1196,6 +1208,9 @@ def _sync_sidebar_prefs_with_local_storage(sections: list[str]) -> None:
             st.session_state["shuffle_seed_widget"] = parsed["seed"]
         if "status_filter" in parsed:
             st.session_state["flashcard_status_filter"] = parsed["status_filter"]
+        if "question_number" in parsed:
+            st.session_state["pending_restore_question_number"] = parsed["question_number"]
+            st.session_state["index"] = parsed["question_number"] - 1
         st.rerun()
 
 
@@ -1300,7 +1315,9 @@ if st.session_state.get("state_key") != state_key:
     elif status_filter == "Wrong":
         pool = [q for q in pool if q["question_id"] in attempts and not attempts[q["question_id"]].get("correct")]
     random.Random(seed or None).shuffle(pool)
-    st.session_state.update(state_key=state_key, order=pool, index=0)
+    restored_qnum = st.session_state.pop("pending_restore_question_number", None)
+    start_index = min(max(0, restored_qnum - 1), len(pool) - 1) if (restored_qnum and pool) else 0
+    st.session_state.update(state_key=state_key, order=pool, index=start_index)
 
 order = st.session_state.order
 if pending_jump_qid:
