@@ -3,6 +3,7 @@
 import io
 import json
 import sys
+import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -11,6 +12,7 @@ import urllib.error
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import analytics
 import explainer
 import practice_exam
 import storage
@@ -291,6 +293,172 @@ class TestNewStreamlitFlows(unittest.TestCase):
             self.assertFalse(at.exception)
             self.assertEqual(remote_state["attempts"], {})
             self.assertEqual(remote_state["attempt_log"], [])
+
+    def test_answer_correction_from_explanation_updates_permanently_and_regrades(self):
+        remote_state = storage.default_study_state()
+        remote_expl = {}
+
+        def fake_load_state():
+            return storage.normalize_study_state(json.loads(json.dumps(remote_state)))
+
+        def fake_write_obj(filename, data):
+            if filename == storage.STUDY_STATE_FILENAME:
+                remote_state.clear()
+                remote_state.update(json.loads(json.dumps(data)))
+
+        def fake_load_expl():
+            return json.loads(json.dumps(remote_expl))
+
+        def fake_save_expl(q, text, model, trigger):
+            remote_expl[q["question_id"]] = storage.build_record(q, text, model, trigger, existing=remote_expl.get(q["question_id"]))
+            return json.loads(json.dumps(remote_expl))
+
+        def fake_update_expl(q, corrected_texts):
+            qid = q["question_id"]
+            if qid in remote_expl:
+                remote_expl[qid]["correct_answers"] = list(corrected_texts)
+            return json.loads(json.dumps(remote_expl))
+
+        def fake_gen_expl(q):
+            # Pick the first option currently marked incorrect as the real answer
+            wrong_idx = next(idx for idx, a in enumerate(q["answers"], start=1) if not a["isCorrect"])
+            return (
+                f"Actually option {wrong_idx} is the correct answer, not the marked one.\n\nCORRECTED_ANSWERS: [{wrong_idx}]",
+                "gemini-3.5-flash-lite",
+            )
+
+        with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
+            storage, "load_explanations", side_effect=fake_load_expl
+        ), mock.patch.object(
+            storage, "save_explanation", side_effect=fake_save_expl
+        ), mock.patch.object(
+            storage, "update_explanation_answers", side_effect=fake_update_expl
+        ), mock.patch.object(
+            storage, "load_study_state", side_effect=fake_load_state
+        ), mock.patch.object(
+            storage, "_write_json_object", side_effect=fake_write_obj
+        ), mock.patch.object(
+            storage, "apply_answer_override_to_files", return_value=False
+        ), mock.patch.object(
+            explainer, "generate_explanation", side_effect=fake_gen_expl
+        ):
+            at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=20)
+            at.run()
+            at.sidebar.text_input[0].set_value("77").run()
+            # Ensure we pick a single-choice question so picking 1 wrong option matches the 1 corrected option
+            idx_single = next(
+                idx for idx, item in enumerate(at.session_state.order)
+                if sum(1 for a in item["answers"] if a["isCorrect"]) == 1
+            )
+            at.sidebar.number_input[0].set_value(idx_single + 1).run()
+            at.sidebar.button[0].click().run()
+            q = at.session_state.order[at.session_state.index]
+            qid = q["question_id"]
+            wrong_choice = next(a["text"] for a in q["answers"] if not a["isCorrect"])
+            at.radio[0].set_value(wrong_choice).run()
+            [b for b in at.button if "Check answer" in b.label][0].click().run()
+
+            self.assertFalse(at.exception)
+            self.assertIn(qid, remote_state["answer_overrides"])
+            self.assertEqual(remote_state["answer_overrides"][qid]["correct_texts"], [wrong_choice])
+            self.assertTrue(remote_state["attempts"][qid]["correct"])
+            self.assertNotIn("CORRECTED_ANSWERS", remote_expl[qid]["explanation"])
+            self.assertEqual(remote_expl[qid]["correct_answers"], [wrong_choice])
+            self.assertTrue(any("Answer key updated permanently" in i.value for i in at.info))
+
+
+class TestAnswerOverrideHelpers(unittest.TestCase):
+    def test_extract_and_persist_override_to_temp_file_and_revert(self):
+        q = json.loads(json.dumps(SAMPLE_PMLE[0]))
+        clean, corrected = explainer.extract_corrected_answers(
+            q,
+            "Dataset answer is wrong.\n\nCORRECTED_ANSWERS: [1]",
+        )
+        self.assertEqual(clean, "Dataset answer is wrong.")
+        self.assertEqual(corrected, ["Wrong"])
+
+        self.assertTrue(explainer.explanation_contradicts_answer("The dataset's marked answer is incorrect; option 1 is right."))
+        self.assertFalse(explainer.explanation_contradicts_answer("Option 2 is correct because BigQuery ML uses SQL."))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            q_file = data_dir / "gcp-pmle.json"
+            q_file.write_text(json.dumps([q], indent=2), encoding="utf-8")
+
+            state = storage.record_attempt(q, ["Wrong"], False)
+            self.assertFalse(state["attempts"][q["question_id"]]["correct"])
+
+            state = storage.save_answer_override(q, ["Wrong"], model="gemini-test", data_dir=data_dir, local_state=state)
+            self.assertTrue(state["attempts"][q["question_id"]]["correct"])
+            disk_q = json.loads(q_file.read_text(encoding="utf-8"))[0]
+            self.assertTrue(next(a["isCorrect"] for a in disk_q["answers"] if a["text"] == "Wrong"))
+            self.assertFalse(next(a["isCorrect"] for a in disk_q["answers"] if a["text"] == "Right"))
+
+            state = storage.revert_answer_override(disk_q, data_dir=data_dir, local_state=state)
+            self.assertNotIn(q["question_id"], state["answer_overrides"])
+            self.assertFalse(state["attempts"][q["question_id"]]["correct"])
+            reverted_q = json.loads(q_file.read_text(encoding="utf-8"))[0]
+            self.assertTrue(next(a["isCorrect"] for a in reverted_q["answers"] if a["text"] == "Right"))
+
+
+class TestAnalyticsMetrics(unittest.TestCase):
+    def test_domain_readiness_streaks_recovery_and_choice_types(self):
+        from datetime import datetime, timezone
+
+        now = datetime(2026, 12, 15, 12, 0, tzinfo=timezone.utc)
+        qs = [dict(q, tags=list(q["tags"]) + ["bigquery_ml"]) for q in SAMPLE_PMLE]
+        qs[1]["question_choice_type"] = "multiple_select"
+
+        attempts = {
+            qs[0]["question_id"]: {"selected": ["Right"], "correct": True, "updated_at": "2026-12-15T10:00:00Z"},
+            qs[1]["question_id"]: {"selected": ["Wrong"], "correct": False, "updated_at": "2026-12-15T10:01:00Z"},
+            qs[4]["question_id"]: {"selected": ["Right"], "correct": True, "updated_at": "2026-12-15T10:02:00Z"},
+            qs[5]["question_id"]: {"selected": ["Right"], "correct": True, "updated_at": "2026-12-15T10:03:00Z"},
+        }
+        attempt_log = [
+            {"question_id": qs[0]["question_id"], "correct": False, "at": "2026-12-14T10:00:00Z"},
+            {"question_id": qs[0]["question_id"], "correct": True, "at": "2026-12-15T10:00:00Z"},  # recovered
+            {"question_id": qs[1]["question_id"], "correct": False, "at": "2026-12-15T10:01:00Z"},
+            {"question_id": qs[4]["question_id"], "correct": True, "at": "2026-12-15T10:02:00Z"},
+            {"question_id": qs[5]["question_id"], "correct": True, "at": "2026-12-15T10:03:00Z"},
+        ]
+        state = {
+            "attempts": attempts,
+            "attempt_log": attempt_log,
+            "cheat_sheets": [{"card_id": "c1", "section_name": "Google Cloud Professional ML Engineer", "mastered": True}],
+            "exam_history": [],
+        }
+        res = analytics.compute_exam_analytics(qs, state, {}, ["Google Cloud Professional ML Engineer"], now=now)
+        self.assertEqual(res["answered_count"], 4)
+        self.assertEqual(res["correct_count"], 3)
+        self.assertEqual(res["wrong_count"], 1)
+        self.assertEqual(res["overall_pct"], 75.0)
+        self.assertEqual(res["current_streak"], 2)
+        self.assertEqual(res["best_streak"], 2)
+        self.assertEqual(res["recovered_count"], 1)
+        self.assertEqual(res["answered_today"], 4)
+        self.assertEqual(res["answered_7d"], 5)
+        self.assertEqual(res["active_days"], 2)
+        self.assertEqual(res["cheat_cards_mastered"], 1)
+        self.assertEqual(res["choice_type_stats"]["multiple_choice"]["accuracy_pct"], 100.0)
+        self.assertEqual(res["choice_type_stats"]["multiple_select"]["accuracy_pct"], 0.0)
+        self.assertTrue(any(t["tag"] == "bigquery_ml" for t in res["weak_tags"]))
+        self.assertIsNotNone(res["focus_next"])
+
+    def test_analytics_tab_renders_in_apptest(self):
+        remote_state = storage.default_study_state()
+        with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
+            storage, "load_explanations", return_value={}
+        ), mock.patch.object(
+            storage, "load_study_state", side_effect=lambda: storage.normalize_study_state(remote_state)
+        ), mock.patch.object(
+            storage, "_write_json_object", side_effect=lambda f, d: remote_state.update(d)
+        ):
+            at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=20)
+            at.run()
+            at.segmented_control[0].set_value("Analytics").run()
+            self.assertFalse(at.exception)
+            self.assertTrue(any("Performance & Exam Readiness" in s.value for s in at.subheader))
 
 
 if __name__ == "__main__":

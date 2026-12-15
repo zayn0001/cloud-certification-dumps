@@ -1,4 +1,3 @@
-from collections import deque
 import json
 from pathlib import Path
 import random
@@ -8,6 +7,7 @@ import uuid
 
 import streamlit as st
 
+import analytics
 import explainer
 import practice_exam
 import storage
@@ -108,6 +108,62 @@ class _temporarily_unconfigured:
         storage.is_configured = self._orig
 
 
+def _apply_permanent_answer_correction(question: dict, corrected_texts: list[str], model_used: str = "") -> None:
+    """Persist an answer-key correction to study_state.json, local data/*.json, and cached explanations."""
+    qid = question["question_id"]
+    updated_state = _mutate_study_state(
+        storage.save_answer_override,
+        question,
+        corrected_texts,
+        model=model_used,
+        data_dir=DATA_DIR,
+    )
+    overrides = updated_state.get("answer_overrides") or {}
+    storage.apply_answer_overrides_to_questions([question], overrides)
+    shuffled_key = f"shuffled-{qid}"
+    if shuffled_key in st.session_state:
+        corrected_set = set(corrected_texts)
+        for ans in st.session_state[shuffled_key]:
+            ans["isCorrect"] = ans["text"] in corrected_set
+
+    load_questions.clear()
+    st.session_state.setdefault("corrected_notices", {})[qid] = list(corrected_texts)
+
+    if storage.is_configured():
+        try:
+            updated_expl = storage.update_explanation_answers(question, corrected_texts)
+            if updated_expl is not None:
+                st.session_state.explanations = updated_expl
+        except Exception as e:
+            st.session_state.storage_error = str(e)
+    elif qid in st.session_state.get("explanations", {}):
+        corrected_set = set(corrected_texts)
+        expl_map = dict(st.session_state.explanations)
+        rec = dict(expl_map[qid])
+        rec["correct_answers"] = [a["text"] for a in question["answers"] if a["text"] in corrected_set]
+        rec["answers"] = [{"text": a["text"], "isCorrect": a["text"] in corrected_set} for a in question["answers"]]
+        expl_map[qid] = rec
+        st.session_state.explanations = expl_map
+
+
+def _maybe_correct_answer_from_explanation(question: dict, raw_text: str, model_used: str = "") -> str:
+    """Detect if an explanation states a different correct answer; apply permanently and return clean text."""
+    clean_text, corrected_texts = explainer.extract_corrected_answers(question, raw_text)
+    qid = question["question_id"]
+    overrides = get_study_state().get("answer_overrides") or {}
+
+    if corrected_texts is None and qid not in overrides and explainer.explanation_contradicts_answer(clean_text):
+        if explainer.is_configured():
+            try:
+                corrected_texts = explainer.resolve_corrected_answers(question, clean_text, model=model_used or None)
+            except Exception:
+                corrected_texts = None
+
+    if corrected_texts:
+        _apply_permanent_answer_correction(question, corrected_texts, model_used=model_used)
+    return clean_text
+
+
 def create_and_store_explanation(question: dict, trigger: str, force_regenerate: bool = False) -> bool:
     """Generate a Gemini explanation if missing (or regenerating) and persist to Supabase Storage."""
     qid = question["question_id"]
@@ -117,22 +173,26 @@ def create_and_store_explanation(question: dict, trigger: str, force_regenerate:
     explanations = get_explanations()
     if not force_regenerate:
         if qid in explanations:
+            _maybe_correct_answer_from_explanation(question, explanations[qid].get("explanation", ""), explanations[qid].get("model", ""))
             return True
         if storage.is_configured():
             try:
                 latest = storage.load_explanations()
                 st.session_state.explanations = latest
                 if qid in latest:
+                    _maybe_correct_answer_from_explanation(question, latest[qid].get("explanation", ""), latest[qid].get("model", ""))
                     return True
             except Exception as e:
                 st.session_state.storage_error = str(e)
 
     try:
         with st.spinner("Generating detailed explanation with Gemini..."):
-            text, model_used = explainer.generate_explanation(question)
+            raw_text, model_used = explainer.generate_explanation(question)
     except Exception as e:
         ai_errors[qid] = str(e)
         return False
+
+    text = _maybe_correct_answer_from_explanation(question, raw_text, model_used=model_used)
 
     if storage.is_configured():
         try:
@@ -884,6 +944,176 @@ def _render_exam_results(exam_session: dict, questions_by_id: dict[str, dict], e
 
 
 # ------------------------------------------------
+# Analytics & Readiness Dashboard
+# ------------------------------------------------
+
+def render_analytics_page(
+    questions: list[dict],
+    selected_sections: list[str],
+    study_state: dict,
+    explanations: dict[str, dict],
+):
+    """Render domain readiness, momentum, question-type splits, and weak-topic analytics."""
+    st.subheader("Performance & Exam Readiness")
+    all_sections = sorted({q["section_name"] for q in questions})
+    target_sections = selected_sections or all_sections
+    scope_label = ", ".join(target_sections) if len(target_sections) <= 2 else f"{len(target_sections)} exams selected"
+    st.caption(f"Analyzing **{scope_label}** · Target pass benchmark: **70%**")
+
+    data = analytics.compute_exam_analytics(questions, study_state, explanations, target_sections)
+
+    # Top KPI row
+    k1, k2, k3, k4 = st.columns(4)
+    if data["readiness_pct"] is not None:
+        delta = data["readiness_delta"]
+        k1.metric(
+            "Exam Readiness",
+            f"{data['readiness_pct']:.0f}%",
+            f"{delta:+.1f}% vs 70%",
+        )
+    else:
+        k1.metric("Exam Readiness", "—", "Need 3+ answers")
+
+    k2.metric(
+        "Overall Accuracy",
+        f"{data['overall_pct']:.0f}%" if data["overall_pct"] is not None else "—",
+        f"{data['correct_count']}/{data['answered_count']} answered" if data["answered_count"] else "0 answered",
+    )
+    k3.metric(
+        "Last 10 / Last 25",
+        f"{data['last_10_pct']:.0f}%" if data["last_10_pct"] is not None else "—",
+        f"Last 25: {data['last_25_pct']:.0f}%" if data["last_25_pct"] is not None else None,
+    )
+    k4.metric(
+        "Bank Coverage",
+        f"{data['coverage_pct']:.1f}%",
+        f"{data['answered_count']}/{data['total_questions']}",
+    )
+    st.caption(data["readiness_basis"])
+
+    # Focus Next actionable recommendation
+    focus = data["focus_next"]
+    if focus:
+        with st.container(border=True):
+            f_left, f_right = st.columns([3, 1.4])
+            acc_txt = (
+                f"{focus['accuracy_pct']:.0f}% accuracy ({focus['correct']}/{focus['answered']})"
+                if focus["accuracy_pct"] is not None
+                else "not practised yet"
+            )
+            wt_txt = f"~{focus['weight']:g}% of exam · " if focus["weight"] > 0 else ""
+            f_left.markdown(f"**🎯 Focus Next: {focus['label']}**")
+            f_left.caption(f"{wt_txt}{acc_txt} · {focus['answered']}/{focus['total']} answered")
+            if data["wrong_count"] > 0:
+                if f_right.button("Drill Wrong Cards", type="primary", icon=":material/target:", key="an_drill_wrong", width="stretch"):
+                    st.session_state["flashcard_status_filter"] = "Wrong"
+                    st.session_state["navbar_selection"] = "Flashcards"
+                    st.session_state.active_page = "Flashcards"
+                    st.rerun()
+            else:
+                if f_right.button("Practice Exam", type="primary", icon=":material/timer:", key="an_go_exam", width="stretch"):
+                    st.session_state["navbar_selection"] = "Practice Exam"
+                    st.session_state.active_page = "Practice Exam"
+                    st.rerun()
+
+    # Momentum, Streaks, and Choice-Type Breakdown
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Current Streak", f"{data['current_streak']}", f"Best: {data['best_streak']}")
+    m2.metric("Recovered", f"{data['recovered_count']}", "Missed → fixed")
+    m3.metric(
+        "Wrong Backlog",
+        f"{data['wrong_count']}",
+        f"{data['wrong_with_expl']} explained" if data["wrong_count"] else "Clean slate",
+    )
+    m4.metric("Study Velocity", f"{data['answered_7d']} (7d)", f"{data['answered_today']} today · {data['active_days']}d active")
+
+    # Single-choice vs Multi-select split & Cheat Sheet Mastery
+    cs_stats = data["choice_type_stats"]
+    sc = cs_stats.get("multiple_choice", {})
+    ms = cs_stats.get("multiple_select", {})
+    c_left, c_mid, c_right = st.columns(3)
+    c_left.metric(
+        "Single-Answer Accuracy",
+        f"{sc['accuracy_pct']:.0f}%" if sc.get("accuracy_pct") is not None else "—",
+        f"{sc.get('correct', 0)}/{sc.get('answered', 0)} answered",
+    )
+    c_mid.metric(
+        "Multi-Select Accuracy",
+        f"{ms['accuracy_pct']:.0f}%" if ms.get("accuracy_pct") is not None else "—",
+        f"{ms.get('correct', 0)}/{ms.get('answered', 0)} answered",
+    )
+    c_right.metric(
+        "Cheat Sheet Mastery",
+        f"{data['cheat_cards_mastered']}/{data['cheat_cards_total']}",
+        "Cards marked mastered",
+    )
+
+    # Domain / Section Breakdown
+    if data["domain_rows"]:
+        st.subheader("Domain & Section Breakdown")
+        for row in data["domain_rows"]:
+            wt_badge = f" (~{row['weight']:g}%)" if row["weight"] > 0 else ""
+            if row["accuracy_pct"] is None:
+                status_txt = "Untested"
+                bar_val = 0.0
+            else:
+                bar_val = row["accuracy"]
+                if not row["calibrated"]:
+                    status_txt = f"{row['accuracy_pct']:.0f}% (low sample: {row['answered']})"
+                elif row["accuracy_pct"] >= 75:
+                    status_txt = f"{row['accuracy_pct']:.0f}% · Ready"
+                elif row["accuracy_pct"] >= 60:
+                    status_txt = f"{row['accuracy_pct']:.0f}% · Borderline"
+                else:
+                    status_txt = f"{row['accuracy_pct']:.0f}% · Needs work"
+            st.progress(
+                bar_val,
+                text=f"**{row['label']}**{wt_badge} — {status_txt} · {row['answered']}/{row['total']} ({row['coverage_pct']:.0f}% covered)",
+            )
+
+    # Trend Charts
+    if data["rolling_series"] or any(d["Answered"] > 0 for d in data["daily_activity"]):
+        ch1, ch2 = st.columns(2)
+        with ch1:
+            st.markdown("**Rolling 10-Question Accuracy (%)**")
+            if len(data["rolling_series"]) >= 2:
+                st.line_chart(data["rolling_series"], x="Attempt", y="Rolling 10 Accuracy (%)", height=220)
+            else:
+                st.caption("Answer at least 2 questions to plot rolling accuracy.")
+        with ch2:
+            st.markdown("**14-Day Study Activity**")
+            if any(d["Answered"] > 0 for d in data["daily_activity"]):
+                st.bar_chart(data["daily_activity"], x="Date", y=["Answered", "Correct"], height=220)
+            else:
+                st.caption("No timestamped answers in the last 14 days.")
+
+    # Practice Exam Trend
+    if data["scoped_exams"]:
+        st.subheader("Practice Exam Progression")
+        exam_pts = [
+            {"Attempt": idx, "Score (%)": h.get("pct", 0)}
+            for idx, h in enumerate(reversed(data["scoped_exams"]), start=1)
+        ]
+        if len(exam_pts) >= 2:
+            st.line_chart(exam_pts, x="Attempt", y="Score (%)", height=200)
+        latest_exam = data["scoped_exams"][0]
+        st.caption(
+            f"Latest mock exam: **{latest_exam.get('pct', 0)}%** "
+            f"({latest_exam.get('correct', 0)}/{latest_exam.get('total', 0)}) · "
+            f"{len(data['scoped_exams'])} total attempt(s)"
+        )
+
+    # Weakest Topics / Tags
+    if data["weak_tags"]:
+        st.subheader("Weakest Topics (by Tag)")
+        for t in data["weak_tags"]:
+            st.progress(
+                t["correct"] / t["answered"],
+                text=f"`{t['tag']}` — {t['accuracy_pct']:.0f}% ({t['correct']}/{t['answered']} · {t['wrong']} wrong)",
+            )
+
+
+# ------------------------------------------------
 # App Initialization & Sidebar
 # ------------------------------------------------
 
@@ -894,6 +1124,7 @@ if not questions:
 
 explanations = get_explanations()
 study_state = get_study_state()
+storage.apply_answer_overrides_to_questions(questions, study_state.get("answer_overrides"))
 attempts = study_state.get("attempts") or {}
 attempt_log = study_state.get("attempt_log") or []
 cheat_cards = study_state.get("cheat_sheets") or []
@@ -918,7 +1149,7 @@ with st.sidebar:
 # ------------------------------------------------
 # Top Navbar
 # ------------------------------------------------
-nav_options = ["Flashcards", "Practice Exam", "Cheat Sheets", "Explanations"]
+nav_options = ["Flashcards", "Practice Exam", "Analytics", "Cheat Sheets", "Explanations"]
 if not st.session_state.get("navbar_selection"):
     st.session_state["navbar_selection"] = st.session_state.get("active_page", "Flashcards")
 selected_nav = st.segmented_control(
@@ -929,6 +1160,8 @@ selected_nav = st.segmented_control(
         if opt == "Flashcards"
         else ":material/timer: Practice Exam"
         if opt == "Practice Exam"
+        else ":material/insights: Analytics"
+        if opt == "Analytics"
         else f":material/bolt: Cheat Sheets ({len(cheat_cards)})"
         if opt == "Cheat Sheets"
         else f":material/auto_stories: Explanations ({len(explanations)})"
@@ -957,6 +1190,10 @@ if active_page == "Explanations":
 
 if active_page == "Cheat Sheets":
     render_cheat_sheets_page(questions, selected_sections, study_state)
+    st.stop()
+
+if active_page == "Analytics":
+    render_analytics_page(questions, selected_sections, study_state, explanations)
     st.stop()
 
 if active_page == "Practice Exam":
@@ -1001,13 +1238,8 @@ i = min(st.session_state.index, total - 1)
 st.session_state.index = i
 
 # Scoped performance metrics from persisted attempts
-section_pool = [q for q in questions if q["section_name"] in selected_sections]
-section_qids = {q["question_id"] for q in section_pool}
+section_qids = {q["question_id"] for q in questions if q["section_name"] in selected_sections}
 scoped_attempts = {qid: rec for qid, rec in attempts.items() if qid in section_qids}
-scoped_recent = deque(
-    [entry["correct"] for entry in attempt_log if entry.get("question_id") in section_qids][-10:],
-    maxlen=10,
-)
 
 with st.sidebar:
     jump = st.number_input("Go to question", min_value=1, max_value=total, value=i + 1, step=1)
@@ -1017,17 +1249,22 @@ with st.sidebar:
 
     st.divider()
     st.subheader("📊 Performance")
+    sidebar_metrics = analytics.compute_exam_analytics(questions, study_state, explanations, selected_sections)
     c1, c2 = st.columns(2)
-    if scoped_attempts:
-        overall_pct = sum(1 for a in scoped_attempts.values() if a.get("correct")) / len(scoped_attempts)
-        c1.metric("Overall", f"{overall_pct:.0%}")
-    else:
-        c1.metric("Overall", "0%")
-    if scoped_recent:
-        c2.metric("Last 10", f"{sum(scoped_recent) / len(scoped_recent):.0%}")
-    else:
-        c2.metric("Last 10", "0%")
-    st.caption(f"{len(scoped_attempts)} of {len(section_pool)} answered")
+    c1.metric("Overall", f"{sidebar_metrics['overall_pct']:.0f}%" if sidebar_metrics["overall_pct"] is not None else "0%")
+    c2.metric("Last 10", f"{sidebar_metrics['last_10_pct']:.0f}%" if sidebar_metrics["last_10_pct"] is not None else "0%")
+    c3, c4 = st.columns(2)
+    c3.metric(
+        "Readiness",
+        f"{sidebar_metrics['readiness_pct']:.0f}%" if sidebar_metrics["readiness_pct"] is not None else "—",
+        f"{sidebar_metrics['readiness_delta']:+.0f}%" if sidebar_metrics["readiness_delta"] is not None else None,
+    )
+    c4.metric(
+        "Streak",
+        f"{sidebar_metrics['current_streak']}",
+        f"Wrong: {sidebar_metrics['wrong_count']}",
+    )
+    st.caption(f"{sidebar_metrics['answered_count']} of {sidebar_metrics['total_questions']} answered ({sidebar_metrics['coverage_pct']:.0f}%)")
 
     if scoped_attempts or attempts:
         if st.button("Restart progress to 0", icon=":material/restart_alt:", key="reset_ask", width="stretch"):
@@ -1116,6 +1353,10 @@ with st.container(border=True):
         else:
             st.info("Answer revealed (not counted in your score).", icon="👀")
 
+        answer_overrides = study_state.get("answer_overrides") or {}
+        if qid in st.session_state.get("corrected_notices", {}) or qid in answer_overrides:
+            st.info("Answer key updated permanently based on the explanation.", icon="🛠️")
+
         picked_set = set(attempt["selected"]) if attempt is not None else set()
         for a in answers:
             picked = a["text"] in picked_set
@@ -1134,7 +1375,20 @@ with st.container(border=True):
             if a["explanation"]:
                 st.caption(md(a["explanation"]))
 
-        if st.button("Try again", icon=":material/refresh:", key=f"retry-{qid}"):
+        act_cols = st.columns([1, 1, 2]) if qid in answer_overrides else None
+        if act_cols is not None:
+            if act_cols[0].button("Try again", icon=":material/refresh:", key=f"retry-{qid}", width="stretch"):
+                revealed_qids.discard(qid)
+                if attempt is not None:
+                    _mutate_study_state(storage.clear_attempt, qid)
+                st.rerun()
+            if act_cols[1].button("Revert answer", icon=":material/undo:", key=f"revert-{qid}", width="stretch"):
+                _mutate_study_state(storage.revert_answer_override, q, data_dir=DATA_DIR)
+                load_questions.clear()
+                st.session_state.pop(f"shuffled-{qid}", None)
+                st.session_state.get("corrected_notices", {}).pop(qid, None)
+                st.rerun()
+        elif st.button("Try again", icon=":material/refresh:", key=f"retry-{qid}"):
             revealed_qids.discard(qid)
             if attempt is not None:
                 _mutate_study_state(storage.clear_attempt, qid)

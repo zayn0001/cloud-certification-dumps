@@ -6,6 +6,7 @@ prefix (`cloud-certification-dumps/`) with JSON objects — no extra database ta
 
 from datetime import datetime, timezone
 import json
+from pathlib import Path
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -159,6 +160,22 @@ def delete_explanation(question_id: str) -> dict[str, dict]:
     return latest
 
 
+def update_explanation_answers(question: dict, corrected_texts: list[str]) -> dict[str, dict] | None:
+    """Update stored answer metadata for an explanation record if it exists in Supabase Storage."""
+    latest = load_explanations()
+    qid = question["question_id"]
+    if qid not in latest:
+        return None
+    corrected_set = set(corrected_texts)
+    rec = dict(latest[qid])
+    rec["correct_answers"] = [a["text"] for a in question["answers"] if a["text"] in corrected_set]
+    rec["answers"] = [{"text": a["text"], "isCorrect": a["text"] in corrected_set} for a in question["answers"]]
+    rec["updated_at"] = datetime.now(timezone.utc).isoformat()
+    latest[qid] = rec
+    _write_explanations(latest)
+    return latest
+
+
 # ---------------------------------------------------------------------------
 # Unified Study State (study_state.json): progress, cheat sheets, practice exams
 # ---------------------------------------------------------------------------
@@ -171,6 +188,7 @@ def default_study_state() -> dict:
         "cheat_sheets": [],
         "exam_session": None,
         "exam_history": [],
+        "answer_overrides": {},
     }
 
 
@@ -189,6 +207,8 @@ def normalize_study_state(raw: dict | None) -> dict:
         base["exam_session"] = dict(raw["exam_session"])
     if isinstance(raw.get("exam_history"), list):
         base["exam_history"] = list(raw["exam_history"])[:MAX_EXAM_HISTORY]
+    if isinstance(raw.get("answer_overrides"), dict):
+        base["answer_overrides"] = dict(raw["answer_overrides"])
     return base
 
 
@@ -351,4 +371,116 @@ def record_exam_submission(
     state["attempt_log"] = state["attempt_log"][-MAX_ATTEMPT_LOG:]
     state["exam_session"] = dict(exam_session)
     state["exam_history"] = ([history_entry] + list(state["exam_history"]))[:MAX_EXAM_HISTORY]
+    return _persist_study_state(state)
+
+
+def _apply_override_to_question_dict(q: dict, corrected_set: set[str]) -> None:
+    if not any(a.get("text") in corrected_set for a in (q.get("answers") or [])):
+        return
+    for a in q["answers"]:
+        a["isCorrect"] = a["text"] in corrected_set
+    n_correct = sum(1 for a in q["answers"] if a["isCorrect"])
+    q["question_choice_type"] = "multiple_select" if n_correct > 1 else "multiple_choice"
+
+
+def apply_answer_overrides_to_questions(questions: list[dict], overrides: dict[str, dict] | None) -> list[dict]:
+    """Apply persisted answer overrides onto loaded question dicts in memory."""
+    if not overrides:
+        return questions
+    for q in questions:
+        ov = overrides.get(q["question_id"])
+        if not ov:
+            continue
+        corrected = set(ov.get("correct_texts") or [])
+        if corrected:
+            _apply_override_to_question_dict(q, corrected)
+    return questions
+
+
+def apply_answer_override_to_files(question_id: str, corrected_texts: list[str], data_dir: Path) -> bool:
+    """Update the matching question inside data/*.json on local disk when writable."""
+    corrected_set = set(corrected_texts)
+    if not corrected_set or not data_dir.is_dir():
+        return False
+    for path in sorted(data_dir.glob("*.json")):
+        try:
+            items = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(items, list):
+            continue
+        changed = False
+        for q in items:
+            if isinstance(q, dict) and q.get("question_id") == question_id:
+                if any(a.get("text") in corrected_set for a in (q.get("answers") or [])):
+                    _apply_override_to_question_dict(q, corrected_set)
+                    changed = True
+                break
+        if changed:
+            try:
+                path.write_text(json.dumps(items, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                return True
+            except OSError:
+                return False
+    return False
+
+
+def _regrade_attempt_for_override(state: dict, qid: str, corrected_set: set[str]) -> None:
+    rec = state["attempts"].get(qid)
+    if isinstance(rec, dict):
+        is_ok = set(rec.get("selected") or []) == corrected_set
+        rec["correct"] = is_ok
+        rec["updated_at"] = datetime.now(timezone.utc).isoformat()
+        for entry in reversed(state["attempt_log"]):
+            if entry.get("question_id") == qid:
+                entry["correct"] = is_ok
+                break
+
+
+def save_answer_override(
+    question: dict,
+    corrected_texts: list[str],
+    model: str = "",
+    data_dir: Path | None = None,
+    local_state: dict | None = None,
+) -> dict:
+    """Persist a permanent answer-key correction and re-grade any recorded attempt for that question."""
+    corrected_set = set(corrected_texts)
+    valid_texts = [a["text"] for a in question["answers"] if a["text"] in corrected_set]
+    if not valid_texts:
+        return normalize_study_state(local_state)
+
+    state = _get_base_state(local_state)
+    qid = question["question_id"]
+    existing_ov = state["answer_overrides"].get(qid) or {}
+    previous_correct = existing_ov.get("previous_correct_texts") or [
+        a["text"] for a in question["answers"] if a["isCorrect"]
+    ]
+    state["answer_overrides"][qid] = {
+        "question_id": qid,
+        "correct_texts": valid_texts,
+        "previous_correct_texts": previous_correct,
+        "model": model,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    _regrade_attempt_for_override(state, qid, set(valid_texts))
+    if data_dir is not None:
+        apply_answer_override_to_files(qid, valid_texts, data_dir)
+    return _persist_study_state(state)
+
+
+def revert_answer_override(
+    question: dict,
+    data_dir: Path | None = None,
+    local_state: dict | None = None,
+) -> dict:
+    """Revert a question's answer key back to its original dataset marking."""
+    state = _get_base_state(local_state)
+    qid = question["question_id"]
+    ov = state["answer_overrides"].pop(qid, None)
+    if ov and ov.get("previous_correct_texts"):
+        prev = list(ov["previous_correct_texts"])
+        _regrade_attempt_for_override(state, qid, set(prev))
+        if data_dir is not None:
+            apply_answer_override_to_files(qid, prev, data_dir)
     return _persist_study_state(state)

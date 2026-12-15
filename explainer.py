@@ -84,12 +84,113 @@ def build_prompt(question: dict) -> str:
         "A student wants a clear, detailed explanation for the following exam question.\n\n"
         f"Question:\n{question['prompt']}\n\n"
         f"Options:\n{options_block}\n\n"
+        "First, independently verify whether the option(s) marked [CORRECT] are actually right.\n"
         "Write a well-structured Markdown explanation with these sections:\n"
         "1. **Why the Correct Answer is Right**: Explain the exact cloud service behavior, feature, or architectural rule that makes the correct option(s) right.\n"
         "2. **Why the Other Options are Incorrect**: Briefly explain why each incorrect option does not fit the scenario.\n"
         "3. **Exam Takeaway**: 1–2 concise bullet points to remember on exam day.\n\n"
+        "If the dataset's [CORRECT] marking is wrong or outdated, clearly state which option is actually correct in your explanation, "
+        "and on the very last line output exactly:\n"
+        "CORRECTED_ANSWERS: [2]\n"
+        "(using the 1-based option number(s) that are truly correct, e.g. [1, 3] for multi-select). "
+        "Omit the CORRECTED_ANSWERS line if the marked answer is already correct.\n\n"
         "Keep it accurate, concrete, and directly focused on this question."
     )
+
+
+_CORRECTED_LINE_RE = re.compile(r"(?im)^\s*CORRECTED_ANSWERS\s*:\s*\[?([0-9,\s]+)\]?\s*$")
+
+_CONTRADICTION_RE = re.compile(
+    r"(?i)(?:"
+    r"(?:dataset(?:'s)?|marked|stated|listed|given|provided)\s+(?:correct\s+)?answer\s+(?:is\s+)?(?:incorrect|wrong|outdated|inaccurate|not\s+correct)"
+    r"|(?:incorrectly|wrongly)\s+marked\s+(?:as\s+)?correct"
+    r"|(?:actual|true|real)\s+correct\s+answer\s+is"
+    r"|the\s+correct\s+answer\s+is\s+(?:actually|not\s+the\s+(?:marked|one|listed|stated))"
+    r")"
+)
+
+
+def extract_corrected_answers(question: dict, text: str) -> tuple[str, list[str] | None]:
+    """Strip any CORRECTED_ANSWERS tag from `text` and return (clean_text, corrected_texts_or_None)."""
+    matches = list(_CORRECTED_LINE_RE.finditer(text or ""))
+    if not matches:
+        return (text or "").strip(), None
+
+    clean_text = _CORRECTED_LINE_RE.sub("", text).strip()
+    raw_nums = matches[-1].group(1)
+    answers = question.get("answers") or []
+    indices: list[int] = []
+    for part in raw_nums.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        try:
+            idx = int(part)
+        except ValueError:
+            return clean_text, None
+        if idx < 1 or idx > len(answers):
+            return clean_text, None
+        if idx not in indices:
+            indices.append(idx)
+
+    if not indices:
+        return clean_text, None
+
+    corrected_texts = [answers[idx - 1]["text"] for idx in indices]
+    current_correct = {a["text"] for a in answers if a["isCorrect"]}
+    if set(corrected_texts) == current_correct:
+        return clean_text, None
+    return clean_text, corrected_texts
+
+
+def explanation_contradicts_answer(text: str) -> bool:
+    """Return True when prose explicitly states the dataset's marked answer is wrong."""
+    return bool(_CONTRADICTION_RE.search(text or ""))
+
+
+def resolve_corrected_answers(
+    question: dict,
+    explanation_text: str,
+    model: str | None = None,
+) -> list[str] | None:
+    """Ask Gemini to extract exact corrected option numbers from an explanation that disputes the dataset."""
+    answers = question.get("answers") or []
+    options_block = "\n".join(
+        f"{idx}. [{'MARKED CORRECT' if a['isCorrect'] else 'MARKED INCORRECT'}] {a['text']}"
+        for idx, a in enumerate(answers, start=1)
+    )
+    prompt = (
+        "Inspect this question, its dataset answer markings, and the explanation below.\n"
+        "Does the explanation explicitly conclude that the dataset's marked answer is wrong and a different option(s) is correct?\n\n"
+        f"Options:\n{options_block}\n\n"
+        f"Explanation:\n{explanation_text}\n\n"
+        'Return ONLY JSON: {"disagrees_with_dataset": true/false, "correct_indices": [1-based integer option numbers]}'
+    )
+    raw, _ = _call_gemini(prompt, model=model, temperature=0.0, response_mime_type="application/json")
+    cleaned = raw.strip()
+    fence = re.search(r"```(?:json)?\s*([\s\S]*?)```", cleaned)
+    if fence:
+        cleaned = fence.group(1).strip()
+    try:
+        data = json.loads(cleaned)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(data, dict) or not data.get("disagrees_with_dataset"):
+        return None
+    indices = data.get("correct_indices")
+    if not isinstance(indices, list) or not indices:
+        return None
+    valid_texts: list[str] = []
+    for item in indices:
+        if not isinstance(item, int) or item < 1 or item > len(answers):
+            return None
+        txt = answers[item - 1]["text"]
+        if txt not in valid_texts:
+            valid_texts.append(txt)
+    current_correct = {a["text"] for a in answers if a["isCorrect"]}
+    if not valid_texts or set(valid_texts) == current_correct:
+        return None
+    return valid_texts
 
 
 def generate_explanation(question: dict, model: str | None = None) -> tuple[str, str]:
