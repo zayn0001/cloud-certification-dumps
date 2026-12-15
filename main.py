@@ -3,10 +3,13 @@ import json
 from pathlib import Path
 import random
 import re
+import time
+import uuid
 
 import streamlit as st
 
 import explainer
+import practice_exam
 import storage
 
 st.set_page_config(page_title="Cert Flashcards", page_icon="🧠", layout="centered")
@@ -39,6 +42,20 @@ def safe_markdown(text):
     return "".join(parts)
 
 
+def render_question_prompt(prompt: str) -> None:
+    """Render a question prompt, folding embedded Case Study blocks into an expander."""
+    if prompt.startswith("Case Study:") and "\n\n---\n\n" in prompt:
+        case_block, question_text = prompt.split("\n\n---\n\n", 1)
+        lines = case_block.splitlines()
+        title = lines[0].strip()
+        body = "\n".join(lines[1:]).strip()
+        with st.expander(f"📋 {title}", expanded=False):
+            st.markdown(safe_markdown(body))
+        st.markdown(safe_markdown(question_text.strip()))
+    else:
+        st.markdown(safe_markdown(prompt) if "```" in prompt else md(prompt))
+
+
 def get_explanations(force_refresh: bool = False) -> dict[str, dict]:
     """Return cached Supabase Storage explanations, loading on first access."""
     if force_refresh or "explanations" not in st.session_state:
@@ -49,6 +66,46 @@ def get_explanations(force_refresh: bool = False) -> dict[str, dict]:
             st.session_state.setdefault("explanations", {})
             st.session_state.storage_error = str(e)
     return st.session_state.explanations
+
+
+def get_study_state(force_refresh: bool = False) -> dict:
+    """Return cached persisted study state (progress, cheat sheets, practice exams)."""
+    if force_refresh or "study_state" not in st.session_state:
+        try:
+            st.session_state.study_state = storage.load_study_state()
+            st.session_state.pop("storage_error", None)
+        except Exception as e:
+            st.session_state.setdefault("study_state", storage.default_study_state())
+            st.session_state.storage_error = str(e)
+    return st.session_state.study_state
+
+
+def _mutate_study_state(fn, *args, **kwargs) -> dict:
+    """Apply a storage mutation cleanly with session-state fallback on error."""
+    current = get_study_state()
+    try:
+        updated = fn(*args, local_state=current, **kwargs)
+        st.session_state.study_state = updated
+        st.session_state.pop("storage_error", None)
+        return updated
+    except Exception as e:
+        st.session_state.storage_error = str(e)
+        # Fallback locally so the current interaction isn't lost
+        with _temporarily_unconfigured():
+            updated = fn(*args, local_state=current, **kwargs)
+        st.session_state.study_state = updated
+        return updated
+
+
+class _temporarily_unconfigured:
+    """Context manager to execute a storage helper purely in memory when remote save fails."""
+
+    def __enter__(self):
+        self._orig = storage.is_configured
+        storage.is_configured = lambda: False
+
+    def __exit__(self, exc_type, exc, tb):
+        storage.is_configured = self._orig
 
 
 def create_and_store_explanation(question: dict, trigger: str, force_regenerate: bool = False) -> bool:
@@ -91,7 +148,7 @@ def create_and_store_explanation(question: dict, trigger: str, force_regenerate:
     return True
 
 
-def render_ai_explanation_block(question: dict, attempt: dict, explanations: dict[str, dict]):
+def render_ai_explanation_block(question: dict, attempt: dict | None, explanations: dict[str, dict], key_prefix: str = ""):
     """Render stored Gemini explanation or controls to generate/regenerate it."""
     qid = question["question_id"]
     record = explanations.get(qid)
@@ -102,7 +159,7 @@ def render_ai_explanation_block(question: dict, attempt: dict, explanations: dic
         trigger_label = "Auto-generated (wrong answer)" if record.get("trigger") == "wrong_answer" else "Generated on demand"
         head_col, btn_col = st.columns([4, 1])
         head_col.markdown("#### ✨ Detailed Explanation")
-        if btn_col.button("Regenerate", icon=":material/refresh:", key=f"regen-{qid}", width="stretch"):
+        if btn_col.button("Regenerate", icon=":material/refresh:", key=f"{key_prefix}regen-{qid}", width="stretch"):
             create_and_store_explanation(question, trigger=record.get("trigger", "correct_answer"), force_regenerate=True)
             st.rerun()
         st.markdown(safe_markdown(record["explanation"]))
@@ -112,11 +169,21 @@ def render_ai_explanation_block(question: dict, attempt: dict, explanations: dic
     else:
         if ai_error:
             st.warning(f"Could not generate explanation: {ai_error}")
-        label = "Retry detailed explanation" if not attempt["correct"] else "Create detailed explanation"
-        if st.button(label, icon=":material/auto_awesome:", key=f"explain-{qid}"):
-            trigger = "wrong_answer" if not attempt["correct"] else "correct_answer"
+        is_wrong = attempt is not None and not attempt.get("correct", True)
+        label = "Retry detailed explanation" if is_wrong else "Create detailed explanation"
+        if st.button(label, icon=":material/auto_awesome:", key=f"{key_prefix}explain-{qid}"):
+            trigger = "wrong_answer" if is_wrong else "correct_answer"
             create_and_store_explanation(question, trigger=trigger)
             st.rerun()
+
+
+def jump_to_flashcard(question: dict) -> None:
+    """Navigate straight to a specific question on the Flashcards tab."""
+    st.session_state["flashcard_status_filter"] = "All"
+    st.session_state["selected_sections_widget"] = [question["section_name"]]
+    st.session_state["pending_jump_qid"] = question["question_id"]
+    st.session_state["navbar_selection"] = "Flashcards"
+    st.session_state.active_page = "Flashcards"
 
 
 def render_explanations_page(questions: list[dict], selected_sections: list[str], explanations: dict[str, dict]):
@@ -190,7 +257,7 @@ def render_explanations_page(questions: list[dict], selected_sections: list[str]
             else:
                 badge_col.badge("Correct answer", icon=":material/check:", color="green")
 
-            st.markdown(md(rec.get("prompt", "")))
+            render_question_prompt(rec.get("prompt", ""))
 
             correct_answers = rec.get("correct_answers") or []
             if correct_answers:
@@ -228,26 +295,630 @@ def render_explanations_page(questions: list[dict], selected_sections: list[str]
                     st.error(f"Could not delete explanation: {e}")
 
 
+# ------------------------------------------------
+# Cheat Sheets (Flashcard Deck + Generator)
+# ------------------------------------------------
+
+def render_cheat_sheets_page(questions: list[dict], selected_sections: list[str], study_state: dict):
+    """Render interactive flashcard cheat sheets generated from missed questions or exam rules."""
+    questions_by_id = {q["question_id"]: q for q in questions}
+    attempts = study_state.get("attempts") or {}
+    all_cards = list(study_state.get("cheat_sheets") or [])
+
+    top_left, top_right = st.columns([4, 1])
+    top_left.subheader("Flashcard Cheat Sheets")
+    if top_right.button("Sync", icon=":material/sync:", key="cs-sync", width="stretch"):
+        get_study_state(force_refresh=True)
+        st.rerun()
+
+    st.caption(
+        "High-yield **Trap → Exam Rule** flashcards distilled from your missed questions or selected exam bank."
+    )
+
+    target_sections = selected_sections or sorted({q["section_name"] for q in questions})
+    missed_pool = [
+        q
+        for q in questions
+        if q["section_name"] in target_sections
+        and q["question_id"] in attempts
+        and not attempts[q["question_id"]].get("correct")
+    ]
+    exam_pool = [q for q in questions if q["section_name"] in target_sections]
+
+    with st.expander("✨ Generate or add cheat sheet flashcards", expanded=not all_cards):
+        mode_options = ["From missed questions", "High-yield rules for selected exam(s)"]
+        default_idx = 0 if missed_pool else 1
+        gen_mode = st.radio(
+            "Source",
+            mode_options,
+            index=default_idx,
+            horizontal=True,
+            key="cs_gen_mode",
+        )
+        col_count, col_btn = st.columns([2, 1])
+        card_count = col_count.slider("Number of cards", min_value=5, max_value=15, value=10, key="cs_card_count")
+        replace_prev = st.checkbox(
+            "Replace previous AI cards of this type for selected exam(s)",
+            value=False,
+            key="cs_replace_prev",
+        )
+
+        if gen_mode == "From missed questions":
+            st.caption(f"Found **{len(missed_pool)}** missed question(s) in the current exam selection.")
+        else:
+            st.caption(f"Samples up to 35 questions across **{', '.join(target_sections)}**.")
+
+        if st.button("Generate Cheat Sheet Cards", type="primary", icon=":material/auto_awesome:", key="cs_gen_btn"):
+            if gen_mode == "From missed questions":
+                if not missed_pool:
+                    st.warning("No missed questions yet in the selected exam(s). Answer some questions first or switch to 'High-yield rules'.")
+                    source_qs = []
+                else:
+                    source_qs = missed_pool
+                src_key = "missed_questions"
+            else:
+                rng = random.Random()
+                source_qs = rng.sample(exam_pool, min(35, len(exam_pool))) if exam_pool else []
+                src_key = "exam_overview"
+
+            if source_qs:
+                try:
+                    with st.spinner("Building cheat sheet flashcards with Gemini..."):
+                        new_cards, _ = explainer.generate_cheat_sheet(
+                            target_sections,
+                            source_qs,
+                            questions_by_id,
+                            mode=src_key,
+                            count=card_count,
+                        )
+                    _mutate_study_state(
+                        storage.add_cheat_sheet_cards,
+                        new_cards,
+                        replace_sections=target_sections if replace_prev else None,
+                        replace_source=src_key if replace_prev else None,
+                    )
+                    st.session_state.cheat_index = 0
+                    st.session_state.cheat_flipped = {}
+                    st.success(f"Added {len(new_cards)} cheat sheet flashcard(s).")
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Could not generate cheat sheet: {e}")
+
+        st.divider()
+        with st.form("cs_manual_form", clear_on_submit=True):
+            st.markdown("**Add a custom card**")
+            c_sec = st.selectbox("Exam", sorted({q["section_name"] for q in questions}), key="cs_manual_sec")
+            c_topic = st.text_input("Topic", placeholder="e.g., Dataflow vs Dataproc")
+            c_front = st.text_area("Front (Trap / Trigger)", height=70)
+            c_back = st.text_area("Back (Exam Rule / Fix)", height=90)
+            c_kw = st.text_input("Keywords (comma-separated)", placeholder="Dataflow, RunInference, streaming")
+            if st.form_submit_button("Add Card", icon=":material/add:"):
+                if not c_front.strip() or not c_back.strip():
+                    st.warning("Both Front and Back text are required.")
+                else:
+                    manual_card = {
+                        "card_id": f"cs-{uuid.uuid4().hex[:10]}",
+                        "section_name": c_sec,
+                        "topic": c_topic.strip() or "Custom Note",
+                        "front": c_front.strip(),
+                        "back": c_back.strip(),
+                        "keywords": [k.strip() for k in c_kw.split(",") if k.strip()][:6],
+                        "question_ids": [],
+                        "source": "manual",
+                        "model": "manual",
+                        "mastered": False,
+                        "created_at": "",
+                    }
+                    _mutate_study_state(storage.add_cheat_sheet_cards, [manual_card])
+                    st.rerun()
+
+    if not all_cards:
+        st.info("No cheat sheet cards yet. Generate one with Gemini above or add a custom card.")
+        return
+
+    # Filter controls
+    f1, f2, f3, f4 = st.columns([2, 2, 1.5, 1.5])
+    scope_opts = ["Selected exam(s)", "All exams"] if selected_sections else ["All exams"]
+    scope_choice = f1.selectbox("Exam scope", scope_opts, key="cs_scope")
+    scoped_cards = [
+        c for c in all_cards
+        if scope_choice == "All exams" or not selected_sections or c.get("section_name") in selected_sections
+    ]
+    topics = ["All topics"] + sorted({c.get("topic") or "General" for c in scoped_cards})
+    topic_choice = f2.selectbox("Topic", topics, key="cs_topic_filter")
+    status_choice = f3.selectbox("Review status", ["All", "Needs review", "Mastered"], key="cs_status_filter")
+    view_mode = f4.selectbox("View", ["Deck", "List"], key="cs_view_mode")
+
+    cards = scoped_cards
+    if topic_choice != "All topics":
+        cards = [c for c in cards if (c.get("topic") or "General") == topic_choice]
+    if status_choice == "Needs review":
+        cards = [c for c in cards if not c.get("mastered")]
+    elif status_choice == "Mastered":
+        cards = [c for c in cards if c.get("mastered")]
+
+    if not cards:
+        st.info("No cheat sheet cards match these filters.")
+        return
+
+    mastered_n = sum(1 for c in cards if c.get("mastered"))
+    bar_col, shuffle_col, clear_col = st.columns([4, 1, 1])
+    bar_col.caption(f"Showing {len(cards)} card(s) · {mastered_n} mastered")
+    if shuffle_col.button("Shuffle", icon=":material/shuffle:", key="cs_shuffle", width="stretch"):
+        order_ids = [c["card_id"] for c in cards]
+        random.shuffle(order_ids)
+        st.session_state.cheat_order = order_ids
+        st.session_state.cheat_index = 0
+        st.rerun()
+    if clear_col.button("Clear", icon=":material/delete_sweep:", key="cs_clear_ask", width="stretch"):
+        st.session_state.cs_confirm_clear = True
+
+    if st.session_state.get("cs_confirm_clear"):
+        warn_col, yes_col, no_col = st.columns([4, 1, 1])
+        warn_col.warning("Delete all cheat sheet cards in the current exam scope?")
+        if yes_col.button("Confirm", type="primary", key="cs_clear_yes", width="stretch"):
+            sec_target = selected_sections if (scope_choice == "Selected exam(s)" and selected_sections) else None
+            _mutate_study_state(storage.clear_cheat_sheets, sec_target)
+            st.session_state.cs_confirm_clear = False
+            st.session_state.cheat_index = 0
+            st.rerun()
+        if no_col.button("Cancel", key="cs_clear_no", width="stretch"):
+            st.session_state.cs_confirm_clear = False
+            st.rerun()
+
+    if st.session_state.get("cheat_order"):
+        pos = {cid: idx for idx, cid in enumerate(st.session_state.cheat_order)}
+        cards = sorted(cards, key=lambda c: pos.get(c["card_id"], 10**9))
+
+    if view_mode == "List":
+        grouped: dict[str, list[dict]] = {}
+        for c in cards:
+            grouped.setdefault(c.get("topic") or "General", []).append(c)
+        for topic_name, group_cards in grouped.items():
+            with st.expander(f"{topic_name} ({len(group_cards)})", expanded=True):
+                for c in group_cards:
+                    cid = c["card_id"]
+                    with st.container(border=True):
+                        h_l, h_r = st.columns([4, 1])
+                        h_l.caption(f"{c.get('section_name', '')} · {c.get('source', '')}")
+                        if c.get("mastered"):
+                            h_r.badge("Mastered", icon=":material/check:", color="green")
+                        else:
+                            h_r.badge("Needs review", icon=":material/school:", color="violet")
+                        st.markdown(f"**Trap / Trigger:** {md(c['front'])}")
+                        st.markdown(f"**Rule / Fix:** {md(c['back'])}")
+                        if c.get("keywords"):
+                            st.caption("Keywords: " + " · ".join(c["keywords"]))
+                        _render_cheat_card_actions(c, questions_by_id, key_prefix=f"list-{cid}-")
+        return
+
+    # Interactive Flashcard Deck mode
+    idx = min(st.session_state.get("cheat_index", 0), len(cards) - 1)
+    st.session_state.cheat_index = idx
+    card = cards[idx]
+    cid = card["card_id"]
+    flipped_map = st.session_state.setdefault("cheat_flipped", {})
+    is_flipped = bool(flipped_map.get(cid, False))
+
+    st.progress((idx + 1) / len(cards), text=f"Card {idx + 1} of {len(cards)}")
+
+    with st.container(border=True):
+        meta_l, meta_r = st.columns([3, 1])
+        meta_l.caption(f"{card.get('section_name', '')} · {card.get('topic', 'General')}")
+        if card.get("mastered"):
+            meta_r.badge("Mastered", icon=":material/check:", color="green")
+        else:
+            meta_r.badge("Needs review", icon=":material/school:", color="violet")
+
+        st.markdown("##### 🎯 Exam Trap / Scenario")
+        st.markdown(md(card["front"]))
+        if card.get("keywords"):
+            st.caption("Trigger keywords: " + " · ".join(f"`{kw}`" for kw in card["keywords"]))
+
+        st.write("")
+        flip_label = "Hide Rule" if is_flipped else "Flip Card (Reveal Rule)"
+        if st.button(flip_label, type="primary" if not is_flipped else "secondary", icon=":material/flip:", key=f"flip-{cid}"):
+            flipped_map[cid] = not is_flipped
+            st.rerun()
+
+        if is_flipped:
+            st.divider()
+            st.markdown("##### ✅ Exam Rule & Distinction")
+            st.markdown(md(card["back"]))
+
+        st.divider()
+        _render_cheat_card_actions(card, questions_by_id, key_prefix=f"deck-{cid}-")
+
+    p_col, _, n_col = st.columns([1, 2, 1])
+    if p_col.button("Previous card", icon=":material/arrow_back:", disabled=idx == 0, width="stretch", key="cs_prev"):
+        st.session_state.cheat_index = idx - 1
+        st.rerun()
+    if n_col.button("Next card", icon=":material/arrow_forward:", icon_position="right", disabled=idx >= len(cards) - 1, width="stretch", key="cs_next"):
+        st.session_state.cheat_index = idx + 1
+        st.rerun()
+
+
+def _render_cheat_card_actions(card: dict, questions_by_id: dict[str, dict], key_prefix: str):
+    cid = card["card_id"]
+    qids = [qid for qid in (card.get("question_ids") or []) if qid in questions_by_id]
+    cols = st.columns([2, 1, 1])
+    if qids:
+        q_links = cols[0].columns(len(qids))
+        for q_idx, qid in enumerate(qids):
+            if q_links[q_idx].button(qid, icon=":material/open_in_new:", key=f"{key_prefix}jump-{qid}", width="stretch"):
+                jump_to_flashcard(questions_by_id[qid])
+                st.rerun()
+    master_lbl = "Unmark mastered" if card.get("mastered") else "Mark mastered"
+    if cols[1].button(master_lbl, icon=":material/done:", key=f"{key_prefix}mast", width="stretch"):
+        _mutate_study_state(storage.toggle_cheat_card_mastered, cid)
+        st.rerun()
+    if cols[2].button("Delete", icon=":material/delete:", key=f"{key_prefix}del", width="stretch"):
+        _mutate_study_state(storage.delete_cheat_card, cid)
+        st.rerun()
+
+
+# ------------------------------------------------
+# Practice Exam Mode
+# ------------------------------------------------
+
+def _format_remaining(seconds_left: float) -> str:
+    secs = max(0, int(round(seconds_left)))
+    mins, rem = divmod(secs, 60)
+    hrs, mins = divmod(mins, 60)
+    if hrs > 0:
+        return f"{hrs}:{mins:02d}:{rem:02d}"
+    return f"{mins:02d}:{rem:02d}"
+
+
+def _render_exam_history(history: list[dict]):
+    if not history:
+        return
+    st.subheader("Past Attempts")
+    for idx, entry in enumerate(history[:15]):
+        pct = entry.get("pct", 0)
+        badge_color = "green" if pct >= 70 else "red"
+        with st.container(border=True):
+            c1, c2, c3 = st.columns([3, 1, 1])
+            c1.markdown(f"**{', '.join(entry.get('sections') or [])}**")
+            c1.caption(f"{(entry.get('submitted_at') or '')[:16].replace('T', ' ')} UTC · {entry.get('minutes_used', 0)} min" + (" · timed out" if entry.get("auto_submitted") else ""))
+            c2.metric("Score", f"{pct}%", f"{entry.get('correct', 0)}/{entry.get('total', 0)}")
+            c3.badge("Pass (70%+)" if pct >= 70 else "Below 70%", color=badge_color)
+            by_dom = entry.get("by_domain") or {}
+            if by_dom:
+                with st.expander("Section breakdown", expanded=False):
+                    for dom, counts in by_dom.items():
+                        c_ok, c_tot = counts[0], counts[1]
+                        dpct = round(c_ok * 100 / c_tot) if c_tot else 0
+                        st.progress(c_ok / c_tot if c_tot else 0, text=f"{dom}: {c_ok}/{c_tot} ({dpct}%)")
+
+
+def render_practice_exam_page(questions: list[dict], selected_sections: list[str], study_state: dict, explanations: dict[str, dict]):
+    """Render Practice Exam setup, active timed exam runner, or submitted results review."""
+    questions_by_id = {q["question_id"]: q for q in questions}
+    exam_session = study_state.get("exam_session")
+    history = study_state.get("exam_history") or []
+
+    # Auto-submit if an active exam's clock has expired
+    if exam_session and exam_session.get("submitted_at") is None and time.time() >= float(exam_session["ends_at"]):
+        updated, hist_entry, answered = practice_exam.score_exam(exam_session, questions_by_id, auto_submitted=True)
+        _mutate_study_state(storage.record_exam_submission, updated, hist_entry, answered)
+        st.warning("Time ran out — your practice exam was submitted automatically.")
+        exam_session = updated
+
+    if not exam_session:
+        _render_exam_setup(questions, selected_sections, study_state, history)
+    elif exam_session.get("submitted_at") is None:
+        _render_exam_active(exam_session, questions_by_id)
+    else:
+        _render_exam_results(exam_session, questions_by_id, explanations, history)
+
+
+def _render_exam_setup(questions: list[dict], selected_sections: list[str], study_state: dict, history: list[dict]):
+    st.subheader("Timed Practice Exam")
+    st.caption(
+        "Simulates exam conditions: weighted random draw across domains, countdown timer, mark-for-review, "
+        "and no answer feedback until you submit."
+    )
+
+    all_sections = sorted({q["section_name"] for q in questions})
+    default_exam = selected_sections if selected_sections else all_sections[:1]
+    chosen_exams = st.multiselect("Exam(s) to include", all_sections, default=default_exam, key="pe_exams")
+    if not chosen_exams:
+        st.info("Select at least one exam to configure a practice test.")
+        _render_exam_history(history)
+        return
+
+    pool_count = sum(1 for q in questions if q["section_name"] in set(chosen_exams))
+    presets = {
+        "Full Exam (50 questions · 120 min)": (50, 120),
+        "Half Exam (25 questions · 60 min)": (25, 60),
+        "Quick Sprint (10 questions · 25 min)": (10, 25),
+    }
+    preset_label = st.radio("Length", list(presets.keys()), index=0, horizontal=True, key="pe_preset")
+    req_n, req_min = presets[preset_label]
+    actual_n = min(req_n, pool_count)
+    prioritize = st.checkbox("Prioritize unanswered and previously missed questions", value=True, key="pe_prioritize")
+
+    plan = practice_exam.build_exam_plan(questions, chosen_exams, actual_n)
+    with st.expander(f"How the {actual_n} questions are drawn (pool: {pool_count})", expanded=False):
+        for row in plan:
+            wt = f" (~{row['weight']:g}%)" if row["weight"] > 0 and len(chosen_exams) == 1 else ""
+            st.write(f"- **{row['label']}**{wt}: **{row['target']}** of {row['available']}")
+
+    if st.button("Start Practice Exam", type="primary", icon=":material/timer:", key="pe_start"):
+        session = practice_exam.create_exam_session(
+            questions,
+            chosen_exams,
+            total_n=actual_n,
+            duration_min=req_min,
+            prioritize_unseen_or_wrong=prioritize,
+            attempts=study_state.get("attempts") or {},
+        )
+        _mutate_study_state(storage.save_exam_session, session)
+        st.rerun()
+
+    st.divider()
+    _render_exam_history(history)
+
+
+def _render_exam_active(exam_session: dict, questions_by_id: dict[str, dict]):
+    qids = [qid for qid in exam_session.get("question_ids", []) if qid in questions_by_id]
+    if not qids:
+        _mutate_study_state(storage.save_exam_session, None)
+        st.rerun()
+
+    idx = min(max(0, int(exam_session.get("index", 0))), len(qids) - 1)
+    answers = dict(exam_session.get("answers") or {})
+    marked = set(exam_session.get("marked") or [])
+    remaining = float(exam_session["ends_at"]) - time.time()
+    answered_count = sum(1 for qid in qids if answers.get(qid))
+
+    # Top status bar
+    t_col, p_col, s_col, a_col = st.columns([2, 2, 1.5, 1.2])
+    t_col.markdown(f"### ⏱ {_format_remaining(remaining)}")
+    p_col.caption(f"{answered_count} / {len(qids)} answered · {len(marked)} marked")
+    if s_col.button("Submit exam", type="primary", icon=":material/check:", key="pe_submit_ask", width="stretch"):
+        unanswered = len(qids) - answered_count
+        if unanswered == 0 and not marked:
+            updated, hist_entry, answered_recs = practice_exam.score_exam(exam_session, questions_by_id)
+            _mutate_study_state(storage.record_exam_submission, updated, hist_entry, answered_recs)
+            st.rerun()
+        st.session_state.pe_confirm_submit = True
+    if a_col.button("Abandon", icon=":material/close:", key="pe_abandon_ask", width="stretch"):
+        st.session_state.pe_confirm_abandon = True
+
+    if st.session_state.get("pe_confirm_submit"):
+        unanswered = len(qids) - answered_count
+        w_col, y_col, n_col = st.columns([4, 1, 1])
+        w_col.warning(f"Submit now? {unanswered} unanswered · {len(marked)} marked for review.")
+        if y_col.button("Confirm", type="primary", key="pe_submit_yes", width="stretch"):
+            st.session_state.pe_confirm_submit = False
+            updated, hist_entry, answered_recs = practice_exam.score_exam(exam_session, questions_by_id)
+            _mutate_study_state(storage.record_exam_submission, updated, hist_entry, answered_recs)
+            st.rerun()
+        if n_col.button("Keep going", key="pe_submit_no", width="stretch"):
+            st.session_state.pe_confirm_submit = False
+            st.rerun()
+
+    if st.session_state.get("pe_confirm_abandon"):
+        w_col, y_col, n_col = st.columns([4, 1, 1])
+        w_col.warning("Discard this in-progress practice exam?")
+        if y_col.button("Discard", type="primary", key="pe_abandon_yes", width="stretch"):
+            st.session_state.pe_confirm_abandon = False
+            _mutate_study_state(storage.save_exam_session, None)
+            st.rerun()
+        if n_col.button("Cancel", key="pe_abandon_no", width="stretch"):
+            st.session_state.pe_confirm_abandon = False
+            st.rerun()
+
+    # Compact question navigator grid
+    with st.expander("Question navigator", expanded=False):
+        for row_start in range(0, len(qids), 10):
+            row_cols = st.columns(10)
+            for offset in range(10):
+                q_idx = row_start + offset
+                if q_idx >= len(qids):
+                    break
+                qid_i = qids[q_idx]
+                prefix = "⚑ " if qid_i in marked else ("✓ " if answers.get(qid_i) else "")
+                btn_type = "primary" if q_idx == idx else "secondary"
+                if row_cols[offset].button(f"{prefix}{q_idx + 1}", key=f"pe-nav-{q_idx}", type=btn_type, width="stretch"):
+                    updated = dict(exam_session, index=q_idx)
+                    _mutate_study_state(storage.save_exam_session, updated)
+                    st.rerun()
+
+    # Active question card
+    qid = qids[idx]
+    q = questions_by_id[qid]
+    correct_count = sum(1 for a in q["answers"] if a["isCorrect"])
+    multi = correct_count > 1
+
+    # Stable answer order per exam session + question
+    ans_seed = f"{exam_session['id']}-{qid}"
+    shuffled_answers = random.Random(ans_seed).sample(q["answers"], len(q["answers"]))
+    saved_sel = list(answers.get(qid) or [])
+
+    st.progress((idx + 1) / len(qids), text=f"Question {idx + 1} of {len(qids)}")
+
+    with st.container(border=True):
+        h_l, h_r = st.columns([3, 1])
+        h_l.caption(f"{q['section_name']} · Question {idx + 1}")
+        mark_label = "Marked" if qid in marked else "Mark for review"
+        if h_r.button(mark_label, icon=":material/flag:", type="primary" if qid in marked else "secondary", key=f"pe-mark-{qid}", width="stretch"):
+            new_marked = set(marked)
+            if qid in new_marked:
+                new_marked.remove(qid)
+            else:
+                new_marked.add(qid)
+            updated = dict(exam_session, marked=sorted(new_marked))
+            _mutate_study_state(storage.save_exam_session, updated)
+            st.rerun()
+
+        if multi:
+            st.badge(f"Select {correct_count}", icon=":material/checklist:", color="violet")
+        render_question_prompt(q["prompt"])
+        st.write("")
+
+        if multi:
+            new_sel = [
+                a["text"]
+                for a in shuffled_answers
+                if st.checkbox(md(a["text"]), value=(a["text"] in saved_sel), key=f"pe-cb-{exam_session['id']}-{qid}-{a['text']}")
+            ]
+        else:
+            opt_texts = [a["text"] for a in shuffled_answers]
+            cur_idx = opt_texts.index(saved_sel[0]) if saved_sel and saved_sel[0] in opt_texts else None
+            picked = st.radio(
+                "Your answer",
+                opt_texts,
+                index=cur_idx,
+                format_func=md,
+                key=f"pe-rad-{exam_session['id']}-{qid}",
+                label_visibility="collapsed",
+            )
+            new_sel = [picked] if picked else []
+
+        if set(new_sel) != set(saved_sel):
+            if new_sel:
+                answers[qid] = new_sel
+            else:
+                answers.pop(qid, None)
+            updated = dict(exam_session, answers=answers)
+            _mutate_study_state(storage.save_exam_session, updated)
+            st.rerun()
+
+    prev_col, _, next_col = st.columns([1, 2, 1])
+    if prev_col.button("Previous", icon=":material/arrow_back:", disabled=idx == 0, width="stretch", key="pe_prev"):
+        updated = dict(exam_session, index=idx - 1)
+        _mutate_study_state(storage.save_exam_session, updated)
+        st.rerun()
+    if next_col.button("Next", icon=":material/arrow_forward:", icon_position="right", disabled=idx >= len(qids) - 1, width="stretch", key="pe_next"):
+        updated = dict(exam_session, index=idx + 1)
+        _mutate_study_state(storage.save_exam_session, updated)
+        st.rerun()
+
+
+def _render_exam_results(exam_session: dict, questions_by_id: dict[str, dict], explanations: dict[str, dict], history: list[dict]):
+    res = exam_session.get("result") or {}
+    pct = res.get("pct", 0)
+    correct_n = res.get("correct", 0)
+    total_n = res.get("total", 0)
+    mins_used = res.get("minutes_used", 0)
+
+    if pct >= 70:
+        st.success(f"**{pct}% ({correct_n}/{total_n} correct)** — Above the 70% target benchmark! Time used: {mins_used} min.", icon="🎉")
+    else:
+        st.error(f"**{pct}% ({correct_n}/{total_n} correct)** — Below the 70% target benchmark. Review missed questions below. Time used: {mins_used} min.", icon="📊")
+
+    if st.button("Start a New Practice Exam", type="primary", icon=":material/replay:", key="pe_new"):
+        _mutate_study_state(storage.save_exam_session, None)
+        st.rerun()
+
+    by_dom = res.get("by_domain") or {}
+    if by_dom:
+        st.subheader("Breakdown by Domain")
+        for dom, counts in by_dom.items():
+            c_ok, c_tot = counts[0], counts[1]
+            dpct = round(c_ok * 100 / c_tot) if c_tot else 0
+            st.progress(c_ok / c_tot if c_tot else 0, text=f"{dom}: {c_ok}/{c_tot} ({dpct}%)")
+
+    st.subheader("Review Answers")
+    qids = [qid for qid in exam_session.get("question_ids", []) if qid in questions_by_id]
+    user_answers = exam_session.get("answers") or {}
+    marked = set(exam_session.get("marked") or [])
+
+    wrong_ids = [
+        qid for qid in qids
+        if set(user_answers.get(qid) or []) != {a["text"] for a in questions_by_id[qid]["answers"] if a["isCorrect"]}
+    ]
+    rev_filter = st.radio(
+        "Filter review",
+        [f"All ({len(qids)})", f"Wrong or skipped ({len(wrong_ids)})", f"Marked ({len(marked)})"],
+        horizontal=True,
+        key="pe_rev_filter",
+    )
+    if rev_filter.startswith("Wrong"):
+        show_ids = wrong_ids
+    elif rev_filter.startswith("Marked"):
+        show_ids = [qid for qid in qids if qid in marked]
+    else:
+        show_ids = qids
+
+    for idx_pos, qid in enumerate(show_ids, start=1):
+        q = questions_by_id[qid]
+        picked = set(user_answers.get(qid) or [])
+        correct_set = {a["text"] for a in q["answers"] if a["isCorrect"]}
+        is_ok = bool(picked) and picked == correct_set
+        q_num = qids.index(qid) + 1
+
+        with st.container(border=True):
+            c_l, c_r = st.columns([3, 1])
+            c_l.caption(f"Exam #{q_num} · {q['section_name']} · {qid}")
+            if is_ok:
+                c_r.badge("Correct", icon=":material/check:", color="green")
+            elif picked:
+                c_r.badge("Incorrect", icon=":material/close:", color="red")
+            else:
+                c_r.badge("Skipped", icon=":material/remove:", color="gray")
+
+            render_question_prompt(q["prompt"])
+            st.write("")
+            for a in q["answers"]:
+                was_picked = a["text"] in picked
+                icon = (
+                    ":green[:material/check_circle:]"
+                    if a["isCorrect"]
+                    else ":red[:material/cancel:]"
+                    if was_picked
+                    else ":gray[:material/radio_button_unchecked:]"
+                )
+                txt = md(a["text"])
+                st.markdown(f"{icon} {f'**{txt}**' if a['isCorrect'] else txt}" + (" — *your answer*" if was_picked else ""))
+                if a["explanation"]:
+                    st.caption(md(a["explanation"]))
+
+            render_ai_explanation_block(q, {"correct": is_ok}, explanations, key_prefix=f"pe-rev-{idx_pos}-")
+
+    st.divider()
+    _render_exam_history(history)
+
+
+# ------------------------------------------------
+# App Initialization & Sidebar
+# ------------------------------------------------
+
 questions = load_questions()
 if not questions:
     st.error("No question files found in `data/`.")
     st.stop()
 
 explanations = get_explanations()
+study_state = get_study_state()
+attempts = study_state.get("attempts") or {}
+attempt_log = study_state.get("attempt_log") or []
+cheat_cards = study_state.get("cheat_sheets") or []
 
-# ------------------------------------------------
-# Sidebar: exam, order, storage status
-# ------------------------------------------------
 with st.sidebar:
     st.title("🧠 Cert Flashcards")
     sections = sorted({q["section_name"] for q in questions})
-    selected_sections = st.multiselect("Exam", sections, default=sections[:1], placeholder="Choose an exam")
+    selected_sections = st.multiselect(
+        "Exam",
+        sections,
+        default=sections[:1],
+        placeholder="Choose an exam",
+        key="selected_sections_widget",
+    )
     seed = st.text_input("Shuffle seed", help="The same seed gives the same question order. Leave blank for random.").strip()
+    status_filter = st.selectbox(
+        "Card status filter",
+        ["All", "Unanswered", "Wrong"],
+        key="flashcard_status_filter",
+    )
 
 # ------------------------------------------------
 # Top Navbar
 # ------------------------------------------------
-nav_options = ["Flashcards", "Explanations"]
+nav_options = ["Flashcards", "Practice Exam", "Cheat Sheets", "Explanations"]
 if not st.session_state.get("navbar_selection"):
     st.session_state["navbar_selection"] = st.session_state.get("active_page", "Flashcards")
 selected_nav = st.segmented_control(
@@ -256,6 +927,10 @@ selected_nav = st.segmented_control(
     format_func=lambda opt: (
         ":material/style: Flashcards"
         if opt == "Flashcards"
+        else ":material/timer: Practice Exam"
+        if opt == "Practice Exam"
+        else f":material/bolt: Cheat Sheets ({len(cheat_cards)})"
+        if opt == "Cheat Sheets"
         else f":material/auto_stories: Explanations ({len(explanations)})"
     ),
     label_visibility="collapsed",
@@ -268,31 +943,71 @@ st.session_state.active_page = active_page
 if st.session_state.get("storage_error"):
     st.warning(f"Supabase Storage sync issue: {st.session_state.storage_error}")
 
-if active_page == "Explanations":
+if active_page != "Flashcards":
     with st.sidebar:
         st.divider()
         if storage.is_configured():
-            st.caption(f"☁️ Supabase Storage · {len(explanations)} saved")
+            st.caption(f"☁️ Supabase Storage · {len(attempts)} answered · {len(cheat_cards)} cheat cards · {len(explanations)} explanations")
         else:
             st.caption("⚠️ Supabase Storage not configured (session-only)")
+
+if active_page == "Explanations":
     render_explanations_page(questions, selected_sections, explanations)
+    st.stop()
+
+if active_page == "Cheat Sheets":
+    render_cheat_sheets_page(questions, selected_sections, study_state)
+    st.stop()
+
+if active_page == "Practice Exam":
+    render_practice_exam_page(questions, selected_sections, study_state, explanations)
     st.stop()
 
 if not selected_sections:
     st.info("👈 Choose an exam in the sidebar to start.")
     st.stop()
 
-# Reshuffle only when the exam selection or seed changes, not on every click
-state_key = (seed, tuple(selected_sections))
+# Rebuild card order only when exam selection, seed, or status filter changes
+state_key = (seed, tuple(selected_sections), status_filter)
+pending_jump_qid = st.session_state.pop("pending_jump_qid", None)
 if st.session_state.get("state_key") != state_key:
-    order = [q for q in questions if q["section_name"] in selected_sections]
-    random.Random(seed or None).shuffle(order)
-    st.session_state.update(state_key=state_key, order=order, index=0, attempts={}, recent=deque(maxlen=10))
+    pool = [q for q in questions if q["section_name"] in selected_sections]
+    if status_filter == "Unanswered":
+        pool = [q for q in pool if q["question_id"] not in attempts]
+    elif status_filter == "Wrong":
+        pool = [q for q in pool if q["question_id"] in attempts and not attempts[q["question_id"]].get("correct")]
+    random.Random(seed or None).shuffle(pool)
+    st.session_state.update(state_key=state_key, order=pool, index=0)
 
 order = st.session_state.order
-attempts = st.session_state.attempts
+if pending_jump_qid:
+    for j_idx, item in enumerate(order):
+        if item["question_id"] == pending_jump_qid:
+            st.session_state.index = j_idx
+            break
+
 total = len(order)
-i = st.session_state.index
+if total == 0:
+    with st.sidebar:
+        st.divider()
+        if storage.is_configured():
+            st.caption(f"☁️ Supabase Storage · {len(attempts)} answered · {len(cheat_cards)} cheat cards")
+        else:
+            st.caption("⚠️ Supabase Storage not configured (session-only)")
+    st.info(f"No questions match '{status_filter}' in the selected exam(s). Change the status filter in the sidebar or reset progress.")
+    st.stop()
+
+i = min(st.session_state.index, total - 1)
+st.session_state.index = i
+
+# Scoped performance metrics from persisted attempts
+section_pool = [q for q in questions if q["section_name"] in selected_sections]
+section_qids = {q["question_id"] for q in section_pool}
+scoped_attempts = {qid: rec for qid, rec in attempts.items() if qid in section_qids}
+scoped_recent = deque(
+    [entry["correct"] for entry in attempt_log if entry.get("question_id") in section_qids][-10:],
+    maxlen=10,
+)
 
 with st.sidebar:
     jump = st.number_input("Go to question", min_value=1, max_value=total, value=i + 1, step=1)
@@ -300,18 +1015,46 @@ with st.sidebar:
         st.session_state.index = jump - 1
         st.rerun()
 
-    if attempts:
-        st.divider()
-        st.subheader("📊 Performance")
-        recent = st.session_state.recent
-        c1, c2 = st.columns(2)
-        c1.metric("Overall", f"{sum(a['correct'] for a in attempts.values()) / len(attempts):.0%}")
-        c2.metric("Last 10", f"{sum(recent) / len(recent):.0%}")
-        st.caption(f"{len(attempts)} of {total} answered")
+    st.divider()
+    st.subheader("📊 Performance")
+    c1, c2 = st.columns(2)
+    if scoped_attempts:
+        overall_pct = sum(1 for a in scoped_attempts.values() if a.get("correct")) / len(scoped_attempts)
+        c1.metric("Overall", f"{overall_pct:.0%}")
+    else:
+        c1.metric("Overall", "0%")
+    if scoped_recent:
+        c2.metric("Last 10", f"{sum(scoped_recent) / len(scoped_recent):.0%}")
+    else:
+        c2.metric("Last 10", "0%")
+    st.caption(f"{len(scoped_attempts)} of {len(section_pool)} answered")
+
+    if scoped_attempts or attempts:
+        if st.button("Restart progress to 0", icon=":material/restart_alt:", key="reset_ask", width="stretch"):
+            st.session_state.confirm_reset_progress = True
+
+    if st.session_state.get("confirm_reset_progress"):
+        st.warning("Reset answered progress back to 0?")
+        r1, r2 = st.columns(2)
+        if r1.button("Selected exam(s)", type="primary", key="reset_sel_yes", width="stretch"):
+            _mutate_study_state(storage.reset_progress, selected_sections)
+            st.session_state.confirm_reset_progress = False
+            st.session_state.revealed_qids = set()
+            st.session_state.index = 0
+            st.rerun()
+        if r2.button("All exams", key="reset_all_yes", width="stretch"):
+            _mutate_study_state(storage.reset_progress, None)
+            st.session_state.confirm_reset_progress = False
+            st.session_state.revealed_qids = set()
+            st.session_state.index = 0
+            st.rerun()
+        if st.button("Cancel", key="reset_cancel", width="stretch"):
+            st.session_state.confirm_reset_progress = False
+            st.rerun()
 
     st.divider()
     if storage.is_configured():
-        st.caption(f"☁️ Supabase Storage · {len(explanations)} saved")
+        st.caption(f"☁️ Supabase Storage · {len(attempts)} answered · {len(cheat_cards)} cheat cards · {len(explanations)} explanations")
     else:
         st.caption("⚠️ Supabase Storage not configured (session-only)")
 
@@ -328,6 +1071,8 @@ if key not in st.session_state:
     st.session_state[key] = random.Random(f"{seed}-{qid}" if seed else None).sample(q["answers"], len(q["answers"]))
 answers = st.session_state[key]
 attempt = attempts.get(qid)
+revealed_qids = st.session_state.setdefault("revealed_qids", set())
+is_revealed = qid in revealed_qids
 
 st.progress((i + 1) / total, text=f"Question {i + 1} of {total}")
 
@@ -335,10 +1080,10 @@ with st.container(border=True):
     st.caption(f"{q['section_name']} · {qid}")
     if multi:
         st.badge(f"Select {len(correct_texts)}", icon=":material/checklist:", color="violet")
-    st.markdown(md(q["prompt"]))
+    render_question_prompt(q["prompt"])
     st.write("")
 
-    if attempt is None:
+    if attempt is None and not is_revealed:
         if multi:
             selected = [a["text"] for a in answers if st.checkbox(md(a["text"]), key=f"cb-{qid}-{a['text']}")]
         else:
@@ -352,20 +1097,28 @@ with st.container(border=True):
             )
             selected = [choice] if choice else []
 
-        if st.button("Check answer", type="primary", icon=":material/check:", disabled=not selected, key=f"check-{qid}"):
+        chk_col, show_col = st.columns([2, 1])
+        if chk_col.button("Check answer", type="primary", icon=":material/check:", disabled=not selected, key=f"check-{qid}"):
             ok = set(selected) == correct_texts
-            attempts[qid] = {"selected": selected, "correct": ok}
-            st.session_state.recent.append(ok)
+            _mutate_study_state(storage.record_attempt, q, selected, ok)
             if not ok:
                 create_and_store_explanation(q, trigger="wrong_answer")
             st.rerun()
+        if show_col.button("Show answer", icon=":material/visibility:", key=f"show-{qid}", width="stretch"):
+            revealed_qids.add(qid)
+            st.rerun()
     else:
-        if attempt["correct"]:
-            st.success("Correct!", icon="✅")
+        if attempt is not None:
+            if attempt["correct"]:
+                st.success("Correct!", icon="✅")
+            else:
+                st.error("Not quite. The correct answer is marked below.", icon="❌")
         else:
-            st.error("Not quite. The correct answer is marked below.", icon="❌")
+            st.info("Answer revealed (not counted in your score).", icon="👀")
+
+        picked_set = set(attempt["selected"]) if attempt is not None else set()
         for a in answers:
-            picked = a["text"] in attempt["selected"]
+            picked = a["text"] in picked_set
             icon = (
                 ":green[:material/check_circle:]"
                 if a["isCorrect"]
@@ -381,6 +1134,12 @@ with st.container(border=True):
             if a["explanation"]:
                 st.caption(md(a["explanation"]))
 
+        if st.button("Try again", icon=":material/refresh:", key=f"retry-{qid}"):
+            revealed_qids.discard(qid)
+            if attempt is not None:
+                _mutate_study_state(storage.clear_attempt, qid)
+            st.rerun()
+
         render_ai_explanation_block(q, attempt, st.session_state.explanations)
 
 # ------------------------------------------------
@@ -395,7 +1154,7 @@ if next_col.button(
     icon=":material/arrow_forward:",
     icon_position="right",
     width="stretch",
-    type="primary" if attempt else "secondary",
+    type="primary" if (attempt or is_revealed) else "secondary",
     disabled=i == total - 1,
     shortcut="N",
 ):

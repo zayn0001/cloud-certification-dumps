@@ -1,7 +1,7 @@
-"""Supabase Storage persistence for AI-generated question explanations.
+"""Supabase Storage persistence for AI explanations, study progress, cheat sheets, and practice exams.
 
 Uses the shared Supabase project's private `default` bucket under an app-specific
-prefix (`cloud-certification-dumps/`), matching openGym / openKCal / bms_watch.
+prefix (`cloud-certification-dumps/`) with JSON objects — no extra database tables required.
 """
 
 from datetime import datetime, timezone
@@ -18,6 +18,9 @@ from config import (
 )
 
 EXPLANATIONS_FILENAME = "explanations.json"
+STUDY_STATE_FILENAME = "study_state.json"
+MAX_ATTEMPT_LOG = 500
+MAX_EXAM_HISTORY = 30
 
 
 def _storage_config() -> tuple[str, str, str, str]:
@@ -34,24 +37,29 @@ def is_configured() -> bool:
     return bool(url and key and bucket)
 
 
-def _object_url() -> tuple[str, str]:
+def _object_url(filename: str = EXPLANATIONS_FILENAME) -> tuple[str, str]:
     url, key, bucket, prefix = _storage_config()
     if not key:
         raise RuntimeError("SUPABASE_SECRET_KEY is not configured.")
-    object_path = f"{prefix}/{EXPLANATIONS_FILENAME}" if prefix else EXPLANATIONS_FILENAME
+    object_path = f"{prefix}/{filename}" if prefix else filename
     encoded_path = "/".join(urllib.parse.quote(part, safe="") for part in object_path.split("/"))
     return f"{url}/storage/v1/object/{urllib.parse.quote(bucket, safe='')}/{encoded_path}", key
+
+
+def _resolve_object_url(filename: str) -> tuple[str, str]:
+    # Keep zero-arg _object_url() call for explanations.json so existing unit-test mocks work unchanged.
+    return _object_url() if filename == EXPLANATIONS_FILENAME else _object_url(filename)
 
 
 def _is_not_found(err: urllib.error.HTTPError, body: str) -> bool:
     return err.code == 404 or (err.code == 400 and ("not_found" in body or "NoSuchKey" in body))
 
 
-def load_explanations() -> dict[str, dict]:
-    """Fetch all stored explanations keyed by question_id from Supabase Storage."""
+def _load_json_object(filename: str) -> dict:
+    """Fetch a JSON dict from Supabase Storage, returning {} if absent or unconfigured."""
     if not is_configured():
         return {}
-    url, key = _object_url()
+    url, key = _resolve_object_url(filename)
     req = urllib.request.Request(
         url,
         headers={
@@ -78,8 +86,9 @@ def load_explanations() -> dict[str, dict]:
     return data if isinstance(data, dict) else {}
 
 
-def _write_explanations(data: dict[str, dict]) -> None:
-    url, key = _object_url()
+def _write_json_object(filename: str, data: dict) -> None:
+    """Upsert a JSON dict to Supabase Storage."""
+    url, key = _resolve_object_url(filename)
     payload = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
     req = urllib.request.Request(
         url,
@@ -100,6 +109,19 @@ def _write_explanations(data: dict[str, dict]) -> None:
         raise RuntimeError(f"Supabase Storage write failed ({e.code}): {body[:200]}") from None
     except urllib.error.URLError as e:
         raise RuntimeError(f"Supabase Storage write failed: {e.reason}") from None
+
+
+# ---------------------------------------------------------------------------
+# Explanations (explanations.json)
+# ---------------------------------------------------------------------------
+
+def load_explanations() -> dict[str, dict]:
+    """Fetch all stored explanations keyed by question_id from Supabase Storage."""
+    return _load_json_object(EXPLANATIONS_FILENAME)
+
+
+def _write_explanations(data: dict[str, dict]) -> None:
+    _write_json_object(EXPLANATIONS_FILENAME, data)
 
 
 def build_record(question: dict, explanation_text: str, model: str, trigger: str, existing: dict | None = None) -> dict:
@@ -135,3 +157,198 @@ def delete_explanation(question_id: str) -> dict[str, dict]:
         latest.pop(question_id)
         _write_explanations(latest)
     return latest
+
+
+# ---------------------------------------------------------------------------
+# Unified Study State (study_state.json): progress, cheat sheets, practice exams
+# ---------------------------------------------------------------------------
+
+def default_study_state() -> dict:
+    """Return a clean, empty study state structure."""
+    return {
+        "attempts": {},
+        "attempt_log": [],
+        "cheat_sheets": [],
+        "exam_session": None,
+        "exam_history": [],
+    }
+
+
+def normalize_study_state(raw: dict | None) -> dict:
+    """Ensure all expected top-level keys exist with valid container types."""
+    base = default_study_state()
+    if not isinstance(raw, dict):
+        return base
+    if isinstance(raw.get("attempts"), dict):
+        base["attempts"] = dict(raw["attempts"])
+    if isinstance(raw.get("attempt_log"), list):
+        base["attempt_log"] = list(raw["attempt_log"])[-MAX_ATTEMPT_LOG:]
+    if isinstance(raw.get("cheat_sheets"), list):
+        base["cheat_sheets"] = list(raw["cheat_sheets"])
+    if isinstance(raw.get("exam_session"), dict):
+        base["exam_session"] = dict(raw["exam_session"])
+    if isinstance(raw.get("exam_history"), list):
+        base["exam_history"] = list(raw["exam_history"])[:MAX_EXAM_HISTORY]
+    return base
+
+
+def load_study_state() -> dict:
+    """Load persisted study state from Supabase Storage (or empty defaults if absent)."""
+    return normalize_study_state(_load_json_object(STUDY_STATE_FILENAME))
+
+
+def _persist_study_state(state: dict) -> dict:
+    normalized = normalize_study_state(state)
+    if is_configured():
+        _write_json_object(STUDY_STATE_FILENAME, normalized)
+    return normalized
+
+
+def _get_base_state(local_state: dict | None) -> dict:
+    if is_configured():
+        return load_study_state()
+    return normalize_study_state(local_state)
+
+
+def record_attempt(question: dict, selected: list[str], correct: bool, local_state: dict | None = None) -> dict:
+    """Persist a single question attempt and append to the attempt log."""
+    state = _get_base_state(local_state)
+    now = datetime.now(timezone.utc).isoformat()
+    qid = question["question_id"]
+    section = question["section_name"]
+    state["attempts"][qid] = {
+        "selected": list(selected),
+        "correct": bool(correct),
+        "section_name": section,
+        "updated_at": now,
+    }
+    state["attempt_log"].append({
+        "question_id": qid,
+        "section_name": section,
+        "correct": bool(correct),
+        "at": now,
+    })
+    state["attempt_log"] = state["attempt_log"][-MAX_ATTEMPT_LOG:]
+    return _persist_study_state(state)
+
+
+def clear_attempt(question_id: str, local_state: dict | None = None) -> dict:
+    """Remove a single question's recorded attempt so the user can retry it."""
+    state = _get_base_state(local_state)
+    state["attempts"].pop(question_id, None)
+    state["attempt_log"] = [entry for entry in state["attempt_log"] if entry.get("question_id") != question_id]
+    return _persist_study_state(state)
+
+
+def reset_progress(section_names: list[str] | None = None, local_state: dict | None = None) -> dict:
+    """Reset flashcard progress to 0 for either selected sections or all exams.
+
+    Preserves saved cheat sheet cards and exam history unless clearing everything explicitly.
+    """
+    state = _get_base_state(local_state)
+    if not section_names:
+        state["attempts"] = {}
+        state["attempt_log"] = []
+        state["exam_session"] = None
+    else:
+        target = set(section_names)
+        state["attempts"] = {
+            qid: rec
+            for qid, rec in state["attempts"].items()
+            if rec.get("section_name") not in target
+        }
+        state["attempt_log"] = [
+            entry for entry in state["attempt_log"] if entry.get("section_name") not in target
+        ]
+        sess = state.get("exam_session")
+        if sess and set(sess.get("sections") or []) & target:
+            state["exam_session"] = None
+    return _persist_study_state(state)
+
+
+def add_cheat_sheet_cards(
+    cards: list[dict],
+    replace_sections: list[str] | None = None,
+    replace_source: str | None = None,
+    local_state: dict | None = None,
+) -> dict:
+    """Add generated or manual cheat sheet flashcards, optionally replacing matching prior cards."""
+    state = _get_base_state(local_state)
+    existing = list(state["cheat_sheets"])
+    if replace_sections:
+        target_secs = set(replace_sections)
+        existing = [
+            c
+            for c in existing
+            if not (
+                c.get("section_name") in target_secs
+                and (replace_source is None or c.get("source") == replace_source)
+            )
+        ]
+    state["cheat_sheets"] = list(cards) + existing
+    return _persist_study_state(state)
+
+
+def toggle_cheat_card_mastered(card_id: str, local_state: dict | None = None) -> dict:
+    """Toggle the mastered flag on one cheat sheet card."""
+    state = _get_base_state(local_state)
+    for card in state["cheat_sheets"]:
+        if card.get("card_id") == card_id:
+            card["mastered"] = not bool(card.get("mastered", False))
+            break
+    return _persist_study_state(state)
+
+
+def delete_cheat_card(card_id: str, local_state: dict | None = None) -> dict:
+    """Delete a single cheat sheet card by card_id."""
+    state = _get_base_state(local_state)
+    state["cheat_sheets"] = [c for c in state["cheat_sheets"] if c.get("card_id") != card_id]
+    return _persist_study_state(state)
+
+
+def clear_cheat_sheets(section_names: list[str] | None = None, local_state: dict | None = None) -> dict:
+    """Delete cheat sheet cards for selected sections or all sections."""
+    state = _get_base_state(local_state)
+    if not section_names:
+        state["cheat_sheets"] = []
+    else:
+        target = set(section_names)
+        state["cheat_sheets"] = [c for c in state["cheat_sheets"] if c.get("section_name") not in target]
+    return _persist_study_state(state)
+
+
+def save_exam_session(exam_session: dict | None, local_state: dict | None = None) -> dict:
+    """Persist the active or completed practice exam session."""
+    state = _get_base_state(local_state)
+    state["exam_session"] = dict(exam_session) if exam_session else None
+    return _persist_study_state(state)
+
+
+def record_exam_submission(
+    exam_session: dict,
+    history_entry: dict,
+    answered_records: list[tuple[dict, list[str], bool]],
+    local_state: dict | None = None,
+) -> dict:
+    """Persist submitted exam session, append exam_history, and record answered questions in progress."""
+    state = _get_base_state(local_state)
+    now = datetime.now(timezone.utc).isoformat()
+    for question, selected, correct in answered_records:
+        qid = question["question_id"]
+        section = question["section_name"]
+        state["attempts"][qid] = {
+            "selected": list(selected),
+            "correct": bool(correct),
+            "section_name": section,
+            "updated_at": now,
+        }
+        state["attempt_log"].append({
+            "question_id": qid,
+            "section_name": section,
+            "correct": bool(correct),
+            "at": now,
+        })
+    state["attempt_log"] = state["attempt_log"][-MAX_ATTEMPT_LOG:]
+    state["exam_session"] = dict(exam_session)
+    state["exam_history"] = ([history_entry] + list(state["exam_history"]))[:MAX_EXAM_HISTORY]
+    return _persist_study_state(state)

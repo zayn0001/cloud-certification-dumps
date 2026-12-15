@@ -141,10 +141,24 @@ class TestStreamlitAppFlow(unittest.TestCase):
             stored.pop(qid, None)
             return dict(stored)
 
+        study_state = storage.default_study_state()
+
+        def fake_load_state():
+            return storage.normalize_study_state(json.loads(json.dumps(study_state)))
+
+        def fake_write_obj(filename, data):
+            if filename == storage.STUDY_STATE_FILENAME:
+                study_state.clear()
+                study_state.update(json.loads(json.dumps(data)))
+
         with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
             storage, "load_explanations", side_effect=fake_load
         ), mock.patch.object(storage, "save_explanation", side_effect=fake_save), mock.patch.object(
             storage, "delete_explanation", side_effect=fake_del
+        ), mock.patch.object(
+            storage, "load_study_state", side_effect=fake_load_state
+        ), mock.patch.object(
+            storage, "_write_json_object", side_effect=fake_write_obj
         ), mock.patch.object(
             explainer,
             "generate_explanation",
@@ -194,12 +208,14 @@ class TestStreamlitAppFlow(unittest.TestCase):
             self.assertIn(q2["question_id"], stored)
             self.assertEqual(gen_mock.call_count, 2)
 
-            # 3. Reset session with new seed and miss q1 again -> uses stored explanation without calling Gemini
+            # 3. Persisted progress survives seed change; after resetting to 0, missing q1 reuses cached explanation
             at.sidebar.text_input[0].set_value("42").run()
             at.sidebar.text_input[0].set_value("99").run()
             idx_q1 = next(i for i, item in enumerate(at.session_state.order) if item["question_id"] == q1["question_id"])
             at.sidebar.number_input[0].set_value(idx_q1 + 1).run()
             at.sidebar.button[0].click().run()
+            self.assertIn(q1["question_id"], at.session_state.study_state["attempts"])
+            [b for b in at.button if "Try again" in b.label][0].click().run()
             if at.radio:
                 at.radio[0].set_value(wrong_choice).run()
             else:
