@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 import copy
 import json
 from pathlib import Path
@@ -29,6 +30,41 @@ def load_questions():
         except (OSError, json.JSONDecodeError) as e:
             st.sidebar.error(f"Error loading {path.name}: {e}")
     return questions
+
+
+def _bump_version(counter_key: str) -> None:
+    st.session_state[counter_key] = int(st.session_state.get(counter_key, 0)) + 1
+
+
+def _get_cached_analytics(
+    questions: list[dict],
+    study_state: dict,
+    explanations: dict[str, dict],
+    target_sections: list[str],
+) -> dict:
+    """Memoize expensive analytics calculations across unchanged reruns."""
+    cache = st.session_state.setdefault("_analytics_cache", {})
+    key = (
+        tuple(target_sections),
+        int(st.session_state.get("_study_ver", 0)),
+        int(st.session_state.get("_expl_ver", 0)),
+        len(study_state.get("attempts") or {}),
+        len(study_state.get("attempt_log") or []),
+        len(study_state.get("cheat_sheets") or []),
+        len(study_state.get("exam_history") or []),
+        len(study_state.get("bookmarks") or []),
+        len(study_state.get("notes") or {}),
+        len(study_state.get("srs") or {}),
+        len(explanations),
+    )
+    hit = cache.get(key)
+    if hit is not None:
+        return hit
+    result = analytics.compute_exam_analytics(questions, study_state, explanations, target_sections)
+    if len(cache) > 12:
+        cache.clear()
+    cache[key] = result
+    return result
 
 
 def md(text):
@@ -67,6 +103,7 @@ def get_explanations(force_refresh: bool = False) -> dict[str, dict]:
         except Exception as e:
             st.session_state.setdefault("explanations", {})
             st.session_state.storage_error = str(e)
+        _bump_version("_expl_ver")
     return st.session_state.explanations
 
 
@@ -79,16 +116,19 @@ def get_study_state(force_refresh: bool = False) -> dict:
         except Exception as e:
             st.session_state.setdefault("study_state", storage.default_study_state())
             st.session_state.storage_error = str(e)
+        _bump_version("_study_ver")
     return st.session_state.study_state
 
 
 def _mutate_study_state(fn, *args, **kwargs) -> dict:
     """Apply a storage mutation cleanly with session-state fallback on error."""
+    _flush_background_saves()
     current = get_study_state()
     try:
         updated = fn(*args, local_state=current, **kwargs)
         st.session_state.study_state = updated
         st.session_state.pop("storage_error", None)
+        _bump_version("_study_ver")
         return updated
     except Exception as e:
         st.session_state.storage_error = str(e)
@@ -96,6 +136,7 @@ def _mutate_study_state(fn, *args, **kwargs) -> dict:
         with _temporarily_unconfigured():
             updated = fn(*args, local_state=current, **kwargs)
         st.session_state.study_state = updated
+        _bump_version("_study_ver")
         return updated
 
 
@@ -136,6 +177,7 @@ def _apply_permanent_answer_correction(question: dict, corrected_texts: list[str
             updated_expl = storage.update_explanation_answers(question, corrected_texts)
             if updated_expl is not None:
                 st.session_state.explanations = updated_expl
+                _bump_version("_expl_ver")
         except Exception as e:
             st.session_state.storage_error = str(e)
     elif qid in st.session_state.get("explanations", {}):
@@ -146,6 +188,7 @@ def _apply_permanent_answer_correction(question: dict, corrected_texts: list[str
         rec["answers"] = [{"text": a["text"], "isCorrect": a["text"] in corrected_set} for a in question["answers"]]
         expl_map[qid] = rec
         st.session_state.explanations = expl_map
+        _bump_version("_expl_ver")
 
 
 def _resolve_answer_correction(
@@ -287,6 +330,7 @@ def _apply_explanation_job_result(res: dict, target_question: dict) -> bool:
     ai_errors.pop(qid, None)
     if res.get("latest_explanations") is not None:
         st.session_state.explanations = res["latest_explanations"]
+        _bump_version("_expl_ver")
     elif res.get("record") is not None:
         explanations = dict(st.session_state.get("explanations", {}))
         existing = explanations.get(qid)
@@ -295,6 +339,7 @@ def _apply_explanation_job_result(res: dict, target_question: dict) -> bool:
             rec["created_at"] = existing["created_at"]
         explanations[qid] = rec
         st.session_state.explanations = explanations
+        _bump_version("_expl_ver")
 
     if res.get("storage_error"):
         st.session_state.storage_error = res["storage_error"]
@@ -352,12 +397,78 @@ def _flush_background_attempt_jobs(qid: str | None = None) -> None:
     _commit_completed_background_jobs(None)
 
 
+def _flush_background_saves(qid: str | None = None) -> None:
+    """Ensure pending background attempt and practice-exam saves finish before synchronous mutations."""
+    _flush_background_attempt_jobs(qid)
+    exam_job = st.session_state.get("bg_exam_save_state")
+    if exam_job is not None:
+        thread = exam_job.get("thread")
+        if thread is not None and thread.is_alive():
+            thread.join(timeout=5)
+        if exam_job.get("error"):
+            st.session_state.storage_error = exam_job["error"]
+            exam_job["error"] = None
+
+
+def start_background_exam_save(exam_session: dict | None) -> None:
+    """Update local exam_session immediately and persist to storage asynchronously with coalescing."""
+    current = get_study_state()
+    updated = storage.normalize_study_state(current)
+    updated["exam_session"] = copy.deepcopy(exam_session) if exam_session else None
+    st.session_state.study_state = updated
+    st.session_state.pop("storage_error", None)
+    _bump_version("_study_ver")
+
+    if not storage.is_configured():
+        return
+
+    job = st.session_state.get("bg_exam_save_state")
+    if job is None:
+        job = {
+            "lock": threading.Lock(),
+            "dirty": False,
+            "latest": None,
+            "running": False,
+            "thread": None,
+            "error": None,
+        }
+        st.session_state["bg_exam_save_state"] = job
+
+    snapshot = copy.deepcopy(exam_session) if exam_session else None
+
+    def _runner() -> None:
+        try:
+            while True:
+                with job["lock"]:
+                    if not job["dirty"]:
+                        job["running"] = False
+                        return
+                    payload = job["latest"]
+                    job["dirty"] = False
+                storage.save_exam_session(payload)
+        except Exception as e:
+            with job["lock"]:
+                job["error"] = str(e)
+                job["running"] = False
+
+    with job["lock"]:
+        job["latest"] = snapshot
+        job["dirty"] = True
+        job["error"] = None
+        if not job["running"]:
+            job["running"] = True
+            t = threading.Thread(target=_runner, daemon=True, name="bg-exam-save")
+            job["thread"] = t
+            t.start()
+
+
 def start_background_attempt(question: dict, selected: list[str], correct: bool) -> None:
     """Update local study_state immediately and persist the attempt to storage in a background thread."""
     qid = question["question_id"]
     current = get_study_state()
     st.session_state.study_state = storage.apply_attempt_to_state(current, question, selected, correct)
     st.session_state.pop("storage_error", None)
+    _bump_version("_study_ver")
 
     if not storage.is_configured():
         return
@@ -492,8 +603,20 @@ def create_and_store_explanation(question: dict, trigger: str, force_regenerate:
     return _apply_explanation_job_result(res, question)
 
 
+@st.fragment(run_every=1.0)
+def _render_library_pending_jobs_fragment() -> None:
+    """Refresh Explanations library cleanly once background generation finishes."""
+    if _commit_completed_background_jobs(None):
+        st.rerun()
+    jobs = st.session_state.get("bg_explanation_jobs") or {}
+    active = sum(1 for j in jobs.values() if not j.get("done"))
+    if active == 0:
+        st.rerun()
+    st.info(f"⏳ {active} explanation(s) still generating in the background — will appear automatically when ready.")
+
+
 def render_ai_explanation_block(question: dict, attempt: dict | None, explanations: dict[str, dict], key_prefix: str = ""):
-    """Render stored Gemini explanation or controls to generate/regenerate it."""
+    """Render stored Gemini explanation, controls to generate/regenerate, and follow-up Q&A."""
     qid = question["question_id"]
     record = explanations.get(qid)
     ai_error = st.session_state.get("ai_errors", {}).get(qid)
@@ -523,10 +646,48 @@ def render_ai_explanation_block(question: dict, attempt: dict | None, explanatio
             create_and_store_explanation(question, trigger=trigger)
             st.rerun()
 
+    # Interactive Follow-up Tutor Q&A
+    followups = st.session_state.setdefault("followup_chats", {}).get(qid, [])
+    if explainer.is_configured() or followups:
+        with st.expander(f"💬 Ask Gemini a follow-up ({len(followups)})" if followups else "💬 Ask Gemini a follow-up", expanded=bool(followups)):
+            for turn in followups:
+                st.markdown(f"**You:** {safe_markdown(turn['q'])}")
+                st.markdown(safe_markdown(turn["a"]))
+                if turn.get("model"):
+                    st.caption(turn["model"])
+                st.divider()
+            with st.form(f"{key_prefix}followup-form-{qid}", clear_on_submit=True):
+                q_in = st.text_input(
+                    "Follow-up question",
+                    placeholder="e.g. Why doesn't the second option apply here?",
+                    label_visibility="collapsed",
+                )
+                if st.form_submit_button("Ask", icon=":material/send:"):
+                    if not q_in.strip():
+                        st.warning("Type a follow-up question first.")
+                    else:
+                        try:
+                            with st.spinner("Asking Gemini..."):
+                                ans_md, f_model = explainer.ask_followup(
+                                    question,
+                                    (record or {}).get("explanation", ""),
+                                    q_in,
+                                )
+                            st.session_state.setdefault("followup_chats", {}).setdefault(qid, []).append({
+                                "q": q_in.strip(),
+                                "a": ans_md,
+                                "model": f_model,
+                            })
+                            st.rerun()
+                        except Exception as e:
+                            st.error(f"Could not answer follow-up: {e}")
+
 
 def jump_to_flashcard(question: dict) -> None:
     """Navigate straight to a specific question on the Flashcards tab."""
     st.session_state["flashcard_status_filter"] = "All"
+    st.session_state["fc_domain_filter"] = "All domains"
+    st.session_state["fc_search_query"] = ""
     st.session_state["selected_sections_widget"] = [question["section_name"]]
     st.session_state["pending_jump_qid"] = question["question_id"]
     st.session_state["navbar_selection"] = "Flashcards"
@@ -537,11 +698,14 @@ def render_explanations_page(questions: list[dict], selected_sections: list[str]
     """Render the saved explanations browser filtered by navbar/sidebar selection."""
     questions_by_id = {q["question_id"]: q for q in questions}
 
-    top_left, top_right = st.columns([4, 1])
+    top_left, top_mid, top_right = st.columns([3.5, 1, 1])
     top_left.subheader("Saved Explanations")
     if top_right.button("Refresh", icon=":material/sync:", width="stretch"):
         explanations = get_explanations(force_refresh=True)
         st.rerun()
+
+    if any(not j.get("done") for j in (st.session_state.get("bg_explanation_jobs") or {}).values()):
+        _render_library_pending_jobs_fragment()
 
     scope_col, source_col = st.columns([2, 1])
     if selected_sections:
@@ -581,6 +745,16 @@ def render_explanations_page(questions: list[dict], selected_sections: list[str]
 
     records.sort(key=lambda r: r.get("updated_at") or r.get("created_at") or "", reverse=True)
 
+    if records:
+        top_mid.download_button(
+            "Export .md",
+            data=explainer.export_explanations_markdown(records),
+            file_name="saved_explanations.md",
+            mime="text/markdown",
+            icon=":material/download:",
+            width="stretch",
+        )
+
     if not explanations:
         st.info(
             "No explanations saved yet. Answer a question incorrectly—or click **Create detailed explanation** "
@@ -615,11 +789,15 @@ def render_explanations_page(questions: list[dict], selected_sections: list[str]
             st.divider()
             st.markdown(safe_markdown(rec.get("explanation", "")))
 
-            act_left, act_mid, act_right = st.columns([3, 1, 1])
+            act_left, act_open, act_mid, act_right = st.columns([2.4, 1, 1, 1])
             updated = (rec.get("updated_at") or "")[:10]
             footer_parts = [p for p in (rec.get("model"), updated) if p]
             if footer_parts:
                 act_left.caption(" · ".join(footer_parts))
+
+            if qid in questions_by_id and act_open.button("Card", icon=":material/open_in_new:", key=f"lib-open-{qid}", width="stretch"):
+                jump_to_flashcard(questions_by_id[qid])
+                st.rerun()
 
             if qid in questions_by_id and act_mid.button("Regenerate", icon=":material/refresh:", key=f"lib-regen-{qid}", width="stretch"):
                 create_and_store_explanation(
@@ -637,6 +815,7 @@ def render_explanations_page(questions: list[dict], selected_sections: list[str]
                         updated_map = dict(st.session_state.get("explanations", {}))
                         updated_map.pop(qid, None)
                         st.session_state.explanations = updated_map
+                    _bump_version("_expl_ver")
                     st.rerun()
                 except Exception as e:
                     st.error(f"Could not delete explanation: {e}")
@@ -775,6 +954,11 @@ def render_cheat_sheets_page(questions: list[dict], selected_sections: list[str]
     topic_choice = f2.selectbox("Topic", topics, key="cs_topic_filter")
     status_choice = f3.selectbox("Review status", ["All", "Needs review", "Mastered"], key="cs_status_filter")
     view_mode = f4.selectbox("View", ["Deck", "List"], key="cs_view_mode")
+    cs_search = st.text_input(
+        "Search cheat sheets",
+        placeholder="Filter cards by trap, rule, or keyword...",
+        key="cs_search",
+    ).strip().lower()
 
     cards = scoped_cards
     if topic_choice != "All topics":
@@ -783,14 +967,31 @@ def render_cheat_sheets_page(questions: list[dict], selected_sections: list[str]
         cards = [c for c in cards if not c.get("mastered")]
     elif status_choice == "Mastered":
         cards = [c for c in cards if c.get("mastered")]
+    if cs_search:
+        cards = [
+            c for c in cards
+            if cs_search in str(c.get("topic") or "").lower()
+            or cs_search in str(c.get("front") or "").lower()
+            or cs_search in str(c.get("back") or "").lower()
+            or any(cs_search in str(kw).lower() for kw in (c.get("keywords") or []))
+        ]
 
     if not cards:
         st.info("No cheat sheet cards match these filters.")
         return
 
     mastered_n = sum(1 for c in cards if c.get("mastered"))
-    bar_col, shuffle_col, clear_col = st.columns([4, 1, 1])
+    bar_col, exp_col, shuffle_col, clear_col = st.columns([3, 1, 1, 1])
     bar_col.caption(f"Showing {len(cards)} card(s) · {mastered_n} mastered")
+    exp_col.download_button(
+        "Export .md",
+        data=explainer.export_cheat_sheets_markdown(cards),
+        file_name="cheat_sheet_cards.md",
+        mime="text/markdown",
+        icon=":material/download:",
+        width="stretch",
+        key="cs_export_md",
+    )
     if shuffle_col.button("Shuffle", icon=":material/shuffle:", key="cs_shuffle", width="stretch"):
         order_ids = [c["card_id"] for c in cards]
         random.shuffle(order_ids)
@@ -960,10 +1161,94 @@ def render_practice_exam_page(questions: list[dict], selected_sections: list[str
         _render_exam_results(exam_session, questions_by_id, explanations, history)
 
 
+@st.cache_resource
+def _get_exam_timer_component():
+    return st.components.v2.component(
+        "exam_timer_bridge",
+        html='<div id="pe-timer" class="pe-timer">⏱ --:--</div>',
+        css="""
+:host {
+  display: inline-block;
+  font-family: inherit;
+}
+.pe-timer {
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pe-timer.pe-warn {
+  color: #d97706;
+  border-color: rgba(217, 119, 6, 0.45);
+  background: rgba(217, 119, 6, 0.12);
+}
+.pe-timer.pe-danger {
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.45);
+  background: rgba(220, 38, 38, 0.14);
+}
+""",
+        js="""
+export default function(component) {
+  const { data, parentElement, setTriggerValue } = component;
+  const el = parentElement.getElementById('pe-timer');
+  if (!el || !data || typeof data.ends_at !== 'number') return;
+
+  if (!window.__certExamTimer) {
+    window.__certExamTimer = { expiredForId: null, timerId: null };
+  }
+  const st = window.__certExamTimer;
+  if (st.timerId !== null) {
+    clearInterval(st.timerId);
+    st.timerId = null;
+  }
+
+  function formatSec(totalSec) {
+    const secs = Math.max(0, Math.round(totalSec));
+    const hrs = Math.floor(secs / 3600);
+    const mins = Math.floor((secs % 3600) / 60);
+    const rem = secs % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+    return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(rem)}` : `${pad(mins)}:${pad(rem)}`;
+  }
+
+  function tick() {
+    const left = Math.max(0, data.ends_at - Date.now() / 1000);
+    el.textContent = `⏱ ${formatSec(left)}`;
+    el.classList.remove('pe-warn', 'pe-danger');
+    if (left <= 180) {
+      el.classList.add('pe-danger');
+    } else if (left <= 600) {
+      el.classList.add('pe-warn');
+    }
+    if (left <= 0 && st.expiredForId !== data.exam_id) {
+      st.expiredForId = data.exam_id;
+      setTriggerValue('expired', { exam_id: data.exam_id, at: Date.now() });
+    }
+  }
+
+  tick();
+  st.timerId = setInterval(tick, 1000);
+  return () => {
+    if (st.timerId !== null) {
+      clearInterval(st.timerId);
+      st.timerId = null;
+    }
+  };
+}
+""",
+    )
+
+
 def _render_exam_setup(questions: list[dict], selected_sections: list[str], study_state: dict, history: list[dict]):
     st.subheader("Timed Practice Exam")
     st.caption(
-        "Simulates exam conditions: weighted random draw across domains, countdown timer, mark-for-review, "
+        "Simulates exam conditions: weighted random draw across domains, live countdown timer, mark-for-review, "
         "and no answer feedback until you submit."
     )
 
@@ -980,10 +1265,16 @@ def _render_exam_setup(questions: list[dict], selected_sections: list[str], stud
         "Full Exam (50 questions · 120 min)": (50, 120),
         "Half Exam (25 questions · 60 min)": (25, 60),
         "Quick Sprint (10 questions · 25 min)": (10, 25),
+        "Custom": None,
     }
     preset_label = st.radio("Length", list(presets.keys()), index=0, horizontal=True, key="pe_preset")
-    req_n, req_min = presets[preset_label]
-    actual_n = min(req_n, pool_count)
+    if presets[preset_label] is not None:
+        req_n, req_min = presets[preset_label]
+        actual_n = min(req_n, pool_count)
+    else:
+        c1, c2 = st.columns(2)
+        actual_n = c1.number_input("Questions", min_value=min(5, pool_count), max_value=min(150, pool_count), value=min(20, pool_count), step=5, key="pe_custom_n")
+        req_min = c2.number_input("Time limit (minutes)", min_value=5, max_value=240, value=max(10, int(actual_n * 2)), step=5, key="pe_custom_min")
     prioritize = st.checkbox("Prioritize unanswered and previously missed questions", value=True, key="pe_prioritize")
 
     plan = practice_exam.build_exam_plan(questions, chosen_exams, actual_n)
@@ -1020,14 +1311,26 @@ def _render_exam_active(exam_session: dict, questions_by_id: dict[str, dict]):
     remaining = float(exam_session["ends_at"]) - time.time()
     answered_count = sum(1 for qid in qids if answers.get(qid))
 
-    # Top status bar
+    # Top status bar with live client-side countdown timer
     t_col, p_col, s_col, a_col = st.columns([2, 2, 1.5, 1.2])
-    t_col.markdown(f"### ⏱ {_format_remaining(remaining)}")
+    with t_col:
+        timer_comp = _get_exam_timer_component()
+        timer_res = timer_comp(
+            key="exam_timer_bridge",
+            data={"ends_at": float(exam_session["ends_at"]), "exam_id": exam_session["id"]},
+            on_expired_change=lambda: None,
+        )
+        expired_evt = getattr(timer_res, "expired", None)
+        if isinstance(expired_evt, dict) and expired_evt.get("exam_id") == exam_session["id"] and time.time() >= float(exam_session["ends_at"]):
+            st.rerun()
+        st.caption(f"Initial remaining: {_format_remaining(remaining)}")
     p_col.caption(f"{answered_count} / {len(qids)} answered · {len(marked)} marked")
     if s_col.button("Submit exam", type="primary", icon=":material/check:", key="pe_submit_ask", width="stretch"):
         unanswered = len(qids) - answered_count
         if unanswered == 0 and not marked:
-            updated, hist_entry, answered_recs = practice_exam.score_exam(exam_session, questions_by_id)
+            _flush_background_saves()
+            latest_session = get_study_state().get("exam_session") or exam_session
+            updated, hist_entry, answered_recs = practice_exam.score_exam(latest_session, questions_by_id)
             _mutate_study_state(storage.record_exam_submission, updated, hist_entry, answered_recs)
             st.rerun()
         st.session_state.pe_confirm_submit = True
@@ -1040,7 +1343,9 @@ def _render_exam_active(exam_session: dict, questions_by_id: dict[str, dict]):
         w_col.warning(f"Submit now? {unanswered} unanswered · {len(marked)} marked for review.")
         if y_col.button("Confirm", type="primary", key="pe_submit_yes", width="stretch"):
             st.session_state.pe_confirm_submit = False
-            updated, hist_entry, answered_recs = practice_exam.score_exam(exam_session, questions_by_id)
+            _flush_background_saves()
+            latest_session = get_study_state().get("exam_session") or exam_session
+            updated, hist_entry, answered_recs = practice_exam.score_exam(latest_session, questions_by_id)
             _mutate_study_state(storage.record_exam_submission, updated, hist_entry, answered_recs)
             st.rerun()
         if n_col.button("Keep going", key="pe_submit_no", width="stretch"):
@@ -1052,6 +1357,7 @@ def _render_exam_active(exam_session: dict, questions_by_id: dict[str, dict]):
         w_col.warning("Discard this in-progress practice exam?")
         if y_col.button("Discard", type="primary", key="pe_abandon_yes", width="stretch"):
             st.session_state.pe_confirm_abandon = False
+            _flush_background_saves()
             _mutate_study_state(storage.save_exam_session, None)
             st.rerun()
         if n_col.button("Cancel", key="pe_abandon_no", width="stretch"):
@@ -1071,7 +1377,7 @@ def _render_exam_active(exam_session: dict, questions_by_id: dict[str, dict]):
                 btn_type = "primary" if q_idx == idx else "secondary"
                 if row_cols[offset].button(f"{prefix}{q_idx + 1}", key=f"pe-nav-{q_idx}", type=btn_type, width="stretch"):
                     updated = dict(exam_session, index=q_idx)
-                    _mutate_study_state(storage.save_exam_session, updated)
+                    start_background_exam_save(updated)
                     st.rerun()
 
     # Active question card
@@ -1098,7 +1404,7 @@ def _render_exam_active(exam_session: dict, questions_by_id: dict[str, dict]):
             else:
                 new_marked.add(qid)
             updated = dict(exam_session, marked=sorted(new_marked))
-            _mutate_study_state(storage.save_exam_session, updated)
+            start_background_exam_save(updated)
             st.rerun()
 
         if multi:
@@ -1131,17 +1437,17 @@ def _render_exam_active(exam_session: dict, questions_by_id: dict[str, dict]):
             else:
                 answers.pop(qid, None)
             updated = dict(exam_session, answers=answers)
-            _mutate_study_state(storage.save_exam_session, updated)
+            start_background_exam_save(updated)
             st.rerun()
 
     prev_col, _, next_col = st.columns([1, 2, 1])
-    if prev_col.button("Previous", icon=":material/arrow_back:", disabled=idx == 0, width="stretch", key="pe_prev"):
+    if prev_col.button("Previous", icon=":material/arrow_back:", disabled=idx == 0, width="stretch", key="pe_prev", shortcut="P"):
         updated = dict(exam_session, index=idx - 1)
-        _mutate_study_state(storage.save_exam_session, updated)
+        start_background_exam_save(updated)
         st.rerun()
-    if next_col.button("Next", icon=":material/arrow_forward:", icon_position="right", disabled=idx >= len(qids) - 1, width="stretch", key="pe_next"):
+    if next_col.button("Next", icon=":material/arrow_forward:", icon_position="right", disabled=idx >= len(qids) - 1, width="stretch", key="pe_next", shortcut="N"):
         updated = dict(exam_session, index=idx + 1)
-        _mutate_study_state(storage.save_exam_session, updated)
+        start_background_exam_save(updated)
         st.rerun()
 
 
@@ -1178,6 +1484,42 @@ def _render_exam_results(exam_session: dict, questions_by_id: dict[str, dict], e
         qid for qid in qids
         if set(user_answers.get(qid) or []) != {a["text"] for a in questions_by_id[qid]["answers"] if a["isCorrect"]}
     ]
+    missing_wrong_ids = [qid for qid in wrong_ids if qid not in explanations]
+    if missing_wrong_ids:
+        if st.button(
+            f"Explain all {len(missing_wrong_ids)} missed question(s) with Gemini",
+            icon=":material/auto_awesome:",
+            key="pe_batch_explain_wrong",
+        ):
+            if not explainer.is_configured():
+                st.warning("GEMINI_API_KEY is not configured.")
+            else:
+                storage_configured = storage.is_configured()
+                overrides = get_study_state().get("answer_overrides") or {}
+                prog = st.progress(0.0, text=f"Generating explanations 0 / {len(missing_wrong_ids)}...")
+
+                def _gen_one(target_qid: str) -> dict:
+                    q_snap = copy.deepcopy(questions_by_id[target_qid])
+                    return _execute_explanation_generation(
+                        q_snap,
+                        "wrong_answer",
+                        False,
+                        storage_configured,
+                        target_qid in overrides,
+                    )
+
+                done_n = 0
+                with ThreadPoolExecutor(max_workers=3) as pool:
+                    results = []
+                    for res in pool.map(_gen_one, missing_wrong_ids):
+                        results.append(res)
+                        done_n += 1
+                        prog.progress(done_n / len(missing_wrong_ids), text=f"Generated {done_n} / {len(missing_wrong_ids)}...")
+                for res in results:
+                    _apply_explanation_job_result(res, questions_by_id[res["question_id"]])
+                prog.empty()
+                st.rerun()
+
     rev_filter = st.radio(
         "Filter review",
         [f"All ({len(qids)})", f"Wrong or skipped ({len(wrong_ids)})", f"Marked ({len(marked)})"],
@@ -1247,7 +1589,7 @@ def render_analytics_page(
     scope_label = ", ".join(target_sections) if len(target_sections) <= 2 else f"{len(target_sections)} exams selected"
     st.caption(f"Analyzing **{scope_label}** · Target pass benchmark: **70%**")
 
-    data = analytics.compute_exam_analytics(questions, study_state, explanations, target_sections)
+    data = _get_cached_analytics(questions, study_state, explanations, target_sections)
 
     # Top KPI row
     k1, k2, k3, k4 = st.columns(4)
@@ -1282,7 +1624,7 @@ def render_analytics_page(
     focus = data["focus_next"]
     if focus:
         with st.container(border=True):
-            f_left, f_right = st.columns([3, 1.4])
+            f_left, f_mid, f_right = st.columns([2.8, 1.2, 1.2])
             acc_txt = (
                 f"{focus['accuracy_pct']:.0f}% accuracy ({focus['correct']}/{focus['answered']})"
                 if focus["accuracy_pct"] is not None
@@ -1291,9 +1633,27 @@ def render_analytics_page(
             wt_txt = f"~{focus['weight']:g}% of exam · " if focus["weight"] > 0 else ""
             f_left.markdown(f"**🎯 Focus Next: {focus['label']}**")
             f_left.caption(f"{wt_txt}{acc_txt} · {focus['answered']}/{focus['total']} answered")
+            if f_mid.button("Drill Domain", icon=":material/school:", key="an_drill_domain", width="stretch"):
+                if selected_sections:
+                    st.session_state["selected_sections_widget"] = list(selected_sections)
+                else:
+                    st.session_state["selected_sections_widget"] = all_sections[:1]
+                if len(target_sections) == 1 and target_sections[0] in practice_exam.EXAM_DOMAINS:
+                    st.session_state["fc_domain_filter"] = focus["label"]
+                st.session_state["flashcard_status_filter"] = "All"
+                st.session_state["fc_study_order"] = storage.VALID_STUDY_ORDERS[1]
+                st.session_state["navbar_selection"] = "Flashcards"
+                st.session_state.active_page = "Flashcards"
+                st.rerun()
             if data["wrong_count"] > 0:
                 if f_right.button("Drill Wrong Cards", type="primary", icon=":material/target:", key="an_drill_wrong", width="stretch"):
                     st.session_state["flashcard_status_filter"] = "Wrong"
+                    st.session_state["navbar_selection"] = "Flashcards"
+                    st.session_state.active_page = "Flashcards"
+                    st.rerun()
+            elif data["due_count"] > 0:
+                if f_right.button(f"Review Due ({data['due_count']})", type="primary", icon=":material/schedule:", key="an_drill_due", width="stretch"):
+                    st.session_state["flashcard_status_filter"] = "Due for Review"
                     st.session_state["navbar_selection"] = "Flashcards"
                     st.session_state.active_page = "Flashcards"
                     st.rerun()
@@ -1308,9 +1668,9 @@ def render_analytics_page(
     m1.metric("Current Streak", f"{data['current_streak']}", f"Best: {data['best_streak']}")
     m2.metric("Recovered", f"{data['recovered_count']}", "Missed → fixed")
     m3.metric(
-        "Wrong Backlog",
-        f"{data['wrong_count']}",
-        f"{data['wrong_with_expl']} explained" if data["wrong_count"] else "Clean slate",
+        "Wrong / Due",
+        f"{data['wrong_count']} / {data['due_count']}",
+        f"{data['wrong_with_expl']} explained · {data['bookmarked_count']} saved" if data["wrong_count"] or data["due_count"] else f"{data['bookmarked_count']} bookmarked",
     )
     m4.metric("Study Velocity", f"{data['answered_7d']} (7d)", f"{data['answered_today']} today · {data['active_days']}d active")
 
@@ -1393,11 +1753,39 @@ def render_analytics_page(
     # Weakest Topics / Tags
     if data["weak_tags"]:
         st.subheader("Weakest Topics (by Tag)")
-        for t in data["weak_tags"]:
-            st.progress(
+        for idx_t, t in enumerate(data["weak_tags"]):
+            t_col, btn_col = st.columns([4.5, 1])
+            t_col.progress(
                 t["correct"] / t["answered"],
                 text=f"`{t['tag']}` — {t['accuracy_pct']:.0f}% ({t['correct']}/{t['answered']} · {t['wrong']} wrong)",
             )
+            if btn_col.button("Drill", key=f"an_tag_{idx_t}", width="stretch"):
+                st.session_state["fc_search_query"] = t["tag"]
+                st.session_state["flashcard_status_filter"] = "All"
+                st.session_state["fc_domain_filter"] = "All domains"
+                st.session_state["navbar_selection"] = "Flashcards"
+                st.session_state.active_page = "Flashcards"
+                st.rerun()
+
+    # Export / Backup study data
+    with st.expander("💾 Export & Backup Study Data", expanded=False):
+        b1, b2 = st.columns(2)
+        b1.download_button(
+            "Download study_state.json",
+            data=json.dumps(study_state, ensure_ascii=False, indent=2),
+            file_name="study_state_backup.json",
+            mime="application/json",
+            icon=":material/download:",
+            width="stretch",
+        )
+        b2.download_button(
+            "Download explanations.json",
+            data=json.dumps(explanations, ensure_ascii=False, indent=2),
+            file_name="explanations_backup.json",
+            mime="application/json",
+            icon=":material/download:",
+            width="stretch",
+        )
 
 
 # ------------------------------------------------
@@ -1433,6 +1821,17 @@ export default function(component) {
     )
 
 
+def _build_flashcards_state_key() -> tuple:
+    return (
+        str(st.session_state.get("shuffle_seed_widget", "")).strip(),
+        tuple(st.session_state.get("selected_sections_widget") or ()),
+        str(st.session_state.get("flashcard_status_filter", "All")),
+        str(st.session_state.get("fc_domain_filter") or "All domains"),
+        str(st.session_state.get("fc_study_order") or storage.VALID_STUDY_ORDERS[0]),
+        str(st.session_state.get("fc_search_query") or "").strip().lower(),
+    )
+
+
 def _sync_sidebar_prefs_with_local_storage(sections: list[str]) -> None:
     """Hydrate sidebar settings from browser localStorage on initial load and persist edits."""
     default_sections = sections[:1]
@@ -1444,6 +1843,12 @@ def _sync_sidebar_prefs_with_local_storage(sections: list[str]) -> None:
         st.session_state["shuffle_seed_widget"] = ""
     if "flashcard_status_filter" not in st.session_state:
         st.session_state["flashcard_status_filter"] = "All"
+    if "fc_domain_filter" not in st.session_state:
+        st.session_state["fc_domain_filter"] = "All domains"
+    if "fc_study_order" not in st.session_state:
+        st.session_state["fc_study_order"] = storage.VALID_STUDY_ORDERS[0]
+    if "fc_search_query" not in st.session_state:
+        st.session_state["fc_search_query"] = ""
 
     current_tuple = (
         list(st.session_state["selected_sections_widget"]),
@@ -1454,11 +1859,7 @@ def _sync_sidebar_prefs_with_local_storage(sections: list[str]) -> None:
         st.session_state["prefs_hydrated"] = True
 
     hydrated = bool(st.session_state.get("prefs_hydrated", False))
-    upcoming_state_key = (
-        str(st.session_state["shuffle_seed_widget"]).strip(),
-        tuple(st.session_state["selected_sections_widget"]),
-        str(st.session_state["flashcard_status_filter"]),
-    )
+    upcoming_state_key = _build_flashcards_state_key()
     will_reset_index = (
         st.session_state.get("state_key") is not None
         and st.session_state.get("state_key") != upcoming_state_key
@@ -1471,6 +1872,7 @@ def _sync_sidebar_prefs_with_local_storage(sections: list[str]) -> None:
             st.session_state["shuffle_seed_widget"],
             st.session_state["flashcard_status_filter"],
             question_number=effective_qnum,
+            study_order=st.session_state.get("fc_study_order"),
         )
         if hydrated
         else None
@@ -1495,6 +1897,8 @@ def _sync_sidebar_prefs_with_local_storage(sections: list[str]) -> None:
             st.session_state["shuffle_seed_widget"] = parsed["seed"]
         if "status_filter" in parsed:
             st.session_state["flashcard_status_filter"] = parsed["status_filter"]
+        if "study_order" in parsed:
+            st.session_state["fc_study_order"] = parsed["study_order"]
         if "question_number" in parsed:
             st.session_state["pending_restore_question_number"] = parsed["question_number"]
             st.session_state["index"] = parsed["question_number"] - 1
@@ -1596,16 +2000,90 @@ if not selected_sections:
     st.info("👈 Choose an exam in the sidebar to start.")
     st.stop()
 
-# Rebuild card order only when exam selection, seed, or status filter changes
-state_key = (seed, tuple(selected_sections), status_filter)
+bookmarks_set = set(study_state.get("bookmarks") or [])
+notes_map = study_state.get("notes") or {}
+srs_map = study_state.get("srs") or {}
+due_qids_set = storage.get_srs_due_qids(study_state)
+
+section_pool = [q for q in questions if q["section_name"] in selected_sections]
+domain_choices = ["All domains"]
+if len(selected_sections) == 1 and selected_sections[0] in practice_exam.EXAM_DOMAINS:
+    domain_choices.extend(label for _, label, _ in practice_exam.EXAM_DOMAINS[selected_sections[0]])
+if any(q["prompt"].startswith("Case Study:") for q in section_pool):
+    domain_choices.append("Case Studies")
+if st.session_state.get("fc_domain_filter") not in domain_choices:
+    st.session_state["fc_domain_filter"] = "All domains"
+
+fc_f1, fc_f2, fc_f3 = st.columns([2, 1.7, 1.5])
+search_query = fc_f1.text_input(
+    "Search cards",
+    placeholder="Search keyword, tag, or ID (e.g. Vertex, vnet, az104-0012)...",
+    label_visibility="collapsed",
+    key="fc_search_query",
+).strip().lower()
+domain_filter = fc_f2.selectbox(
+    "Domain filter",
+    domain_choices,
+    label_visibility="collapsed",
+    key="fc_domain_filter",
+)
+study_order = fc_f3.selectbox(
+    "Study order",
+    list(storage.VALID_STUDY_ORDERS),
+    label_visibility="collapsed",
+    key="fc_study_order",
+)
+
+# Rebuild card order only when exam selection, seed, filters, search, or order changes
+state_key = _build_flashcards_state_key()
 pending_jump_qid = st.session_state.pop("pending_jump_qid", None)
 if st.session_state.get("state_key") != state_key:
-    pool = [q for q in questions if q["section_name"] in selected_sections]
+    pool = list(section_pool)
     if status_filter == "Unanswered":
         pool = [q for q in pool if q["question_id"] not in attempts]
     elif status_filter == "Wrong":
         pool = [q for q in pool if q["question_id"] in attempts and not attempts[q["question_id"]].get("correct")]
-    random.Random(seed or None).shuffle(pool)
+    elif status_filter == "Due for Review":
+        pool = [q for q in pool if q["question_id"] in due_qids_set]
+    elif status_filter == "Bookmarked":
+        pool = [q for q in pool if q["question_id"] in bookmarks_set]
+
+    if domain_filter == "Case Studies":
+        pool = [q for q in pool if q["prompt"].startswith("Case Study:")]
+    elif domain_filter != "All domains":
+        pool = [q for q in pool if practice_exam.question_domain_label(q) == domain_filter]
+
+    if search_query:
+        pool = [
+            q for q in pool
+            if search_query in q["question_id"].lower()
+            or search_query in q["prompt"].lower()
+            or any(search_query in str(t).lower() for t in (q.get("tags") or []))
+            or any(search_query in str(a.get("text") or "").lower() for a in q["answers"])
+            or search_query in str(notes_map.get(q["question_id"], "")).lower()
+        ]
+
+    rng = random.Random(seed or None)
+    rng.shuffle(pool)
+    if study_order == storage.VALID_STUDY_ORDERS[1]:
+        def _smart_rank(item: dict) -> tuple[int, str]:
+            q_id = item["question_id"]
+            att = attempts.get(q_id)
+            if q_id in due_qids_set and att and not att.get("correct"):
+                tier = 0
+            elif q_id in due_qids_set:
+                tier = 1
+            elif att is None:
+                tier = 2
+            elif q_id in bookmarks_set:
+                tier = 3
+            else:
+                tier = 4
+            due_iso = str((srs_map.get(q_id) or {}).get("due_at") or "")
+            return (tier, due_iso)
+
+        pool.sort(key=_smart_rank)
+
     restored_qnum = st.session_state.pop("pending_restore_question_number", None)
     start_index = min(max(0, restored_qnum - 1), len(pool) - 1) if (restored_qnum and pool) else 0
     st.session_state.update(state_key=state_key, order=pool, index=start_index)
@@ -1625,14 +2103,14 @@ if total == 0:
             st.caption(f"☁️ Supabase Storage · {len(attempts)} answered · {len(cheat_cards)} cheat cards")
         else:
             st.caption("⚠️ Supabase Storage not configured (session-only)")
-    st.info(f"No questions match '{status_filter}' in the selected exam(s). Change the status filter in the sidebar or reset progress.")
+    st.info(f"No questions match '{status_filter}'" + (f" / '{domain_filter}'" if domain_filter != "All domains" else "") + (f" / '{search_query}'" if search_query else "") + ". Adjust filters above or in the sidebar.")
     st.stop()
 
 i = min(st.session_state.index, total - 1)
 st.session_state.index = i
 
-# Scoped performance metrics from persisted attempts
-section_qids = {q["question_id"] for q in questions if q["section_name"] in selected_sections}
+# Scoped performance metrics from persisted attempts (memoized)
+section_qids = {q["question_id"] for q in section_pool}
 scoped_attempts = {qid: rec for qid, rec in attempts.items() if qid in section_qids}
 
 with st.sidebar:
@@ -1643,7 +2121,7 @@ with st.sidebar:
 
     st.divider()
     st.subheader("📊 Performance")
-    sidebar_metrics = analytics.compute_exam_analytics(questions, study_state, explanations, selected_sections)
+    sidebar_metrics = _get_cached_analytics(questions, study_state, explanations, selected_sections)
     c1, c2 = st.columns(2)
     c1.metric("Overall", f"{sidebar_metrics['overall_pct']:.0f}%" if sidebar_metrics["overall_pct"] is not None else "0%")
     c2.metric("Last 10", f"{sidebar_metrics['last_10_pct']:.0f}%" if sidebar_metrics["last_10_pct"] is not None else "0%")
@@ -1656,9 +2134,12 @@ with st.sidebar:
     c4.metric(
         "Streak",
         f"{sidebar_metrics['current_streak']}",
-        f"Wrong: {sidebar_metrics['wrong_count']}",
+        f"Due: {sidebar_metrics['due_count']} · Wrong: {sidebar_metrics['wrong_count']}",
     )
-    st.caption(f"{sidebar_metrics['answered_count']} of {sidebar_metrics['total_questions']} answered ({sidebar_metrics['coverage_pct']:.0f}%)")
+    st.caption(
+        f"{sidebar_metrics['answered_count']} of {sidebar_metrics['total_questions']} answered "
+        f"({sidebar_metrics['coverage_pct']:.0f}%) · {sidebar_metrics['bookmarked_count']} saved"
+    )
 
     if scoped_attempts or attempts:
         if st.button("Restart progress to 0", icon=":material/restart_alt:", key="reset_ask", width="stretch"):
@@ -1668,7 +2149,7 @@ with st.sidebar:
         st.warning("Reset answered progress back to 0?")
         r1, r2 = st.columns(2)
         if r1.button("Selected exam(s)", type="primary", key="reset_sel_yes", width="stretch"):
-            _flush_background_attempt_jobs(None)
+            _flush_background_saves(None)
             _mutate_study_state(storage.reset_progress, selected_sections)
             st.session_state.confirm_reset_progress = False
             st.session_state.revealed_qids = set()
@@ -1676,7 +2157,7 @@ with st.sidebar:
             st.session_state.index = 0
             st.rerun()
         if r2.button("All exams", key="reset_all_yes", width="stretch"):
-            _flush_background_attempt_jobs(None)
+            _flush_background_saves(None)
             _mutate_study_state(storage.reset_progress, None)
             st.session_state.confirm_reset_progress = False
             st.session_state.revealed_qids = set()
@@ -1694,7 +2175,7 @@ with st.sidebar:
         st.caption("⚠️ Supabase Storage not configured (session-only)")
 
 # ------------------------------------------------
-# Flashcard Question Client Bridge (5s Answer Cache + Instant Check)
+# Flashcard Question Client Bridge (5s Answer Cache + Instant Check + Shortcuts)
 # ------------------------------------------------
 
 @st.cache_resource
@@ -1734,16 +2215,33 @@ def _get_flashcard_question_component():
   background-color: color-mix(in srgb, currentColor 5%, transparent);
 }
 .fc-option.selected {
-  border-color: var(--st-primary-color, #ff4b4b);
-  background-color: color-mix(in srgb, #ff4b4b 8%, transparent);
+  border-color: var(--st-primary-color, #6366F1);
+  background-color: color-mix(in srgb, var(--st-primary-color, #6366F1) 10%, transparent);
 }
 .fc-option input {
   margin: 3px 0 0 0;
-  accent-color: var(--st-primary-color, #ff4b4b);
+  accent-color: var(--st-primary-color, #6366F1);
   flex-shrink: 0;
   width: 16px;
   height: 16px;
   cursor: pointer;
+}
+.fc-keycap {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 3px 6px;
+  margin-top: 2px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  opacity: 0.55;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.fc-option.selected .fc-keycap {
+  border-color: var(--st-primary-color, #6366F1);
+  color: var(--st-primary-color, #6366F1);
+  opacity: 0.95;
 }
 .fc-option-text {
   flex: 1;
@@ -1777,9 +2275,9 @@ def _get_flashcard_question_component():
   transition: opacity 0.12s ease, background-color 0.12s ease;
 }
 .fc-btn-primary {
-  background-color: var(--st-primary-color, #ff4b4b);
+  background-color: var(--st-primary-color, #6366F1);
   color: #ffffff;
-  border: 1px solid var(--st-primary-color, #ff4b4b);
+  border: 1px solid var(--st-primary-color, #6366F1);
   font-weight: 600;
 }
 .fc-btn-primary:disabled {
@@ -1794,6 +2292,12 @@ def _get_flashcard_question_component():
 }
 .fc-btn-secondary:hover:not(:disabled) {
   background-color: color-mix(in srgb, currentColor 6%, transparent);
+}
+.fc-shortcuts {
+  font-size: 0.76rem;
+  opacity: 0.55;
+  margin-top: 8px;
+  text-align: right;
 }
 .fc-alert {
   padding: 12px 14px;
@@ -1856,6 +2360,8 @@ export default function(component) {
   const cacheVersion = data.cache_version || 'v1';
   const dwellMs = Number.isFinite(data.dwell_ms) ? Number(data.dwell_ms) : 5000;
   const resetSeq = Number(data.reset_seq || 0);
+  const canPrev = Boolean(data.can_prev);
+  const canNext = Boolean(data.can_next);
   const maxCacheEntries = 300;
 
   if (!window.__certFlashcardUi) {
@@ -1966,6 +2472,63 @@ export default function(component) {
     return true;
   }
 
+  function submitCheck() {
+    if (ui.selected.length === 0 || ui.submitting || ui.localResult) return;
+    const actionId = `${qid}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const cached = getCachedAnswer(qid);
+    if (cached) {
+      const ok = sameAnswerSet(ui.selected, cached.correct_texts);
+      ui.localResult = {
+        type: 'check',
+        qid,
+        selected: [...ui.selected],
+        ok,
+        cached,
+      };
+      render();
+      setTriggerValue('action', { id: actionId, type: 'check', qid, selected: [...ui.selected], ok });
+    } else {
+      ui.submitting = true;
+      render();
+      setTriggerValue('action', { id: actionId, type: 'check', qid, selected: [...ui.selected] });
+    }
+  }
+
+  function submitShow() {
+    if (ui.submitting || ui.localResult) return;
+    const actionId = `${qid}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const cached = getCachedAnswer(qid);
+    if (cached) {
+      ui.localResult = {
+        type: 'show',
+        qid,
+        selected: [],
+        ok: false,
+        cached,
+      };
+      render();
+      setTriggerValue('action', { id: actionId, type: 'show', qid });
+    } else {
+      ui.submitting = true;
+      render();
+      setTriggerValue('action', { id: actionId, type: 'show', qid });
+    }
+  }
+
+  function toggleOption(optText, forceChecked = null) {
+    if (ui.submitting || ui.localResult) return;
+    if (multi) {
+      const next = new Set(ui.selected);
+      const checked = forceChecked === null ? !next.has(optText) : forceChecked;
+      if (checked) next.add(optText);
+      else next.delete(optText);
+      ui.selected = options.map((o) => o.text).filter((t) => next.has(t));
+    } else {
+      ui.selected = (forceChecked === false) ? [] : [optText];
+    }
+    render();
+  }
+
   function render() {
     root.replaceChildren();
     if (ui.localResult && ui.localResult.qid === qid) {
@@ -2054,23 +2617,20 @@ export default function(component) {
       input.name = multi ? `fc-cb-${qid}-${idx}` : `fc-radio-${qid}`;
       input.checked = isChecked;
       input.disabled = ui.submitting;
-      input.addEventListener('change', () => {
-        if (multi) {
-          const next = new Set(ui.selected);
-          if (input.checked) next.add(opt.text);
-          else next.delete(opt.text);
-          ui.selected = options.map((o) => o.text).filter((t) => next.has(t));
-        } else {
-          ui.selected = input.checked ? [opt.text] : [];
-        }
-        render();
-      });
+      input.addEventListener('change', () => toggleOption(opt.text, input.checked));
+
+      const keycap = document.createElement('span');
+      keycap.className = 'fc-keycap';
+      keycap.textContent = String(idx + 1);
 
       const textSpan = document.createElement('span');
       textSpan.className = 'fc-option-text';
       appendFormattedText(textSpan, opt.text);
 
       label.appendChild(input);
+      if (options.length <= 9) {
+        label.appendChild(keycap);
+      }
       label.appendChild(textSpan);
       optsWrap.appendChild(label);
     });
@@ -2084,58 +2644,77 @@ export default function(component) {
     checkBtn.className = 'fc-btn fc-btn-primary';
     checkBtn.disabled = ui.submitting || ui.selected.length === 0;
     checkBtn.textContent = ui.submitting ? 'Checking...' : '✓ Check answer';
-    checkBtn.addEventListener('click', () => {
-      if (ui.selected.length === 0 || ui.submitting) return;
-      const actionId = `${qid}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      const cached = getCachedAnswer(qid);
-      if (cached) {
-        const ok = sameAnswerSet(ui.selected, cached.correct_texts);
-        ui.localResult = {
-          type: 'check',
-          qid,
-          selected: [...ui.selected],
-          ok,
-          cached,
-        };
-        render();
-        setTriggerValue('action', { id: actionId, type: 'check', qid, selected: [...ui.selected], ok });
-      } else {
-        ui.submitting = true;
-        render();
-        setTriggerValue('action', { id: actionId, type: 'check', qid, selected: [...ui.selected] });
-      }
-    });
+    checkBtn.addEventListener('click', submitCheck);
 
     const showBtn = document.createElement('button');
     showBtn.type = 'button';
     showBtn.className = 'fc-btn fc-btn-secondary';
     showBtn.disabled = ui.submitting;
     showBtn.textContent = '👁 Show answer';
-    showBtn.addEventListener('click', () => {
-      if (ui.submitting) return;
-      const actionId = `${qid}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      const cached = getCachedAnswer(qid);
-      if (cached) {
-        ui.localResult = {
-          type: 'show',
-          qid,
-          selected: [],
-          ok: false,
-          cached,
-        };
-        render();
-        setTriggerValue('action', { id: actionId, type: 'show', qid });
-      } else {
-        ui.submitting = true;
-        render();
-        setTriggerValue('action', { id: actionId, type: 'show', qid });
-      }
-    });
+    showBtn.addEventListener('click', submitShow);
 
     actionsRow.appendChild(checkBtn);
     actionsRow.appendChild(showBtn);
     root.appendChild(actionsRow);
+
+    const hints = document.createElement('div');
+    hints.className = 'fc-shortcuts';
+    hints.textContent = `1–${Math.min(9, options.length)} select · Enter check · S reveal · N/P nav`;
+    root.appendChild(hints);
   }
+
+  function isEditableTarget(el) {
+    let cur = el;
+    while (cur) {
+      if (cur.shadowRoot && cur.shadowRoot.activeElement) {
+        cur = cur.shadowRoot.activeElement;
+      } else {
+        break;
+      }
+    }
+    if (!cur) return false;
+    if (cur.isContentEditable) return true;
+    const tag = (cur.tagName || '').toUpperCase();
+    if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (tag === 'INPUT') {
+      const t = (cur.type || 'text').toLowerCase();
+      return t !== 'radio' && t !== 'checkbox' && t !== 'button';
+    }
+    return false;
+  }
+
+  function onKeyDown(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (isEditableTarget(e.target) || isEditableTarget(document.activeElement)) return;
+    const k = e.key;
+    if (k >= '1' && k <= '9') {
+      const idx = Number(k) - 1;
+      if (idx < options.length && !ui.localResult && !ui.submitting) {
+        e.preventDefault();
+        toggleOption(options[idx].text);
+      }
+    } else if (k === 'Enter' && !ui.localResult && !ui.submitting && ui.selected.length > 0) {
+      e.preventDefault();
+      submitCheck();
+    } else if ((k === 's' || k === 'S') && !ui.localResult && !ui.submitting) {
+      e.preventDefault();
+      submitShow();
+    } else if ((k === 'n' || k === 'N' || k === 'ArrowRight') && canNext) {
+      e.preventDefault();
+      const actionId = `${qid}-nav-${Date.now()}`;
+      setTriggerValue('action', { id: actionId, type: 'nav', direction: 'next', qid });
+    } else if ((k === 'p' || k === 'P' || k === 'ArrowLeft') && canPrev) {
+      e.preventDefault();
+      const actionId = `${qid}-nav-${Date.now()}`;
+      setTriggerValue('action', { id: actionId, type: 'nav', direction: 'prev', qid });
+    }
+  }
+
+  if (window.__certFlashcardKeyHandler) {
+    window.removeEventListener('keydown', window.__certFlashcardKeyHandler);
+  }
+  window.__certFlashcardKeyHandler = onKeyDown;
+  window.addEventListener('keydown', onKeyDown);
 
   render();
 
@@ -2155,6 +2734,10 @@ export default function(component) {
     if (ui.timerId !== null) {
       clearTimeout(ui.timerId);
       ui.timerId = null;
+    }
+    if (window.__certFlashcardKeyHandler === onKeyDown) {
+      window.removeEventListener('keydown', onKeyDown);
+      window.__certFlashcardKeyHandler = null;
     }
   };
 }
@@ -2180,11 +2763,29 @@ is_revealed = qid in revealed_qids
 answer_overrides = study_state.get("answer_overrides") or {}
 reverted_versions = st.session_state.get("reverted_cache_versions") or {}
 cache_version = (answer_overrides.get(qid) or {}).get("updated_at") or reverted_versions.get(qid) or "v1"
+is_bookmarked = qid in bookmarks_set
+is_due = qid in due_qids_set
 
 st.progress((i + 1) / total, text=f"Question {i + 1} of {total}")
 
 with st.container(border=True):
-    st.caption(f"{q['section_name']} · {qid}")
+    hdr_l, hdr_r = st.columns([4, 1.1])
+    meta_parts = [q["section_name"], qid]
+    if is_due:
+        meta_parts.append("🔁 Due for review")
+    if notes_map.get(qid):
+        meta_parts.append("📝 Note")
+    hdr_l.caption(" · ".join(meta_parts))
+    if hdr_r.button(
+        "Saved" if is_bookmarked else "Bookmark",
+        icon=":material/bookmark:" if is_bookmarked else ":material/bookmark_border:",
+        type="primary" if is_bookmarked else "secondary",
+        key=f"fc-bm-{qid}",
+        width="stretch",
+    ):
+        _mutate_study_state(storage.toggle_bookmark, qid)
+        st.rerun()
+
     if multi:
         st.badge(f"Select {len(correct_texts)}", icon=":material/checklist:", color="violet")
     render_question_prompt(q["prompt"])
@@ -2219,6 +2820,8 @@ with st.container(border=True):
                 "cache_key": storage.ANSWER_CACHE_STORAGE_KEY,
                 "cache_version": cache_version,
                 "reset_seq": st.session_state.get("flashcard_reset_seq", 0),
+                "can_prev": i > 0,
+                "can_next": i < total - 1,
                 "answer_payload": answer_payload,
             },
             on_prefetch_change=lambda: None,
@@ -2244,6 +2847,14 @@ with st.container(border=True):
             elif action.get("type") == "show":
                 revealed_qids.add(qid)
                 st.rerun()
+            elif action.get("type") == "nav":
+                direction = action.get("direction")
+                if direction == "next" and i < total - 1:
+                    st.session_state.index += 1
+                    st.rerun()
+                elif direction == "prev" and i > 0:
+                    st.session_state.index -= 1
+                    st.rerun()
 
         prefetch_req = getattr(fc_res, "prefetch", None)
         if (
@@ -2283,17 +2894,22 @@ with st.container(border=True):
             if a["explanation"]:
                 st.caption(md(a["explanation"]))
 
+        dom_label = practice_exam.question_domain_label(q)
+        srs_rec = srs_map.get(qid)
+        srs_info = f" · Next review: {int(round(srs_rec.get('interval', 0)))}d" if srs_rec and srs_rec.get("interval", 0) >= 1 else (" · Due today" if srs_rec else "")
+        st.caption(f"Domain: **{dom_label}**{srs_info}")
+
         act_cols = st.columns([1, 1, 2]) if qid in answer_overrides else None
         if act_cols is not None:
             if act_cols[0].button("Try again", icon=":material/refresh:", key=f"retry-{qid}", width="stretch"):
                 revealed_qids.discard(qid)
                 if attempt is not None:
-                    _flush_background_attempt_jobs(qid)
+                    _flush_background_saves(qid)
                     _mutate_study_state(storage.clear_attempt, qid)
                 st.session_state.flashcard_reset_seq = st.session_state.get("flashcard_reset_seq", 0) + 1
                 st.rerun()
             if act_cols[1].button("Revert answer", icon=":material/undo:", key=f"revert-{qid}", width="stretch"):
-                _flush_background_attempt_jobs(qid)
+                _flush_background_saves(qid)
                 _mutate_study_state(storage.revert_answer_override, q, data_dir=DATA_DIR)
                 load_questions.clear()
                 st.session_state.pop(f"shuffled-{qid}", None)
@@ -2304,10 +2920,39 @@ with st.container(border=True):
         elif st.button("Try again", icon=":material/refresh:", key=f"retry-{qid}"):
             revealed_qids.discard(qid)
             if attempt is not None:
-                _flush_background_attempt_jobs(qid)
+                _flush_background_saves(qid)
                 _mutate_study_state(storage.clear_attempt, qid)
             st.session_state.flashcard_reset_seq = st.session_state.get("flashcard_reset_seq", 0) + 1
             st.rerun()
+
+        if attempt is not None:
+            r_cols = st.columns(4)
+            ratings = [(1, "Again (today)"), (2, "Hard"), (3, "Good"), (4, "Easy")]
+            for idx_r, (qual, r_label) in enumerate(ratings):
+                cur_q = (srs_rec or {}).get("last_quality")
+                if r_cols[idx_r].button(
+                    r_label,
+                    key=f"srs-{qual}-{qid}",
+                    type="primary" if cur_q == qual else "secondary",
+                    width="stretch",
+                ):
+                    _mutate_study_state(storage.rate_srs, qid, qual, q["section_name"])
+                    st.rerun()
+
+        # Personal Study Note
+        existing_note = notes_map.get(qid, "")
+        with st.expander("📝 Personal Note" + (" (saved)" if existing_note else ""), expanded=bool(existing_note)):
+            with st.form(f"note-form-{qid}"):
+                note_val = st.text_area(
+                    "Note",
+                    value=existing_note,
+                    height=80,
+                    placeholder="Jot down key distinction, CLI flag, or mnemonic...",
+                    label_visibility="collapsed",
+                )
+                if st.form_submit_button("Save Note", icon=":material/save:"):
+                    _mutate_study_state(storage.save_note, qid, note_val)
+                    st.rerun()
 
         render_ai_explanation_block(q, attempt, st.session_state.explanations)
 

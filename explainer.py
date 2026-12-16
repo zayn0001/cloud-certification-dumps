@@ -81,7 +81,10 @@ def _call_single_model(
         with urllib.request.urlopen(req, timeout=45) as resp:
             data = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
-        err_body = e.read().decode("utf-8", errors="replace")
+        try:
+            err_body = e.read().decode("utf-8", errors="replace")
+        finally:
+            e.close()
         msg = f"Gemini API error ({e.code}): {err_body[:300]}"
         if _is_retryable_http_error(e.code, err_body):
             raise _RetryableModelError(msg) from None
@@ -249,6 +252,80 @@ def resolve_corrected_answers(
 def generate_explanation(question: dict, model: str | None = None) -> tuple[str, str]:
     """Call Gemini generateContent and return (explanation_markdown, model_used)."""
     return _call_gemini(build_prompt(question), model=model, temperature=0.3)
+
+
+def ask_followup(
+    question: dict,
+    explanation_text: str,
+    user_question: str,
+    model: str | None = None,
+) -> tuple[str, str]:
+    """Answer a student's follow-up question about a specific exam card."""
+    cleaned_q = str(user_question or "").strip()
+    if not cleaned_q:
+        raise ValueError("Follow-up question cannot be empty.")
+
+    options_block = "\n".join(
+        f"{idx}. [{'CORRECT' if a['isCorrect'] else 'INCORRECT'}] {a['text']}"
+        for idx, a in enumerate(question.get("answers") or [], start=1)
+    )
+    prompt = (
+        f"You are an expert cloud certification tutor for '{question.get('section_name', '')}'.\n"
+        "A student is studying the question below and asked a follow-up question.\n\n"
+        f"Question ({question.get('question_id', '')}):\n{question.get('prompt', '')}\n\n"
+        f"Options:\n{options_block}\n\n"
+        + (f"Existing Explanation:\n{explanation_text.strip()}\n\n" if explanation_text.strip() else "")
+        + f"Student Follow-up Question:\n{cleaned_q}\n\n"
+        "Answer clearly and concisely in Markdown, directly addressing their question in the context of this exam question."
+    )
+    return _call_gemini(prompt, model=model, temperature=0.3)
+
+
+def export_explanations_markdown(records: list[dict]) -> str:
+    """Format saved explanation records into a clean Markdown study guide."""
+    lines = ["# Saved Cloud Certification Explanations", ""]
+    for rec in records:
+        qid = rec.get("question_id", "")
+        sec = rec.get("section_name", "")
+        lines.append(f"## {qid} — {sec}")
+        lines.append("")
+        lines.append(str(rec.get("prompt") or "").strip())
+        lines.append("")
+        correct = rec.get("correct_answers") or []
+        if correct:
+            lines.append("**Correct Answer(s):**")
+            for ans in correct:
+                lines.append(f"- {ans}")
+            lines.append("")
+        expl = str(rec.get("explanation") or "").strip()
+        if expl:
+            lines.append(expl)
+            lines.append("")
+        lines.append("---")
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def export_cheat_sheets_markdown(cards: list[dict]) -> str:
+    """Format cheat-sheet flashcards into a clean Markdown study guide."""
+    lines = ["# Cloud Certification Cheat Sheet Flashcards", ""]
+    for card in cards:
+        sec = card.get("section_name", "")
+        topic = card.get("topic") or "General"
+        status = "Mastered" if card.get("mastered") else "Needs review"
+        lines.append(f"## {topic} ({sec} · {status})")
+        lines.append("")
+        lines.append(f"**Trap / Scenario:** {str(card.get('front') or '').strip()}")
+        lines.append("")
+        lines.append(f"**Exam Rule / Fix:** {str(card.get('back') or '').strip()}")
+        keywords = card.get("keywords") or []
+        if keywords:
+            lines.append("")
+            lines.append("**Keywords:** " + ", ".join(str(k) for k in keywords))
+        lines.append("")
+        lines.append("---")
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def _format_question_brief(q: dict) -> str:

@@ -15,12 +15,12 @@ An interactive [Streamlit](https://streamlit.io) flashcard app for practising cl
 
 ## Features
 
-- Filter by exam (section), shuffle with an optional seed for a repeatable order
-- Single-answer and multi-select questions, with answers shuffled per card
-- Explanations for correct and incorrect choices (where the dataset has them)
-- **AI detailed explanations (Gemini + Supabase Storage)**: automatically generates and stores a detailed explanation when you miss a question (reusing cached explanations if already saved), lets you generate explanations on demand after a correct answer, and includes an **Explanations** navbar section to browse saved explanations by exam selection
-- Overall and last-10 accuracy, a progress bar, and jump-to-question
-- Keyboard shortcuts: **N** next, **P** previous
+- Filter by exam (section), official exam domain, card status (`All`, `Unanswered`, `Wrong`, `Due for Review`, `Bookmarked`), keyword/ID search, **Random shuffle**, or **Smart review** (due & missed cards first) with an optional repeatable shuffle seed
+- Instant Flashcard answer verification after a 5-second dwell cache in browser `localStorage`, plus keyboard shortcuts (**1–9** select, **Enter** check, **S** reveal, **N**/**P** or **←**/**→** navigate)
+- Spaced repetition (SM-2) review scheduling (`Again` / `Hard` / `Good` / `Easy`), bookmarks, and persistent personal notes per question
+- **AI detailed explanations & follow-up tutor (Gemini + Supabase Storage)**: automatically generates and stores detailed explanations asynchronously when you miss a question, lets you generate explanations on demand after a correct answer, ask follow-up questions in-card, browse & export all saved explanations to Markdown, and automatically corrects miskeyed answers permanently
+- **Timed Practice Exams**: weighted across official exam domains for all 4 certifications, with a live countdown timer, mark-for-review, non-blocking saves, and one-click batch explanations for missed questions
+- **AI Cheat Sheets & Readiness Analytics**: domain-weighted readiness vs. the 70% pass benchmark, streaks, rolling accuracy, weakest topics with direct drill shortcuts, and JSON/Markdown backups
 - Light and dark mode (follows your system setting)
 
 ## Quick start

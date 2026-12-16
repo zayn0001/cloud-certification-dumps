@@ -8,6 +8,20 @@ import uuid
 
 # Official exam-guide domain weights keyed by section_name -> [(tag_slug, display_label, weight), ...]
 EXAM_DOMAINS: dict[str, list[tuple[str, str, float]]] = {
+    "Azure Administrator (AZ-104)": [
+        ("identities_and_governance", "1. Identities & governance", 22.5),
+        ("implement_and_manage_storage", "2. Implement & manage storage", 17.5),
+        ("deploy_and_manage_compute", "3. Deploy & manage compute", 22.5),
+        ("configure_and_manage_networking", "4. Configure & manage networking", 22.5),
+        ("monitor_and_maintain_resources", "5. Monitor & maintain resources", 15.0),
+    ],
+    "Google Cloud Associate Cloud Engineer": [
+        ("setting_up_a_cloud_environment", "1. Setting up a cloud environment", 20.0),
+        ("planning_and_configuring_solutions", "2. Planning & configuring solutions", 17.5),
+        ("deploying_and_implementing_solutions", "3. Deploying & implementing solutions", 25.0),
+        ("ensuring_successful_operation", "4. Ensuring successful operation", 20.0),
+        ("configuring_access_and_security", "5. Configuring access & security", 17.5),
+    ],
     "Google Cloud Professional ML Engineer": [
         ("architecting_low_code_ai_solutions", "1. Architecting low-code AI solutions", 13.0),
         ("collaborating_within_and_across_teams_to_manage_data_and_models", "2. Collaborating to manage data and models", 16.0),
@@ -26,22 +40,94 @@ EXAM_DOMAINS: dict[str, list[tuple[str, str, float]]] = {
     ],
 }
 
+_DOMAIN_PATTERNS: dict[str, list[tuple[str, re.Pattern[str]]]] = {
+    "Azure Administrator (AZ-104)": [
+        ("1. Identities & governance", re.compile(r"\b(entra|azure ad|active directory|rbac|custom role|role assignment|azure policy|resource lock|management group|tenant|guest user|conditional access|cost management|budget|resource group)\b", re.I)),
+        ("2. Implement & manage storage", re.compile(r"\b(storage account|blob|file share|azure files|azcopy|storage explorer|shared access signature|sas token|lifecycle|immutable|redundancy|lrs|grs|gzrs|zrs|access tier|cool tier|archive tier|smb)\b", re.I)),
+        ("3. Deploy & manage compute", re.compile(r"\b(virtual machine|\bvm\b|\bvmss\b|scale set|availability set|availability zone|app service|container instance|aks|kubernetes|container registry|arm template|bicep|managed disk|os disk|data disk)\b", re.I)),
+        ("4. Configure & manage networking", re.compile(r"\b(vnet|virtual network|subnet|nsg|network security group|asg|peering|vpn gateway|expressroute|load balancer|application gateway|azure firewall|private endpoint|service endpoint|private dns|public ip|route table|udr|bastion|traffic manager)\b", re.I)),
+        ("5. Monitor & maintain resources", re.compile(r"\b(azure monitor|log analytics|action group|alert rule|metric|activity log|network watcher|diagnostics|azure backup|recovery services vault|site recovery|snapshot|restore)\b", re.I)),
+    ],
+    "Google Cloud Associate Cloud Engineer": [
+        ("1. Setting up a cloud environment", re.compile(r"\b(project|billing|organization|folder|gcloud init|cloud shell|service account|resource hierarchy|quota|budget alert)\b", re.I)),
+        ("2. Planning & configuring solutions", re.compile(r"\b(pricing calculator|machine type|custom machine|storage class|nearline|coldline|archive|standard storage|vpc|subnet|cidr|firewall rule|peering|vpn|interconnect|cloud sql|spanner|bigquery|bigtable|firestore)\b", re.I)),
+        ("3. Deploying & implementing solutions", re.compile(r"\b(deploy|gcloud compute|gcloud container|gke|kubernetes|kubectl|helm|cloud run|app engine|cloud functions|compute engine|instance template|managed instance group|mig|startup script|cloud build|terraform)\b", re.I)),
+        ("4. Ensuring successful operation", re.compile(r"\b(stackdriver|cloud monitoring|cloud logging|log sink|alerting|uptime check|snapshot|backup|autoscale|autoscaler|load balancer|managed disk|resize|export|audit log)\b", re.I)),
+        ("5. Configuring access & security", re.compile(r"\b(iam|role|permission|principal|service account|iam policy|impersonat|kms|encryption|iap|identity-aware proxy|org policy|secret manager)\b", re.I)),
+    ],
+    "Google Cloud Professional Cloud Architect": [
+        ("1. Designing and planning architecture", re.compile(r"\b(multi[- ]region|high availability|failover|disaster recovery|rto|rpo|spanner|bigtable|bigquery|pub/sub|dataflow|microservices|hybrid cloud|interconnect|vpc peering|shared vpc|load balanc)\b", re.I)),
+        ("2. Managing and provisioning infrastructure", re.compile(r"\b(subnet|cidr|cloud dns|nat|cloud router|compute engine|gke|node pool|preemptible|spot vm|persistent disk|filestore|cloud storage|lifecycle|terraform)\b", re.I)),
+        ("3. Designing for security and compliance", re.compile(r"\b(iam|kms|cmek|csek|hipaa|pci|gdpr|compliance|vpc service controls|iap|cloud armor|organization policy|audit|least privilege|beyondcorp|secret manager|binary authorization)\b", re.I)),
+        ("4. Analyzing and optimizing processes", re.compile(r"\b(cost|committed use|sustained use|coldline|archive|nearline|tco|latency|throughput|budget|sla|slo|sli|migration|transfer appliance)\b", re.I)),
+        ("5. Managing implementation", re.compile(r"\b(ci/cd|cloud build|canary|blue[- ]green|rolling update|cloud deploy|anthos|api gateway|apigee|cloud endpoints|gitops)\b", re.I)),
+        ("6. Ensuring solution & ops excellence", re.compile(r"\b(cloud monitoring|cloud logging|trace|profiler|debugger|error reporting|prometheus|incident|ops agent|postmortem|retention)\b", re.I)),
+    ],
+    "Google Cloud Professional ML Engineer": [
+        ("1. Architecting low-code AI solutions", re.compile(r"\b(automl|bigquery ml|bqml|vision api|natural language api|translation api|speech-to-text|document ai|recommendations ai|dialogflow|pre-trained)\b", re.I)),
+        ("2. Collaborating to manage data and models", re.compile(r"\b(dataflow|dataproc|tfrecord|feature store|data validation|tfdv|preprocessing|bigquery|cloud storage|labeling|imbalanced|missing value|split)\b", re.I)),
+        ("3. Scaling prototypes into ML models", re.compile(r"\b(distributed training|tpu|gpu|mirroredstrategy|multiworkermirrored|hyperparameter|vizier|custom container|pytorch|tensorflow|scikit-learn|gradient|regularization|overfitting)\b", re.I)),
+        ("4. Serving and scaling models", re.compile(r"\b(endpoint|online prediction|batch prediction|serving|latency|qps|autoscaling|traffic split|canary|min_replica|explainable ai|shap|integrated gradients)\b", re.I)),
+        ("5. Automating and orchestrating ML pipelines", re.compile(r"\b(pipeline|kubeflow|vertex ai pipelines|kfp|cloud composer|airflow|ci/cd|cloud build|metadata|lineage|artifact registry|schedule|trigger)\b", re.I)),
+        ("6. Monitoring AI solutions", re.compile(r"\b(model monitoring|skew|drift|training-serving|feature attribution|alert|cloud monitoring|cloud logging|retrain|continuous evaluation)\b", re.I)),
+    ],
+}
+
+_DOMAIN_CACHE: dict[tuple[str, str, tuple[str, ...], str], str] = {}
+
 
 def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", str(text).lower()).strip("_")
 
 
+def _classify_domain_by_content(section: str, question: dict) -> str | None:
+    patterns = _DOMAIN_PATTERNS.get(section)
+    if not patterns:
+        return None
+    answers_text = " ".join(str(a.get("text") or "") for a in (question.get("answers") or []))
+    haystack = f"{question.get('prompt', '')}\n{answers_text}"
+    best_label: str | None = None
+    best_score = 0
+    for label, pat in patterns:
+        score = len(pat.findall(haystack))
+        if score > best_score:
+            best_score = score
+            best_label = label
+    return best_label if best_score > 0 else None
+
+
 def question_domain_label(question: dict) -> str:
-    """Return the official domain label for a question if tagged, else its section_name or General."""
+    """Return the official domain label for a question using explicit tags or scored blueprint rules."""
     section = question.get("section_name", "")
     domains = EXAM_DOMAINS.get(section)
     if not domains:
         return section or "General"
-    tag_slugs = {_slug(t) for t in (question.get("tags") or [])}
+
+    tags = question.get("tags") or []
+    cache_key = (
+        str(question.get("question_id") or ""),
+        section,
+        tuple(str(t) for t in tags),
+        str(question.get("prompt") or "")[:96],
+    )
+    cached = _DOMAIN_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+
+    tag_slugs = {_slug(t) for t in tags}
+    resolved = None
     for slug_key, label, _ in domains:
         if slug_key in tag_slugs:
-            return label
-    return "General / Other"
+            resolved = label
+            break
+
+    if resolved is None:
+        resolved = _classify_domain_by_content(section, question) or "General / Other"
+
+    if len(_DOMAIN_CACHE) > 10000:
+        _DOMAIN_CACHE.clear()
+    _DOMAIN_CACHE[cache_key] = resolved
+    return resolved
 
 
 def _largest_remainder_allocate(buckets: list[dict], total_n: int) -> list[dict]:

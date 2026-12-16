@@ -3,6 +3,7 @@
 from datetime import datetime, timedelta, timezone
 
 import practice_exam
+import storage
 
 MIN_DOMAIN_SAMPLES = 3
 PASS_BENCHMARK_PCT = 70.0
@@ -139,7 +140,17 @@ def compute_weak_tags(
     limit: int = 8,
 ) -> list[dict]:
     """Return lowest-accuracy specific tags (excluding broad generic tags) with >= min_answered."""
-    ignore = {"l1", "l2", "l3", "examtopics", "practice", "gcp_professional_cloud_architect"}
+    ignore = {
+        "l1",
+        "l2",
+        "l3",
+        "examtopics",
+        "practice",
+        "gcp_professional_cloud_architect",
+        "gcp_associate_cloud_engineer",
+        "az-104",
+        "az_104",
+    }
     by_tag: dict[str, dict] = {}
     for q in questions:
         rec = attempts.get(q["question_id"])
@@ -273,11 +284,14 @@ def compute_exam_analytics(
         if d >= week_cutoff:
             answered_7d += 1
 
-    # Cheat sheet & explanation coverage
+    # Cheat sheet, bookmarks, notes, SRS due queue & explanation coverage
     scoped_cards = [c for c in (study_state.get("cheat_sheets") or []) if c.get("section_name") in target]
     mastered_cards = sum(1 for c in scoped_cards if c.get("mastered"))
     wrong_qids = {qid for qid, rec in scoped_attempts.items() if not rec.get("correct")}
     wrong_with_expl = sum(1 for qid in wrong_qids if qid in explanations)
+    due_qids = storage.get_srs_due_qids(study_state, now=ref) & scoped_qids
+    bookmarked_qids = set(study_state.get("bookmarks") or []) & scoped_qids
+    notes_qids = set(study_state.get("notes") or {}) & scoped_qids
 
     # Practice exam history for selected sections
     scoped_exams = [
@@ -312,5 +326,8 @@ def compute_exam_analytics(
         "cheat_cards_total": len(scoped_cards),
         "cheat_cards_mastered": mastered_cards,
         "wrong_with_expl": wrong_with_expl,
+        "due_count": len(due_qids),
+        "bookmarked_count": len(bookmarked_qids),
+        "notes_count": len(notes_qids),
         "scoped_exams": scoped_exams,
     }

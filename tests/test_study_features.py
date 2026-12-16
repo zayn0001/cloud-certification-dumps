@@ -664,5 +664,151 @@ class TestSidebarLocalStoragePrefs(unittest.TestCase):
             st.cache_resource.clear()
 
 
+class TestDomainClassification(unittest.TestCase):
+    def test_classifies_az104_ace_and_untagged_pca_by_blueprint(self):
+        az_q = {
+            "question_id": "az-test-1",
+            "prompt": "You configure an NSG and VNet peering with a private endpoint.",
+            "answers": [{"text": "Update the subnet route table", "isCorrect": True}],
+            "tags": ["az-104"],
+            "section_name": "Azure Administrator (AZ-104)",
+        }
+        ace_q = {
+            "question_id": "ace-test-1",
+            "prompt": "You need to deploy a GKE cluster using kubectl and Cloud Build.",
+            "answers": [{"text": "gcloud container clusters create", "isCorrect": True}],
+            "tags": ["gcp_associate_cloud_engineer"],
+            "section_name": "Google Cloud Associate Cloud Engineer",
+        }
+        pca_q = {
+            "question_id": "pca-test-1",
+            "prompt": "Configure VPC Service Controls with CMEK in KMS for HIPAA compliance.",
+            "answers": [{"text": "Enable Organization Policy", "isCorrect": True}],
+            "tags": ["examtopics"],
+            "section_name": "Google Cloud Professional Cloud Architect",
+        }
+        self.assertEqual(practice_exam.question_domain_label(az_q), "4. Configure & manage networking")
+        self.assertEqual(practice_exam.question_domain_label(ace_q), "3. Deploying & implementing solutions")
+        self.assertEqual(practice_exam.question_domain_label(pca_q), "3. Designing for security and compliance")
+
+        plan = practice_exam.build_exam_plan([az_q], ["Azure Administrator (AZ-104)"], 1)
+        self.assertEqual(sum(r["target"] for r in plan), 1)
+        self.assertEqual(plan[0]["label"], "4. Configure & manage networking")
+
+
+class TestSpacedRepetitionBookmarksAndNotes(unittest.TestCase):
+    def test_srs_schedule_bookmarks_notes_and_reset_preservation(self):
+        from datetime import datetime, timedelta, timezone
+
+        t0 = datetime(2026, 12, 16, 10, 0, tzinfo=timezone.utc)
+        rec = storage.compute_next_srs(None, quality=3, now=t0, section_name="Azure Administrator (AZ-104)")
+        self.assertEqual(rec["reps"], 1)
+        self.assertEqual(rec["interval"], 1.0)
+        self.assertFalse(storage.is_srs_due(rec, now=t0 + timedelta(hours=12)))
+        self.assertTrue(storage.is_srs_due(rec, now=t0 + timedelta(days=2)))
+
+        rec_again = storage.compute_next_srs(rec, quality=1, now=t0 + timedelta(days=2))
+        self.assertEqual(rec_again["interval"], 0.0)
+        self.assertEqual(rec_again["lapses"], 1)
+        self.assertTrue(storage.is_srs_due(rec_again, now=t0 + timedelta(days=2)))
+
+        q = SAMPLE_PMLE[0]
+        state = storage.default_study_state()
+        state = storage.toggle_bookmark(q["question_id"], local_state=state)
+        self.assertIn(q["question_id"], state["bookmarks"])
+        state = storage.save_note(q["question_id"], "Remember BQML syntax", local_state=state)
+        self.assertEqual(state["notes"][q["question_id"]], "Remember BQML syntax")
+        state = storage.record_attempt(q, ["Wrong"], False, local_state=state)
+        self.assertIn(q["question_id"], storage.get_srs_due_qids(state))
+
+        state = storage.rate_srs(q["question_id"], 4, q["section_name"], local_state=state)
+        self.assertGreaterEqual(state["srs"][q["question_id"]]["interval"], 3.0)
+
+        # Reset progress preserves bookmarks and notes while clearing attempts & srs
+        state = storage.reset_progress(None, local_state=state)
+        self.assertEqual(state["attempts"], {})
+        self.assertEqual(state["srs"], {})
+        self.assertIn(q["question_id"], state["bookmarks"])
+        self.assertEqual(state["notes"][q["question_id"]], "Remember BQML syntax")
+
+
+class TestFollowupAndExports(unittest.TestCase):
+    def test_followup_qa_and_markdown_exporters(self):
+        fake_payload = {
+            "candidates": [{"content": {"parts": [{"text": "Dataflow is for streaming ETL."}]}}]
+        }
+        with mock.patch.object(
+            explainer, "get_setting", side_effect=lambda k, d="": "fake-key" if k == "GEMINI_API_KEY" else "gemini-3.5-flash-lite"
+        ), mock.patch("urllib.request.urlopen", return_value=FakeResponse(json.dumps(fake_payload).encode("utf-8"))):
+            reply, model_used = explainer.ask_followup(SAMPLE_PMLE[0], "Archive is cheaper.", "Why not Dataflow?")
+        self.assertEqual(model_used, "gemini-3.5-flash-lite")
+        self.assertIn("streaming ETL", reply)
+
+        expl_md = explainer.export_explanations_markdown([
+            {"question_id": "gcp-ace-0001", "section_name": "ACE", "prompt": "Q?", "correct_answers": ["Archive"], "explanation": "Cheap."}
+        ])
+        self.assertIn("## gcp-ace-0001 — ACE", expl_md)
+        self.assertIn("- Archive", expl_md)
+
+        cs_md = explainer.export_cheat_sheets_markdown([
+            {"section_name": "PMLE", "topic": "Serving", "front": "Low latency", "back": "Use Vertex endpoint", "keywords": ["endpoint"], "mastered": True}
+        ])
+        self.assertIn("## Serving (PMLE · Mastered)", cs_md)
+        self.assertIn("Use Vertex endpoint", cs_md)
+
+
+@unittest.skipUnless(HAS_STREAMLIT, "streamlit not installed in this Python environment")
+class TestBookmarksNotesAndSearchFlow(unittest.TestCase):
+    def test_bookmark_and_filter_flow_in_apptest(self):
+        remote_state = storage.default_study_state()
+
+        def fake_load_state():
+            return storage.normalize_study_state(json.loads(json.dumps(remote_state)))
+
+        def fake_write_obj(filename, data):
+            if filename == storage.STUDY_STATE_FILENAME:
+                remote_state.clear()
+                remote_state.update(json.loads(json.dumps(data)))
+
+        import streamlit as st
+        from types import SimpleNamespace
+
+        def comp_factory(name, **comp_kwargs):
+            def mount(**call_kwargs):
+                if name == "flashcard_question_bridge":
+                    return SimpleNamespace(prefetch=None, action=None)
+                if name == "exam_timer_bridge":
+                    return SimpleNamespace(expired=None)
+                return SimpleNamespace(prefs=None)
+
+            return mount
+
+        st.cache_resource.clear()
+        try:
+            with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
+                storage, "load_explanations", return_value={}
+            ), mock.patch.object(
+                storage, "load_study_state", side_effect=fake_load_state
+            ), mock.patch.object(
+                storage, "_write_json_object", side_effect=fake_write_obj
+            ), mock.patch("streamlit.components.v2.component", side_effect=comp_factory):
+                at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=20)
+                at.run()
+                self.assertFalse(at.exception)
+
+                q = at.session_state.order[at.session_state.index]
+                qid = q["question_id"]
+                [b for b in at.button if b.label == "Bookmark"][0].click().run()
+                self.assertFalse(at.exception)
+                self.assertIn(qid, remote_state["bookmarks"])
+
+                at.sidebar.selectbox[0].set_value("Bookmarked").run()
+                self.assertFalse(at.exception)
+                self.assertEqual(len(at.session_state.order), 1)
+                self.assertEqual(at.session_state.order[0]["question_id"], qid)
+        finally:
+            st.cache_resource.clear()
+
+
 if __name__ == "__main__":
     unittest.main()

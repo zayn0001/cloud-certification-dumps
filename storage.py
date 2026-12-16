@@ -4,7 +4,7 @@ Uses the shared Supabase project's private `default` bucket under an app-specifi
 prefix (`cloud-certification-dumps/`) with JSON objects — no extra database tables required.
 """
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import threading
@@ -21,7 +21,7 @@ from config import (
 
 EXPLANATIONS_FILENAME = "explanations.json"
 STUDY_STATE_FILENAME = "study_state.json"
-MAX_ATTEMPT_LOG = 500
+MAX_ATTEMPT_LOG = 2500
 MAX_EXAM_HISTORY = 30
 _EXPLANATIONS_LOCK = threading.Lock()
 _STUDY_STATE_LOCK = threading.RLock()
@@ -77,7 +77,10 @@ def _load_json_object(filename: str) -> dict:
         with urllib.request.urlopen(req, timeout=20) as resp:
             raw = resp.read().decode("utf-8")
     except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", errors="replace")
+        try:
+            body = e.read().decode("utf-8", errors="replace")
+        finally:
+            e.close()
         if _is_not_found(e, body):
             return {}
         raise RuntimeError(f"Supabase Storage read failed ({e.code}): {body[:200]}") from None
@@ -91,9 +94,9 @@ def _load_json_object(filename: str) -> dict:
 
 
 def _write_json_object(filename: str, data: dict) -> None:
-    """Upsert a JSON dict to Supabase Storage."""
+    """Upsert a compact JSON dict to Supabase Storage."""
     url, key = _resolve_object_url(filename)
-    payload = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     req = urllib.request.Request(
         url,
         data=payload,
@@ -109,7 +112,10 @@ def _write_json_object(filename: str, data: dict) -> None:
         with urllib.request.urlopen(req, timeout=20):
             return
     except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", errors="replace")
+        try:
+            body = e.read().decode("utf-8", errors="replace")
+        finally:
+            e.close()
         raise RuntimeError(f"Supabase Storage write failed ({e.code}): {body[:200]}") from None
     except urllib.error.URLError as e:
         raise RuntimeError(f"Supabase Storage write failed: {e.reason}") from None
@@ -195,6 +201,9 @@ def default_study_state() -> dict:
         "exam_session": None,
         "exam_history": [],
         "answer_overrides": {},
+        "bookmarks": [],
+        "notes": {},
+        "srs": {},
     }
 
 
@@ -215,7 +224,115 @@ def normalize_study_state(raw: dict | None) -> dict:
         base["exam_history"] = list(raw["exam_history"])[:MAX_EXAM_HISTORY]
     if isinstance(raw.get("answer_overrides"), dict):
         base["answer_overrides"] = dict(raw["answer_overrides"])
+    if isinstance(raw.get("bookmarks"), list):
+        seen_b: set[str] = set()
+        cleaned_b: list[str] = []
+        for qid in raw["bookmarks"]:
+            if isinstance(qid, str) and qid and qid not in seen_b:
+                seen_b.add(qid)
+                cleaned_b.append(qid)
+        base["bookmarks"] = cleaned_b
+    if isinstance(raw.get("notes"), dict):
+        base["notes"] = {
+            str(k): str(v)
+            for k, v in raw["notes"].items()
+            if isinstance(k, str) and k and isinstance(v, str) and v.strip()
+        }
+    if isinstance(raw.get("srs"), dict):
+        base["srs"] = {
+            str(k): dict(v)
+            for k, v in raw["srs"].items()
+            if isinstance(k, str) and k and isinstance(v, dict)
+        }
     return base
+
+
+def compute_next_srs(
+    prev_rec: dict | None,
+    quality: int,
+    now: datetime | None = None,
+    section_name: str = "",
+) -> dict:
+    """Compute the next SM-2 spaced repetition schedule record (quality: 1=Again, 2=Hard, 3=Good, 4=Easy)."""
+    ref = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    q = min(4, max(1, int(quality)))
+    prev = prev_rec if isinstance(prev_rec, dict) else {}
+    ease = float(prev.get("ease", 2.5) or 2.5)
+    reps = int(prev.get("reps", 0) or 0)
+    lapses = int(prev.get("lapses", 0) or 0)
+    interval = float(prev.get("interval", 0.0) or 0.0)
+    sec = str(section_name or prev.get("section_name") or "")
+
+    if q == 1:
+        reps = 0
+        lapses += 1
+        interval = 0.0
+        ease = max(1.3, round(ease - 0.20, 2))
+        due_at = ref
+    elif q == 2:
+        reps += 1
+        interval = 1.0 if interval <= 0 else max(1.0, round(interval * 1.2, 1))
+        ease = max(1.3, round(ease - 0.15, 2))
+        due_at = ref + timedelta(days=interval)
+    elif q == 3:
+        reps += 1
+        if reps == 1:
+            interval = 1.0
+        elif reps == 2:
+            interval = 4.0
+        else:
+            interval = max(1.0, round(interval * ease, 1))
+        due_at = ref + timedelta(days=interval)
+    else:
+        reps += 1
+        if reps == 1:
+            interval = 3.0
+        elif reps == 2:
+            interval = 7.0
+        else:
+            interval = max(1.0, round(interval * ease * 1.3, 1))
+        ease = min(3.0, round(ease + 0.15, 2))
+        due_at = ref + timedelta(days=interval)
+
+    return {
+        "interval": interval,
+        "ease": ease,
+        "reps": reps,
+        "lapses": lapses,
+        "due_at": due_at.isoformat(),
+        "last_quality": q,
+        "updated_at": ref.isoformat(),
+        "section_name": sec,
+    }
+
+
+def is_srs_due(srs_rec: dict | None, now: datetime | None = None) -> bool:
+    """Return True if an SRS card record has a due timestamp at or before `now`."""
+    if not isinstance(srs_rec, dict):
+        return False
+    raw_due = srs_rec.get("due_at")
+    if not raw_due:
+        return True
+    try:
+        due_dt = datetime.fromisoformat(str(raw_due).replace("Z", "+00:00"))
+        if due_dt.tzinfo is None:
+            due_dt = due_dt.replace(tzinfo=timezone.utc)
+        ref = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+        return due_dt.astimezone(timezone.utc) <= ref
+    except ValueError:
+        return True
+
+
+def get_srs_due_qids(state: dict, now: datetime | None = None) -> set[str]:
+    """Return question_ids currently due for review (due SRS cards + legacy wrong attempts)."""
+    ref = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    srs = state.get("srs") or {}
+    attempts = state.get("attempts") or {}
+    due: set[str] = {qid for qid, rec in srs.items() if is_srs_due(rec, now=ref)}
+    for qid, att in attempts.items():
+        if qid not in srs and isinstance(att, dict) and not att.get("correct"):
+            due.add(qid)
+    return due
 
 
 def load_study_state() -> dict:
@@ -239,7 +356,8 @@ def _get_base_state(local_state: dict | None) -> dict:
 def apply_attempt_to_state(state: dict, question: dict, selected: list[str], correct: bool) -> dict:
     """Apply a single question attempt cleanly to an in-memory study state copy."""
     updated = normalize_study_state(state)
-    now = datetime.now(timezone.utc).isoformat()
+    now_dt = datetime.now(timezone.utc)
+    now = now_dt.isoformat()
     qid = question["question_id"]
     section = question["section_name"]
     updated["attempts"][qid] = {
@@ -255,6 +373,12 @@ def apply_attempt_to_state(state: dict, question: dict, selected: list[str], cor
         "at": now,
     })
     updated["attempt_log"] = updated["attempt_log"][-MAX_ATTEMPT_LOG:]
+    updated["srs"][qid] = compute_next_srs(
+        updated["srs"].get(qid),
+        quality=3 if correct else 1,
+        now=now_dt,
+        section_name=section,
+    )
     return updated
 
 
@@ -266,18 +390,54 @@ def record_attempt(question: dict, selected: list[str], correct: bool, local_sta
 
 
 def clear_attempt(question_id: str, local_state: dict | None = None) -> dict:
-    """Remove a single question's recorded attempt so the user can retry it."""
+    """Remove a single question's recorded attempt and SRS schedule so the user can retry it."""
     with _STUDY_STATE_LOCK:
         state = _get_base_state(local_state)
         state["attempts"].pop(question_id, None)
+        state["srs"].pop(question_id, None)
         state["attempt_log"] = [entry for entry in state["attempt_log"] if entry.get("question_id") != question_id]
+        return _persist_study_state(state)
+
+
+def rate_srs(question_id: str, quality: int, section_name: str = "", local_state: dict | None = None) -> dict:
+    """Record a manual confidence / SRS interval rating (1=Again, 2=Hard, 3=Good, 4=Easy)."""
+    with _STUDY_STATE_LOCK:
+        state = _get_base_state(local_state)
+        prev = state["srs"].get(question_id)
+        sec = section_name or (state["attempts"].get(question_id) or {}).get("section_name", "")
+        state["srs"][question_id] = compute_next_srs(prev, quality=quality, section_name=sec)
+        return _persist_study_state(state)
+
+
+def toggle_bookmark(question_id: str, local_state: dict | None = None) -> dict:
+    """Toggle whether `question_id` is bookmarked and persist study state."""
+    with _STUDY_STATE_LOCK:
+        state = _get_base_state(local_state)
+        bookmarks = list(state.get("bookmarks") or [])
+        if question_id in bookmarks:
+            bookmarks = [qid for qid in bookmarks if qid != question_id]
+        else:
+            bookmarks.append(question_id)
+        state["bookmarks"] = bookmarks
+        return _persist_study_state(state)
+
+
+def save_note(question_id: str, note_text: str, local_state: dict | None = None) -> dict:
+    """Save or clear a personal study note for `question_id`."""
+    with _STUDY_STATE_LOCK:
+        state = _get_base_state(local_state)
+        cleaned = str(note_text or "").strip()
+        if cleaned:
+            state["notes"][question_id] = cleaned
+        else:
+            state["notes"].pop(question_id, None)
         return _persist_study_state(state)
 
 
 def reset_progress(section_names: list[str] | None = None, local_state: dict | None = None) -> dict:
     """Reset flashcard progress to 0 for either selected sections or all exams.
 
-    Preserves saved cheat sheet cards and exam history unless clearing everything explicitly.
+    Preserves saved cheat sheet cards, bookmarks, personal notes, and exam history.
     """
     with _STUDY_STATE_LOCK:
         state = _get_base_state(local_state)
@@ -285,8 +445,14 @@ def reset_progress(section_names: list[str] | None = None, local_state: dict | N
             state["attempts"] = {}
             state["attempt_log"] = []
             state["exam_session"] = None
+            state["srs"] = {}
         else:
             target = set(section_names)
+            removed_qids = {
+                qid
+                for qid, rec in state["attempts"].items()
+                if rec.get("section_name") in target
+            }
             state["attempts"] = {
                 qid: rec
                 for qid, rec in state["attempts"].items()
@@ -295,6 +461,11 @@ def reset_progress(section_names: list[str] | None = None, local_state: dict | N
             state["attempt_log"] = [
                 entry for entry in state["attempt_log"] if entry.get("section_name") not in target
             ]
+            state["srs"] = {
+                qid: rec
+                for qid, rec in state["srs"].items()
+                if rec.get("section_name") not in target and qid not in removed_qids
+            }
             sess = state.get("exam_session")
             if sess and set(sess.get("sections") or []) & target:
                 state["exam_session"] = None
@@ -373,7 +544,8 @@ def record_exam_submission(
     """Persist submitted exam session, append exam_history, and record answered questions in progress."""
     with _STUDY_STATE_LOCK:
         state = _get_base_state(local_state)
-        now = datetime.now(timezone.utc).isoformat()
+        now_dt = datetime.now(timezone.utc)
+        now = now_dt.isoformat()
         for question, selected, correct in answered_records:
             qid = question["question_id"]
             section = question["section_name"]
@@ -389,6 +561,12 @@ def record_exam_submission(
                 "correct": bool(correct),
                 "at": now,
             })
+            state["srs"][qid] = compute_next_srs(
+                state["srs"].get(qid),
+                quality=3 if correct else 1,
+                now=now_dt,
+                section_name=section,
+            )
         state["attempt_log"] = state["attempt_log"][-MAX_ATTEMPT_LOG:]
         state["exam_session"] = dict(exam_session)
         state["exam_history"] = ([history_entry] + list(state["exam_history"]))[:MAX_EXAM_HISTORY]
@@ -511,7 +689,8 @@ def revert_answer_override(
 
 SIDEBAR_PREFS_STORAGE_KEY = "cert_flashcards_sidebar_prefs_v1"
 ANSWER_CACHE_STORAGE_KEY = "cert_flashcards_answer_cache_v1"
-VALID_STATUS_FILTERS = ("All", "Unanswered", "Wrong")
+VALID_STATUS_FILTERS = ("All", "Unanswered", "Wrong", "Due for Review", "Bookmarked")
+VALID_STUDY_ORDERS = ("Random shuffle", "Smart review (due & weak first)")
 
 
 def parse_sidebar_prefs(raw_json: str | None, valid_sections: list[str]) -> dict:
@@ -538,6 +717,8 @@ def parse_sidebar_prefs(raw_json: str | None, valid_sections: list[str]) -> dict
     qnum = parsed.get("question_number")
     if isinstance(qnum, int) and not isinstance(qnum, bool) and qnum >= 1:
         out["question_number"] = qnum
+    if parsed.get("study_order") in VALID_STUDY_ORDERS:
+        out["study_order"] = parsed["study_order"]
     return out
 
 
@@ -546,14 +727,15 @@ def build_sidebar_prefs(
     seed: str,
     status_filter: str,
     question_number: int = 1,
+    study_order: str | None = None,
 ) -> str:
     """Serialize current sidebar settings as JSON for browser localStorage."""
-    return json.dumps(
-        {
-            "selected_sections": list(selected_sections),
-            "seed": str(seed),
-            "status_filter": status_filter if status_filter in VALID_STATUS_FILTERS else "All",
-            "question_number": max(1, int(question_number)),
-        },
-        ensure_ascii=False,
-    )
+    payload: dict = {
+        "selected_sections": list(selected_sections),
+        "seed": str(seed),
+        "status_filter": status_filter if status_filter in VALID_STATUS_FILTERS else "All",
+        "question_number": max(1, int(question_number)),
+    }
+    if study_order in VALID_STUDY_ORDERS and study_order != VALID_STUDY_ORDERS[0]:
+        payload["study_order"] = study_order
+    return json.dumps(payload, ensure_ascii=False)
