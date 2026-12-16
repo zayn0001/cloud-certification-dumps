@@ -695,6 +695,18 @@ class TestDomainClassification(unittest.TestCase):
         self.assertEqual(sum(r["target"] for r in plan), 1)
         self.assertEqual(plan[0]["label"], "4. Configure & manage networking")
 
+    def test_official_exam_specs_match_real_exam_lengths(self):
+        for exam_name in (
+            "Azure Administrator (AZ-104)",
+            "Google Cloud Associate Cloud Engineer",
+            "Google Cloud Professional Cloud Architect",
+            "Google Cloud Professional ML Engineer",
+        ):
+            spec = practice_exam.recommended_exam_spec([exam_name])
+            self.assertEqual(spec["full_questions"], 60)
+            self.assertEqual(spec["duration_min"], 120)
+            self.assertEqual(spec["half_questions"], 30)
+
 
 class TestSpacedRepetitionBookmarksAndNotes(unittest.TestCase):
     def test_srs_schedule_bookmarks_notes_and_reset_preservation(self):

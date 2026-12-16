@@ -1261,20 +1261,32 @@ def _render_exam_setup(questions: list[dict], selected_sections: list[str], stud
         return
 
     pool_count = sum(1 for q in questions if q["section_name"] in set(chosen_exams))
+    spec = practice_exam.recommended_exam_spec(chosen_exams)
+    full_n = int(spec["full_questions"])
+    full_min = int(spec["duration_min"])
+    half_n = int(spec["half_questions"])
+    half_min = int(spec["half_duration_min"])
+
+    st.caption(spec["summary"])
     presets = {
-        "Full Exam (50 questions · 120 min)": (50, 120),
-        "Half Exam (25 questions · 60 min)": (25, 60),
+        f"Full Exam ({full_n} questions · {full_min} min)": (full_n, full_min),
+        f"Half Exam ({half_n} questions · {half_min} min)": (half_n, half_min),
         "Quick Sprint (10 questions · 25 min)": (10, 25),
         "Custom": None,
     }
+    if st.session_state.get("pe_preset") not in presets:
+        st.session_state["pe_preset"] = next(iter(presets))
     preset_label = st.radio("Length", list(presets.keys()), index=0, horizontal=True, key="pe_preset")
     if presets[preset_label] is not None:
         req_n, req_min = presets[preset_label]
         actual_n = min(req_n, pool_count)
+    elif pool_count <= 5:
+        actual_n = pool_count
+        req_min = st.number_input("Time limit (minutes)", min_value=5, max_value=360, value=max(10, int(actual_n * 2)), step=5, key="pe_custom_min")
     else:
         c1, c2 = st.columns(2)
-        actual_n = c1.number_input("Questions", min_value=min(5, pool_count), max_value=min(150, pool_count), value=min(20, pool_count), step=5, key="pe_custom_n")
-        req_min = c2.number_input("Time limit (minutes)", min_value=5, max_value=240, value=max(10, int(actual_n * 2)), step=5, key="pe_custom_min")
+        actual_n = c1.number_input("Questions", min_value=5, max_value=pool_count, value=min(full_n, pool_count), step=5, key="pe_custom_n")
+        req_min = c2.number_input("Time limit (minutes)", min_value=5, max_value=360, value=max(10, int(actual_n * 2)), step=5, key="pe_custom_min")
     prioritize = st.checkbox("Prioritize unanswered and previously missed questions", value=True, key="pe_prioritize")
 
     plan = practice_exam.build_exam_plan(questions, chosen_exams, actual_n)

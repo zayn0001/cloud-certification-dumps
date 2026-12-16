@@ -6,6 +6,64 @@ import re
 import time
 import uuid
 
+# Official exam specs anchored to vendor documentation (Microsoft Learn & Google Cloud Certification)
+EXAM_SPECS: dict[str, dict] = {
+    "Azure Administrator (AZ-104)": {
+        "full_questions": 60,
+        "min_questions": 40,
+        "max_questions": 60,
+        "duration_min": 120,
+        "half_questions": 30,
+        "half_duration_min": 60,
+        "summary": "Official AZ-104 format: 40–60 questions · 100–120 min exam time (120 min with labs) · Pass 700/1000 (70%).",
+    },
+    "Google Cloud Associate Cloud Engineer": {
+        "full_questions": 60,
+        "min_questions": 50,
+        "max_questions": 60,
+        "duration_min": 120,
+        "half_questions": 30,
+        "half_duration_min": 60,
+        "summary": "Official Google Cloud ACE format: 50–60 multiple-choice/select questions · 120 min (2 hours).",
+    },
+    "Google Cloud Professional Cloud Architect": {
+        "full_questions": 60,
+        "min_questions": 50,
+        "max_questions": 60,
+        "duration_min": 120,
+        "half_questions": 30,
+        "half_duration_min": 60,
+        "summary": "Official Google Cloud PCA format: 50–60 multiple-choice/select questions · 120 min (2 hours).",
+    },
+    "Google Cloud Professional ML Engineer": {
+        "full_questions": 60,
+        "min_questions": 50,
+        "max_questions": 60,
+        "duration_min": 120,
+        "half_questions": 30,
+        "half_duration_min": 60,
+        "summary": "Official Google Cloud PMLE format: 50–60 multiple-choice/select questions · 120 min (2 hours).",
+    },
+}
+
+DEFAULT_EXAM_SPEC: dict = {
+    "full_questions": 60,
+    "min_questions": 50,
+    "max_questions": 60,
+    "duration_min": 120,
+    "half_questions": 30,
+    "half_duration_min": 60,
+    "summary": "Standard simulation: 60 questions · 120 min (matches the 50–60 / 40–60 official exam ceiling).",
+}
+
+
+def recommended_exam_spec(section_names: list[str]) -> dict:
+    """Return official exam question count, time limit, and reference note for `section_names`."""
+    if len(section_names) == 1 and section_names[0] in EXAM_SPECS:
+        return dict(EXAM_SPECS[section_names[0]])
+    return dict(DEFAULT_EXAM_SPEC)
+
+
 # Official exam-guide domain weights keyed by section_name -> [(tag_slug, display_label, weight), ...]
 EXAM_DOMAINS: dict[str, list[tuple[str, str, float]]] = {
     "Azure Administrator (AZ-104)": [
