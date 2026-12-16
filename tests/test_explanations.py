@@ -3,6 +3,7 @@
 import io
 import json
 import sys
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -151,6 +152,12 @@ class TestStreamlitAppFlow(unittest.TestCase):
                 study_state.clear()
                 study_state.update(json.loads(json.dumps(data)))
 
+        gate = threading.Event()
+
+        def gated_generate(question):
+            gate.wait(timeout=5)
+            return ("### Why\nDetailed mock explanation.", "gemini-3.5-flash-lite")
+
         with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
             storage, "load_explanations", side_effect=fake_load
         ), mock.patch.object(storage, "save_explanation", side_effect=fake_save), mock.patch.object(
@@ -162,7 +169,7 @@ class TestStreamlitAppFlow(unittest.TestCase):
         ), mock.patch.object(
             explainer,
             "generate_explanation",
-            return_value=("### Why\nDetailed mock explanation.", "gemini-3.5-flash-lite"),
+            side_effect=gated_generate,
         ) as gen_mock:
             at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=15)
             at.run()
@@ -171,9 +178,10 @@ class TestStreamlitAppFlow(unittest.TestCase):
             at.sidebar.text_input[0].set_value("42").run()
             self.assertFalse(at.exception)
 
-            # 1. Answer first question wrong -> auto-generates and stores explanation
+            # 1. Answer first question wrong -> shows correct answer immediately while generating in background
             q1 = at.session_state.order[at.session_state.index]
             wrong_choice = next(a["text"] for a in q1["answers"] if not a["isCorrect"])
+            correct_choice_q1 = next(a["text"] for a in q1["answers"] if a["isCorrect"])
             if at.radio:
                 at.radio[0].set_value(wrong_choice).run()
             else:
@@ -182,6 +190,17 @@ class TestStreamlitAppFlow(unittest.TestCase):
                         cb.set_value(True).run()
                         break
             [b for b in at.button if "Check answer" in b.label][0].click().run()
+            self.assertFalse(at.exception)
+            self.assertTrue(any("Not quite." in e.value for e in at.error))
+            self.assertTrue(any(correct_choice_q1 in m.value for m in at.markdown))
+            self.assertTrue(any("Generating detailed explanation in the background" in i.value for i in at.info))
+            self.assertNotIn(q1["question_id"], stored)
+
+            # Release background Gemini call, wait for completion, then verify card updates cleanly
+            gate.set()
+            job = at.session_state.bg_explanation_jobs[q1["question_id"]]
+            job["thread"].join(timeout=5)
+            at.run()
             self.assertFalse(at.exception)
             self.assertIn(q1["question_id"], stored)
             self.assertEqual(gen_mock.call_count, 1)

@@ -1,7 +1,9 @@
+import copy
 import json
 from pathlib import Path
 import random
 import re
+import threading
 import time
 import uuid
 
@@ -119,7 +121,7 @@ def _apply_permanent_answer_correction(question: dict, corrected_texts: list[str
         data_dir=DATA_DIR,
     )
     overrides = updated_state.get("answer_overrides") or {}
-    storage.apply_answer_overrides_to_questions([question], overrides)
+    storage.apply_answer_overrides_to_questions([question, *(st.session_state.get("order") or [])], overrides)
     shuffled_key = f"shuffled-{qid}"
     if shuffled_key in st.session_state:
         corrected_set = set(corrected_texts)
@@ -146,66 +148,267 @@ def _apply_permanent_answer_correction(question: dict, corrected_texts: list[str
         st.session_state.explanations = expl_map
 
 
-def _maybe_correct_answer_from_explanation(question: dict, raw_text: str, model_used: str = "") -> str:
-    """Detect if an explanation states a different correct answer; apply permanently and return clean text."""
+def _resolve_answer_correction(
+    question: dict,
+    raw_text: str,
+    model_used: str = "",
+    has_override: bool = False,
+) -> tuple[str, list[str] | None]:
+    """Extract or resolve corrected answers without mutating Streamlit state (safe for worker threads)."""
     clean_text, corrected_texts = explainer.extract_corrected_answers(question, raw_text)
-    qid = question["question_id"]
-    overrides = get_study_state().get("answer_overrides") or {}
-
-    if corrected_texts is None and qid not in overrides and explainer.explanation_contradicts_answer(clean_text):
+    if corrected_texts is None and not has_override and explainer.explanation_contradicts_answer(clean_text):
         if explainer.is_configured():
             try:
                 corrected_texts = explainer.resolve_corrected_answers(question, clean_text, model=model_used or None)
             except Exception:
                 corrected_texts = None
+    return clean_text, corrected_texts
 
+
+def _maybe_correct_answer_from_explanation(question: dict, raw_text: str, model_used: str = "") -> str:
+    """Detect if an explanation states a different correct answer; apply permanently and return clean text."""
+    qid = question["question_id"]
+    overrides = get_study_state().get("answer_overrides") or {}
+    clean_text, corrected_texts = _resolve_answer_correction(
+        question,
+        raw_text,
+        model_used=model_used,
+        has_override=(qid in overrides),
+    )
     if corrected_texts:
         _apply_permanent_answer_correction(question, corrected_texts, model_used=model_used)
     return clean_text
 
 
+def _execute_explanation_generation(
+    question_snapshot: dict,
+    trigger: str,
+    force_regenerate: bool,
+    storage_configured: bool,
+    has_override: bool,
+) -> dict:
+    """Run Gemini explanation generation and Supabase persistence without touching Streamlit state."""
+    qid = question_snapshot["question_id"]
+    if not force_regenerate and storage_configured:
+        try:
+            latest = storage.load_explanations()
+            if qid in latest:
+                raw_existing = latest[qid].get("explanation", "")
+                model_existing = latest[qid].get("model", "")
+                clean_existing, corrected_existing = _resolve_answer_correction(
+                    question_snapshot,
+                    raw_existing,
+                    model_used=model_existing,
+                    has_override=has_override,
+                )
+                return {
+                    "question_id": qid,
+                    "trigger": trigger,
+                    "model_used": model_existing,
+                    "explanation_text": clean_existing,
+                    "corrected_texts": corrected_existing,
+                    "latest_explanations": latest,
+                    "record": None,
+                    "storage_error": None,
+                    "error": None,
+                }
+        except Exception as e:
+            storage_err_on_load = str(e)
+        else:
+            storage_err_on_load = None
+    else:
+        storage_err_on_load = None
+
+    try:
+        raw_text, model_used = explainer.generate_explanation(question_snapshot)
+    except Exception as e:
+        return {
+            "question_id": qid,
+            "trigger": trigger,
+            "model_used": "",
+            "explanation_text": "",
+            "corrected_texts": None,
+            "latest_explanations": None,
+            "record": None,
+            "storage_error": storage_err_on_load,
+            "error": str(e),
+        }
+
+    clean_text, corrected_texts = _resolve_answer_correction(
+        question_snapshot,
+        raw_text,
+        model_used=model_used,
+        has_override=has_override,
+    )
+
+    if storage_configured:
+        try:
+            latest = storage.save_explanation(question_snapshot, clean_text, model_used, trigger)
+            return {
+                "question_id": qid,
+                "trigger": trigger,
+                "model_used": model_used,
+                "explanation_text": clean_text,
+                "corrected_texts": corrected_texts,
+                "latest_explanations": latest,
+                "record": None,
+                "storage_error": None,
+                "error": None,
+            }
+        except Exception as e:
+            storage_err_on_save = str(e)
+    else:
+        storage_err_on_save = storage_err_on_load
+
+    record = storage.build_record(question_snapshot, clean_text, model_used, trigger)
+    return {
+        "question_id": qid,
+        "trigger": trigger,
+        "model_used": model_used,
+        "explanation_text": clean_text,
+        "corrected_texts": corrected_texts,
+        "latest_explanations": None,
+        "record": record,
+        "storage_error": storage_err_on_save,
+        "error": None,
+    }
+
+
+def _apply_explanation_job_result(res: dict, target_question: dict) -> bool:
+    """Commit a completed explanation job result into Streamlit session state."""
+    qid = res["question_id"]
+    ai_errors = st.session_state.setdefault("ai_errors", {})
+    if res.get("error"):
+        ai_errors[qid] = res["error"]
+        if res.get("storage_error"):
+            st.session_state.storage_error = res["storage_error"]
+        return False
+
+    ai_errors.pop(qid, None)
+    if res.get("latest_explanations") is not None:
+        st.session_state.explanations = res["latest_explanations"]
+    elif res.get("record") is not None:
+        explanations = dict(st.session_state.get("explanations", {}))
+        existing = explanations.get(qid)
+        rec = dict(res["record"])
+        if existing and existing.get("created_at"):
+            rec["created_at"] = existing["created_at"]
+        explanations[qid] = rec
+        st.session_state.explanations = explanations
+
+    if res.get("storage_error"):
+        st.session_state.storage_error = res["storage_error"]
+    else:
+        st.session_state.pop("storage_error", None)
+
+    if res.get("corrected_texts"):
+        _apply_permanent_answer_correction(
+            target_question,
+            res["corrected_texts"],
+            model_used=res.get("model_used", ""),
+        )
+    return True
+
+
+def _commit_completed_background_jobs(questions_list: list[dict] | None = None) -> bool:
+    """Harvest any completed background explanation threads into session state."""
+    jobs = st.session_state.get("bg_explanation_jobs")
+    if not jobs:
+        return False
+    completed_qids = [qid for qid, job in list(jobs.items()) if job.get("done")]
+    if not completed_qids:
+        return False
+    q_by_id = {item["question_id"]: item for item in (questions_list or [])}
+    for qid in completed_qids:
+        job = jobs.pop(qid)
+        res = job.get("result")
+        if res is not None:
+            target_q = q_by_id.get(qid) or job["question"]
+            _apply_explanation_job_result(res, target_q)
+    return True
+
+
+def start_background_explanation(question: dict, trigger: str = "wrong_answer", force_regenerate: bool = False) -> None:
+    """Launch non-blocking background generation for an explanation without delaying the answer reveal."""
+    qid = question["question_id"]
+    jobs = st.session_state.setdefault("bg_explanation_jobs", {})
+    existing_job = jobs.get(qid)
+    if existing_job is not None and not existing_job.get("done"):
+        return
+
+    st.session_state.setdefault("ai_errors", {}).pop(qid, None)
+    storage_configured = storage.is_configured()
+    has_override = qid in (get_study_state().get("answer_overrides") or {})
+    q_snapshot = copy.deepcopy(question)
+    job: dict = {
+        "done": False,
+        "result": None,
+        "thread": None,
+        "question": q_snapshot,
+        "trigger": trigger,
+    }
+
+    def _worker() -> None:
+        try:
+            job["result"] = _execute_explanation_generation(
+                q_snapshot,
+                trigger,
+                force_regenerate,
+                storage_configured,
+                has_override,
+            )
+        except Exception as e:
+            job["result"] = {
+                "question_id": qid,
+                "trigger": trigger,
+                "error": str(e),
+            }
+        finally:
+            job["done"] = True
+
+    thread = threading.Thread(target=_worker, daemon=True, name=f"bg-explain-{qid}")
+    job["thread"] = thread
+    jobs[qid] = job
+    thread.start()
+
+
+@st.fragment(run_every=0.8)
+def _render_pending_explanation_fragment(question: dict) -> None:
+    """Poll lightly for an in-flight background explanation and refresh once ready."""
+    qid = question["question_id"]
+    if _commit_completed_background_jobs([question]):
+        st.rerun()
+    job = st.session_state.get("bg_explanation_jobs", {}).get(qid)
+    if job is None or job.get("done"):
+        st.rerun()
+    st.info("Generating detailed explanation in the background...", icon="⏳")
+
+
 def create_and_store_explanation(question: dict, trigger: str, force_regenerate: bool = False) -> bool:
     """Generate a Gemini explanation if missing (or regenerating) and persist to Supabase Storage."""
     qid = question["question_id"]
-    ai_errors = st.session_state.setdefault("ai_errors", {})
-    ai_errors.pop(qid, None)
+    st.session_state.setdefault("ai_errors", {}).pop(qid, None)
 
     explanations = get_explanations()
-    if not force_regenerate:
-        if qid in explanations:
-            _maybe_correct_answer_from_explanation(question, explanations[qid].get("explanation", ""), explanations[qid].get("model", ""))
-            return True
-        if storage.is_configured():
-            try:
-                latest = storage.load_explanations()
-                st.session_state.explanations = latest
-                if qid in latest:
-                    _maybe_correct_answer_from_explanation(question, latest[qid].get("explanation", ""), latest[qid].get("model", ""))
-                    return True
-            except Exception as e:
-                st.session_state.storage_error = str(e)
+    if not force_regenerate and qid in explanations:
+        _maybe_correct_answer_from_explanation(
+            question,
+            explanations[qid].get("explanation", ""),
+            explanations[qid].get("model", ""),
+        )
+        return True
 
-    try:
-        with st.spinner("Generating detailed explanation with Gemini..."):
-            raw_text, model_used = explainer.generate_explanation(question)
-    except Exception as e:
-        ai_errors[qid] = str(e)
-        return False
-
-    text = _maybe_correct_answer_from_explanation(question, raw_text, model_used=model_used)
-
-    if storage.is_configured():
-        try:
-            st.session_state.explanations = storage.save_explanation(question, text, model_used, trigger)
-            st.session_state.pop("storage_error", None)
-            return True
-        except Exception as e:
-            st.session_state.storage_error = str(e)
-
-    explanations = dict(st.session_state.get("explanations", {}))
-    explanations[qid] = storage.build_record(question, text, model_used, trigger, existing=explanations.get(qid))
-    st.session_state.explanations = explanations
-    return True
+    storage_configured = storage.is_configured()
+    has_override = qid in (get_study_state().get("answer_overrides") or {})
+    with st.spinner("Generating detailed explanation with Gemini..."):
+        res = _execute_explanation_generation(
+            copy.deepcopy(question),
+            trigger,
+            force_regenerate,
+            storage_configured,
+            has_override,
+        )
+    return _apply_explanation_job_result(res, question)
 
 
 def render_ai_explanation_block(question: dict, attempt: dict | None, explanations: dict[str, dict], key_prefix: str = ""):
@@ -213,6 +416,7 @@ def render_ai_explanation_block(question: dict, attempt: dict | None, explanatio
     qid = question["question_id"]
     record = explanations.get(qid)
     ai_error = st.session_state.get("ai_errors", {}).get(qid)
+    pending_job = st.session_state.get("bg_explanation_jobs", {}).get(qid)
 
     st.divider()
     if record:
@@ -226,6 +430,8 @@ def render_ai_explanation_block(question: dict, attempt: dict | None, explanatio
         meta_bits = [bit for bit in (record.get("model"), trigger_label) if bit]
         if meta_bits:
             st.caption(" · ".join(meta_bits))
+    elif pending_job is not None:
+        _render_pending_explanation_fragment(question)
     else:
         if ai_error:
             st.warning(f"Could not generate explanation: {ai_error}")
@@ -1222,6 +1428,10 @@ if not questions:
 explanations = get_explanations()
 study_state = get_study_state()
 storage.apply_answer_overrides_to_questions(questions, study_state.get("answer_overrides"))
+if _commit_completed_background_jobs(questions):
+    explanations = st.session_state.explanations
+    study_state = st.session_state.study_state
+    storage.apply_answer_overrides_to_questions(st.session_state.get("order") or [], study_state.get("answer_overrides"))
 attempts = study_state.get("attempts") or {}
 attempt_log = study_state.get("attempt_log") or []
 cheat_cards = study_state.get("cheat_sheets") or []
@@ -1442,7 +1652,15 @@ with st.container(border=True):
             ok = set(selected) == correct_texts
             _mutate_study_state(storage.record_attempt, q, selected, ok)
             if not ok:
-                create_and_store_explanation(q, trigger="wrong_answer")
+                existing_expls = get_explanations()
+                if qid in existing_expls:
+                    _maybe_correct_answer_from_explanation(
+                        q,
+                        existing_expls[qid].get("explanation", ""),
+                        existing_expls[qid].get("model", ""),
+                    )
+                else:
+                    start_background_explanation(q, trigger="wrong_answer")
             st.rerun()
         if show_col.button("Show answer", icon=":material/visibility:", key=f"show-{qid}", width="stretch"):
             revealed_qids.add(qid)

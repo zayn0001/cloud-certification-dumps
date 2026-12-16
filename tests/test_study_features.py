@@ -357,6 +357,10 @@ class TestNewStreamlitFlows(unittest.TestCase):
             wrong_choice = next(a["text"] for a in q["answers"] if not a["isCorrect"])
             at.radio[0].set_value(wrong_choice).run()
             [b for b in at.button if "Check answer" in b.label][0].click().run()
+            jobs = at.session_state["bg_explanation_jobs"] if "bg_explanation_jobs" in at.session_state else {}
+            if qid in jobs:
+                jobs[qid]["thread"].join(timeout=5)
+                at.run()
 
             self.assertFalse(at.exception)
             self.assertIn(qid, remote_state["answer_overrides"])

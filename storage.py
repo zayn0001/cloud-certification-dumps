@@ -7,6 +7,7 @@ prefix (`cloud-certification-dumps/`) with JSON objects — no extra database ta
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -22,6 +23,7 @@ EXPLANATIONS_FILENAME = "explanations.json"
 STUDY_STATE_FILENAME = "study_state.json"
 MAX_ATTEMPT_LOG = 500
 MAX_EXAM_HISTORY = 30
+_EXPLANATIONS_LOCK = threading.Lock()
 
 
 def _storage_config() -> tuple[str, str, str, str]:
@@ -144,36 +146,39 @@ def build_record(question: dict, explanation_text: str, model: str, trigger: str
 
 def save_explanation(question: dict, explanation_text: str, model: str, trigger: str) -> dict[str, dict]:
     """Merge and persist an explanation for a question in Supabase Storage."""
-    latest = load_explanations()
-    qid = question["question_id"]
-    latest[qid] = build_record(question, explanation_text, model, trigger, existing=latest.get(qid))
-    _write_explanations(latest)
-    return latest
+    with _EXPLANATIONS_LOCK:
+        latest = load_explanations()
+        qid = question["question_id"]
+        latest[qid] = build_record(question, explanation_text, model, trigger, existing=latest.get(qid))
+        _write_explanations(latest)
+        return latest
 
 
 def delete_explanation(question_id: str) -> dict[str, dict]:
     """Remove a stored explanation from Supabase Storage and return the updated map."""
-    latest = load_explanations()
-    if question_id in latest:
-        latest.pop(question_id)
-        _write_explanations(latest)
-    return latest
+    with _EXPLANATIONS_LOCK:
+        latest = load_explanations()
+        if question_id in latest:
+            latest.pop(question_id)
+            _write_explanations(latest)
+        return latest
 
 
 def update_explanation_answers(question: dict, corrected_texts: list[str]) -> dict[str, dict] | None:
     """Update stored answer metadata for an explanation record if it exists in Supabase Storage."""
-    latest = load_explanations()
-    qid = question["question_id"]
-    if qid not in latest:
-        return None
-    corrected_set = set(corrected_texts)
-    rec = dict(latest[qid])
-    rec["correct_answers"] = [a["text"] for a in question["answers"] if a["text"] in corrected_set]
-    rec["answers"] = [{"text": a["text"], "isCorrect": a["text"] in corrected_set} for a in question["answers"]]
-    rec["updated_at"] = datetime.now(timezone.utc).isoformat()
-    latest[qid] = rec
-    _write_explanations(latest)
-    return latest
+    with _EXPLANATIONS_LOCK:
+        latest = load_explanations()
+        qid = question["question_id"]
+        if qid not in latest:
+            return None
+        corrected_set = set(corrected_texts)
+        rec = dict(latest[qid])
+        rec["correct_answers"] = [a["text"] for a in question["answers"] if a["text"] in corrected_set]
+        rec["answers"] = [{"text": a["text"], "isCorrect": a["text"] in corrected_set} for a in question["answers"]]
+        rec["updated_at"] = datetime.now(timezone.utc).isoformat()
+        latest[qid] = rec
+        _write_explanations(latest)
+        return latest
 
 
 # ---------------------------------------------------------------------------
