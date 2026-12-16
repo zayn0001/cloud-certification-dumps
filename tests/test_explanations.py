@@ -153,105 +153,135 @@ class TestStreamlitAppFlow(unittest.TestCase):
                 study_state.update(json.loads(json.dumps(data)))
 
         gate = threading.Event()
+        import streamlit as st
+        from types import SimpleNamespace
 
         def gated_generate(question):
             gate.wait(timeout=5)
             return ("### Why\nDetailed mock explanation.", "gemini-3.5-flash-lite")
 
-        with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
-            storage, "load_explanations", side_effect=fake_load
-        ), mock.patch.object(storage, "save_explanation", side_effect=fake_save), mock.patch.object(
-            storage, "delete_explanation", side_effect=fake_del
-        ), mock.patch.object(
-            storage, "load_study_state", side_effect=fake_load_state
-        ), mock.patch.object(
-            storage, "_write_json_object", side_effect=fake_write_obj
-        ), mock.patch.object(
-            explainer,
-            "generate_explanation",
-            side_effect=gated_generate,
-        ) as gen_mock:
-            at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=15)
-            at.run()
-            self.assertFalse(at.exception)
+        last_fc_data = {}
+        queued_fc_events = {}
+        action_seq = [0]
 
-            at.sidebar.text_input[0].set_value("42").run()
-            self.assertFalse(at.exception)
+        def component_factory(name, **comp_kwargs):
+            def mount(**call_kwargs):
+                data = call_kwargs.get("data") or {}
+                if name == "flashcard_question_bridge":
+                    last_fc_data.clear()
+                    last_fc_data.update(data)
+                    return SimpleNamespace(
+                        prefetch=queued_fc_events.pop("prefetch", None),
+                        action=queued_fc_events.pop("action", None),
+                    )
+                return SimpleNamespace(prefs=None)
 
-            # 1. Answer first question wrong -> shows correct answer immediately while generating in background
-            q1 = at.session_state.order[at.session_state.index]
-            wrong_choice = next(a["text"] for a in q1["answers"] if not a["isCorrect"])
-            correct_choice_q1 = next(a["text"] for a in q1["answers"] if a["isCorrect"])
-            if at.radio:
-                at.radio[0].set_value(wrong_choice).run()
-            else:
-                for cb in at.checkbox:
-                    if wrong_choice in cb.label:
-                        cb.set_value(True).run()
-                        break
-            [b for b in at.button if "Check answer" in b.label][0].click().run()
-            self.assertFalse(at.exception)
-            self.assertTrue(any("Not quite." in e.value for e in at.error))
-            self.assertTrue(any(correct_choice_q1 in m.value for m in at.markdown))
-            self.assertTrue(any("Generating detailed explanation in the background" in i.value for i in at.info))
-            self.assertNotIn(q1["question_id"], stored)
+            return mount
 
-            # Release background Gemini call, wait for completion, then verify card updates cleanly
-            gate.set()
-            job = at.session_state.bg_explanation_jobs[q1["question_id"]]
-            job["thread"].join(timeout=5)
-            at.run()
-            self.assertFalse(at.exception)
-            self.assertIn(q1["question_id"], stored)
-            self.assertEqual(gen_mock.call_count, 1)
-            self.assertTrue(any("Detailed mock explanation." in m.value for m in at.markdown))
+        def submit_fc_check(at_obj, q_obj, selected_list):
+            action_seq[0] += 1
+            queued_fc_events["action"] = {
+                "id": f"test-act-{action_seq[0]}",
+                "type": "check",
+                "qid": q_obj["question_id"],
+                "selected": list(selected_list),
+            }
+            at_obj.run()
+            if "bg_attempt_jobs" in at_obj.session_state:
+                for aj in list(at_obj.session_state["bg_attempt_jobs"].values()):
+                    if aj.get("thread") is not None:
+                        aj["thread"].join(timeout=5)
 
-            # 2. Answer second question right -> no auto call, manual button creates and stores
-            [b for b in at.button if "Next" in b.label][0].click().run()
-            q2 = at.session_state.order[at.session_state.index]
-            correct_choices = [a["text"] for a in q2["answers"] if a["isCorrect"]]
-            if at.radio:
-                at.radio[0].set_value(correct_choices[0]).run()
-            else:
-                for cb in at.checkbox:
-                    if cb.label in correct_choices:
-                        cb.set_value(True).run()
+        st.cache_resource.clear()
+        try:
+            with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
+                storage, "load_explanations", side_effect=fake_load
+            ), mock.patch.object(storage, "save_explanation", side_effect=fake_save), mock.patch.object(
+                storage, "delete_explanation", side_effect=fake_del
+            ), mock.patch.object(
+                storage, "load_study_state", side_effect=fake_load_state
+            ), mock.patch.object(
+                storage, "_write_json_object", side_effect=fake_write_obj
+            ), mock.patch.object(
+                explainer,
+                "generate_explanation",
+                side_effect=gated_generate,
+            ) as gen_mock, mock.patch(
+                "streamlit.components.v2.component", side_effect=component_factory
+            ):
+                at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=15)
                 at.run()
-            [b for b in at.button if "Check answer" in b.label][0].click().run()
-            self.assertFalse(at.exception)
-            self.assertNotIn(q2["question_id"], stored)
-            self.assertEqual(gen_mock.call_count, 1)
+                self.assertFalse(at.exception)
 
-            [b for b in at.button if "Create detailed explanation" in b.label][0].click().run()
-            self.assertFalse(at.exception)
-            self.assertIn(q2["question_id"], stored)
-            self.assertEqual(gen_mock.call_count, 2)
+                at.sidebar.text_input[0].set_value("42").run()
+                self.assertFalse(at.exception)
 
-            # 3. Persisted progress survives seed change; after resetting to 0, missing q1 reuses cached explanation
-            at.sidebar.text_input[0].set_value("42").run()
-            at.sidebar.text_input[0].set_value("99").run()
-            idx_q1 = next(i for i, item in enumerate(at.session_state.order) if item["question_id"] == q1["question_id"])
-            at.sidebar.number_input[0].set_value(idx_q1 + 1).run()
-            at.sidebar.button[0].click().run()
-            self.assertIn(q1["question_id"], at.session_state.study_state["attempts"])
-            [b for b in at.button if "Try again" in b.label][0].click().run()
-            if at.radio:
-                at.radio[0].set_value(wrong_choice).run()
-            else:
-                for cb in at.checkbox:
-                    if wrong_choice in cb.label:
-                        cb.set_value(True).run()
-                        break
-            [b for b in at.button if "Check answer" in b.label][0].click().run()
-            self.assertFalse(at.exception)
-            self.assertEqual(gen_mock.call_count, 2)  # Reused cached explanation!
+                # 0. Answer is NOT sent to browser before 5-second dwell; prefetch delivers it after 5s
+                q1 = at.session_state.order[at.session_state.index]
+                self.assertEqual(last_fc_data.get("dwell_ms"), 5000)
+                self.assertIsNone(last_fc_data.get("answer_payload"))
+                queued_fc_events["prefetch"] = {"qid": q1["question_id"], "ts": 5001}
+                at.run()
+                self.assertFalse(at.exception)
+                self.assertIsNotNone(last_fc_data.get("answer_payload"))
+                self.assertEqual(last_fc_data["answer_payload"]["qid"], q1["question_id"])
 
-            # 4. Switch to Explanations navbar view
-            at.segmented_control[0].set_value("Explanations").run()
-            self.assertFalse(at.exception)
-            self.assertTrue(any("Saved Explanations" in s.value for s in at.subheader))
-            self.assertTrue(any(q1["question_id"] in c.value for c in at.caption))
-            self.assertTrue(any(q2["question_id"] in c.value for c in at.caption))
+                # 1. Answer first question wrong -> shows correct answer immediately & runs attempt+explanation in background
+                wrong_choice = next(a["text"] for a in q1["answers"] if not a["isCorrect"])
+                correct_choice_q1 = next(a["text"] for a in q1["answers"] if a["isCorrect"])
+                submit_fc_check(at, q1, [wrong_choice])
+                self.assertFalse(at.exception)
+                self.assertTrue(any("Not quite." in e.value for e in at.error))
+                self.assertTrue(any(correct_choice_q1 in m.value for m in at.markdown))
+                self.assertTrue(any("Generating detailed explanation in the background" in i.value for i in at.info))
+                self.assertIn(q1["question_id"], study_state["attempts"])
+                self.assertNotIn(q1["question_id"], stored)
+
+                # Release background Gemini call, wait for completion, then verify card updates cleanly
+                gate.set()
+                job = at.session_state.bg_explanation_jobs[q1["question_id"]]
+                job["thread"].join(timeout=5)
+                at.run()
+                self.assertFalse(at.exception)
+                self.assertIn(q1["question_id"], stored)
+                self.assertEqual(gen_mock.call_count, 1)
+                self.assertTrue(any("Detailed mock explanation." in m.value for m in at.markdown))
+
+                # 2. Answer second question right -> no auto call, manual button creates and stores
+                [b for b in at.button if "Next" in b.label][0].click().run()
+                q2 = at.session_state.order[at.session_state.index]
+                self.assertIsNone(last_fc_data.get("answer_payload"))
+                correct_choices = [a["text"] for a in q2["answers"] if a["isCorrect"]]
+                submit_fc_check(at, q2, correct_choices)
+                self.assertFalse(at.exception)
+                self.assertNotIn(q2["question_id"], stored)
+                self.assertEqual(gen_mock.call_count, 1)
+
+                [b for b in at.button if "Create detailed explanation" in b.label][0].click().run()
+                self.assertFalse(at.exception)
+                self.assertIn(q2["question_id"], stored)
+                self.assertEqual(gen_mock.call_count, 2)
+
+                # 3. Persisted progress survives seed change; after resetting to 0, missing q1 reuses cached explanation
+                at.sidebar.text_input[0].set_value("42").run()
+                at.sidebar.text_input[0].set_value("99").run()
+                idx_q1 = next(i for i, item in enumerate(at.session_state.order) if item["question_id"] == q1["question_id"])
+                at.sidebar.number_input[0].set_value(idx_q1 + 1).run()
+                at.sidebar.button[0].click().run()
+                self.assertIn(q1["question_id"], at.session_state.study_state["attempts"])
+                [b for b in at.button if "Try again" in b.label][0].click().run()
+                submit_fc_check(at, q1, [wrong_choice])
+                self.assertFalse(at.exception)
+                self.assertEqual(gen_mock.call_count, 2)  # Reused cached explanation!
+
+                # 4. Switch to Explanations navbar view
+                at.segmented_control[0].set_value("Explanations").run()
+                self.assertFalse(at.exception)
+                self.assertTrue(any("Saved Explanations" in s.value for s in at.subheader))
+                self.assertTrue(any(q1["question_id"] in c.value for c in at.caption))
+                self.assertTrue(any(q2["question_id"] in c.value for c in at.caption))
+        finally:
+            st.cache_resource.clear()
 
 
 if __name__ == "__main__":

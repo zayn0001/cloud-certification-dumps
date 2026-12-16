@@ -311,13 +311,23 @@ def _apply_explanation_job_result(res: dict, target_question: dict) -> bool:
 
 
 def _commit_completed_background_jobs(questions_list: list[dict] | None = None) -> bool:
-    """Harvest any completed background explanation threads into session state."""
+    """Harvest completed background explanation and attempt threads into session state."""
+    changed = False
+    attempt_jobs = st.session_state.get("bg_attempt_jobs")
+    if attempt_jobs:
+        done_attempt_qids = [aqid for aqid, ajob in list(attempt_jobs.items()) if ajob.get("done")]
+        for aqid in done_attempt_qids:
+            ajob = attempt_jobs.pop(aqid)
+            if ajob.get("error"):
+                st.session_state.storage_error = ajob["error"]
+                changed = True
+
     jobs = st.session_state.get("bg_explanation_jobs")
     if not jobs:
-        return False
+        return changed
     completed_qids = [qid for qid, job in list(jobs.items()) if job.get("done")]
     if not completed_qids:
-        return False
+        return changed
     q_by_id = {item["question_id"]: item for item in (questions_list or [])}
     for qid in completed_qids:
         job = jobs.pop(qid)
@@ -325,7 +335,78 @@ def _commit_completed_background_jobs(questions_list: list[dict] | None = None) 
         if res is not None:
             target_q = q_by_id.get(qid) or job["question"]
             _apply_explanation_job_result(res, target_q)
-    return True
+            changed = True
+    return changed
+
+
+def _flush_background_attempt_jobs(qid: str | None = None) -> None:
+    """Wait briefly for any in-flight background attempt save(s) before clearing or resetting."""
+    jobs = st.session_state.get("bg_attempt_jobs")
+    if not jobs:
+        return
+    targets = [qid] if qid is not None else list(jobs.keys())
+    for target_qid in targets:
+        job = jobs.get(target_qid)
+        if job is not None and not job.get("done") and job.get("thread") is not None:
+            job["thread"].join(timeout=5)
+    _commit_completed_background_jobs(None)
+
+
+def start_background_attempt(question: dict, selected: list[str], correct: bool) -> None:
+    """Update local study_state immediately and persist the attempt to storage in a background thread."""
+    qid = question["question_id"]
+    current = get_study_state()
+    st.session_state.study_state = storage.apply_attempt_to_state(current, question, selected, correct)
+    st.session_state.pop("storage_error", None)
+
+    if not storage.is_configured():
+        return
+
+    q_snapshot = copy.deepcopy(question)
+    sel_copy = list(selected)
+    ok = bool(correct)
+    jobs = st.session_state.setdefault("bg_attempt_jobs", {})
+    prev_job = jobs.get(qid)
+    if prev_job is not None and not prev_job.get("done") and prev_job.get("thread") is not None:
+        prev_job["thread"].join(timeout=5)
+
+    job: dict = {
+        "done": False,
+        "error": None,
+        "thread": None,
+        "question_id": qid,
+    }
+
+    def _worker() -> None:
+        try:
+            storage.record_attempt(q_snapshot, sel_copy, ok)
+        except Exception as e:
+            job["error"] = str(e)
+        finally:
+            job["done"] = True
+
+    thread = threading.Thread(target=_worker, daemon=True, name=f"bg-attempt-{qid}")
+    job["thread"] = thread
+    jobs[qid] = job
+    thread.start()
+
+
+def _submit_flashcard_check(question: dict, selected: list[str]) -> None:
+    """Record a flashcard attempt immediately in memory + background storage, and queue wrong-answer explanation."""
+    qid = question["question_id"]
+    correct_texts = {a["text"] for a in question["answers"] if a["isCorrect"]}
+    ok = set(selected) == correct_texts
+    start_background_attempt(question, selected, ok)
+    if not ok:
+        existing_expls = get_explanations()
+        if qid in existing_expls:
+            _maybe_correct_answer_from_explanation(
+                question,
+                existing_expls[qid].get("explanation", ""),
+                existing_expls[qid].get("model", ""),
+            )
+        else:
+            start_background_explanation(question, trigger="wrong_answer")
 
 
 def start_background_explanation(question: dict, trigger: str = "wrong_answer", force_regenerate: bool = False) -> None:
@@ -1587,15 +1668,19 @@ with st.sidebar:
         st.warning("Reset answered progress back to 0?")
         r1, r2 = st.columns(2)
         if r1.button("Selected exam(s)", type="primary", key="reset_sel_yes", width="stretch"):
+            _flush_background_attempt_jobs(None)
             _mutate_study_state(storage.reset_progress, selected_sections)
             st.session_state.confirm_reset_progress = False
             st.session_state.revealed_qids = set()
+            st.session_state.flashcard_reset_seq = st.session_state.get("flashcard_reset_seq", 0) + 1
             st.session_state.index = 0
             st.rerun()
         if r2.button("All exams", key="reset_all_yes", width="stretch"):
+            _flush_background_attempt_jobs(None)
             _mutate_study_state(storage.reset_progress, None)
             st.session_state.confirm_reset_progress = False
             st.session_state.revealed_qids = set()
+            st.session_state.flashcard_reset_seq = st.session_state.get("flashcard_reset_seq", 0) + 1
             st.session_state.index = 0
             st.rerun()
         if st.button("Cancel", key="reset_cancel", width="stretch"):
@@ -1607,6 +1692,475 @@ with st.sidebar:
         st.caption(f"☁️ Supabase Storage · {len(attempts)} answered · {len(cheat_cards)} cheat cards · {len(explanations)} explanations")
     else:
         st.caption("⚠️ Supabase Storage not configured (session-only)")
+
+# ------------------------------------------------
+# Flashcard Question Client Bridge (5s Answer Cache + Instant Check)
+# ------------------------------------------------
+
+@st.cache_resource
+def _get_flashcard_question_component():
+    return st.components.v2.component(
+        "flashcard_question_bridge",
+        html='<div id="fc-root"></div>',
+        css="""
+:host {
+  display: block;
+  font-family: inherit;
+  color: inherit;
+}
+#fc-root {
+  font-family: inherit;
+  color: inherit;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.fc-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fc-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+  user-select: text;
+}
+.fc-option:hover {
+  background-color: color-mix(in srgb, currentColor 5%, transparent);
+}
+.fc-option.selected {
+  border-color: var(--st-primary-color, #ff4b4b);
+  background-color: color-mix(in srgb, #ff4b4b 8%, transparent);
+}
+.fc-option input {
+  margin: 3px 0 0 0;
+  accent-color: var(--st-primary-color, #ff4b4b);
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+.fc-option-text {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+.fc-option-text code, .fc-res-text code, .fc-expl code {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+.fc-actions {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+.fc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.92rem;
+  font-family: inherit;
+  cursor: pointer;
+  min-height: 38px;
+  transition: opacity 0.12s ease, background-color 0.12s ease;
+}
+.fc-btn-primary {
+  background-color: var(--st-primary-color, #ff4b4b);
+  color: #ffffff;
+  border: 1px solid var(--st-primary-color, #ff4b4b);
+  font-weight: 600;
+}
+.fc-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.fc-btn-secondary {
+  background-color: transparent;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  font-weight: 500;
+}
+.fc-btn-secondary:hover:not(:disabled) {
+  background-color: color-mix(in srgb, currentColor 6%, transparent);
+}
+.fc-alert {
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+}
+.fc-alert-success {
+  background: rgba(33, 195, 84, 0.14);
+  border: 1px solid rgba(33, 195, 84, 0.35);
+}
+.fc-alert-error {
+  background: rgba(255, 75, 75, 0.14);
+  border: 1px solid rgba(255, 75, 75, 0.35);
+}
+.fc-alert-info {
+  background: rgba(28, 131, 225, 0.14);
+  border: 1px solid rgba(28, 131, 225, 0.35);
+}
+.fc-res-item {
+  margin-bottom: 10px;
+}
+.fc-res-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.fc-icon {
+  font-weight: 700;
+  flex-shrink: 0;
+  width: 18px;
+  text-align: center;
+}
+.fc-icon-ok { color: #21c354; }
+.fc-icon-bad { color: #ff4b4b; }
+.fc-icon-idle { opacity: 0.5; }
+.fc-expl {
+  font-size: 0.85em;
+  opacity: 0.78;
+  margin: 2px 0 0 26px;
+}
+.fc-sub-note {
+  font-size: 0.82rem;
+  opacity: 0.7;
+  margin-top: 10px;
+}
+""",
+        js="""
+export default function(component) {
+  const { data, parentElement, setTriggerValue } = component;
+  const root = parentElement.getElementById('fc-root');
+  if (!root || !data || !data.qid) {
+    return;
+  }
+
+  const qid = data.qid;
+  const multi = Boolean(data.multi);
+  const options = Array.isArray(data.options) ? data.options : [];
+  const cacheKey = data.cache_key || 'cert_flashcards_answer_cache_v1';
+  const cacheVersion = data.cache_version || 'v1';
+  const dwellMs = Number.isFinite(data.dwell_ms) ? Number(data.dwell_ms) : 5000;
+  const resetSeq = Number(data.reset_seq || 0);
+  const maxCacheEntries = 300;
+
+  if (!window.__certFlashcardUi) {
+    window.__certFlashcardUi = {
+      activeQid: null,
+      resetSeq: -1,
+      dwellStartedAt: 0,
+      prefetchSentForQid: null,
+      selected: [],
+      localResult: null,
+      submitting: false,
+      timerId: null,
+    };
+  }
+  const ui = window.__certFlashcardUi;
+
+  if (ui.timerId !== null) {
+    clearTimeout(ui.timerId);
+    ui.timerId = null;
+  }
+
+  if (ui.activeQid !== qid || ui.resetSeq !== resetSeq) {
+    ui.activeQid = qid;
+    ui.resetSeq = resetSeq;
+    ui.dwellStartedAt = Date.now();
+    ui.prefetchSentForQid = null;
+    ui.selected = [];
+    ui.localResult = null;
+    ui.submitting = false;
+  }
+
+  function readCacheMap() {
+    try {
+      const raw = window.localStorage.getItem(cacheKey);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writeCacheMap(map) {
+    try {
+      const keys = Object.keys(map);
+      if (keys.length > maxCacheEntries) {
+        keys.sort((a, b) => ((map[a] && map[a].cached_at) || 0) - ((map[b] && map[b].cached_at) || 0));
+        for (let idx = 0; idx < keys.length - maxCacheEntries; idx += 1) {
+          delete map[keys[idx]];
+        }
+      }
+      window.localStorage.setItem(cacheKey, JSON.stringify(map));
+    } catch (e) {}
+  }
+
+  function getCachedAnswer(targetQid) {
+    if (data.answer_payload && data.answer_payload.qid === targetQid) {
+      return data.answer_payload;
+    }
+    const map = readCacheMap();
+    const entry = map[targetQid];
+    if (!entry) return null;
+    if (entry.version !== cacheVersion) {
+      delete map[targetQid];
+      writeCacheMap(map);
+      return null;
+    }
+    return entry;
+  }
+
+  if (data.answer_payload && data.answer_payload.qid === qid) {
+    const map = readCacheMap();
+    map[qid] = {
+      correct_texts: data.answer_payload.correct_texts || [],
+      answers: data.answer_payload.answers || [],
+      version: cacheVersion,
+      cached_at: Date.now(),
+    };
+    writeCacheMap(map);
+  }
+
+  function appendFormattedText(el, rawText) {
+    const text = String(rawText || '');
+    const parts = text.split(/(`[^`\\n]+`)/g);
+    for (const part of parts) {
+      if (!part) continue;
+      if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
+        const code = document.createElement('code');
+        code.textContent = part.slice(1, -1);
+        el.appendChild(code);
+      } else {
+        const lines = part.split('\\n');
+        lines.forEach((line, idx) => {
+          if (idx > 0) el.appendChild(document.createElement('br'));
+          el.appendChild(document.createTextNode(line));
+        });
+      }
+    }
+  }
+
+  function sameAnswerSet(aList, bList) {
+    const aSet = new Set(aList || []);
+    const bSet = new Set(bList || []);
+    if (aSet.size !== bSet.size) return false;
+    for (const item of aSet) {
+      if (!bSet.has(item)) return false;
+    }
+    return true;
+  }
+
+  function render() {
+    root.replaceChildren();
+    if (ui.localResult && ui.localResult.qid === qid) {
+      const res = ui.localResult;
+      const alertDiv = document.createElement('div');
+      if (res.type === 'check') {
+        alertDiv.className = 'fc-alert ' + (res.ok ? 'fc-alert-success' : 'fc-alert-error');
+        alertDiv.textContent = res.ok
+          ? '✅ Correct!'
+          : '❌ Not quite. The correct answer is marked below.';
+      } else {
+        alertDiv.className = 'fc-alert fc-alert-info';
+        alertDiv.textContent = '👀 Answer revealed (not counted in your score).';
+      }
+      root.appendChild(alertDiv);
+
+      const pickedSet = new Set(res.selected || []);
+      const answerByText = new Map((res.cached.answers || []).map((a) => [a.text, a]));
+      const ordered = options.map((opt) => answerByText.get(opt.text) || { text: opt.text, isCorrect: false, explanation: '' });
+
+      for (const ans of ordered) {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'fc-res-item';
+        const lineDiv = document.createElement('div');
+        lineDiv.className = 'fc-res-line';
+
+        const iconSpan = document.createElement('span');
+        const wasPicked = pickedSet.has(ans.text);
+        if (ans.isCorrect) {
+          iconSpan.className = 'fc-icon fc-icon-ok';
+          iconSpan.textContent = '✓';
+        } else if (wasPicked) {
+          iconSpan.className = 'fc-icon fc-icon-bad';
+          iconSpan.textContent = '✕';
+        } else {
+          iconSpan.className = 'fc-icon fc-icon-idle';
+          iconSpan.textContent = '○';
+        }
+        lineDiv.appendChild(iconSpan);
+
+        const txtSpan = document.createElement('span');
+        txtSpan.className = 'fc-res-text';
+        const bodyHolder = ans.isCorrect ? document.createElement('strong') : txtSpan;
+        appendFormattedText(bodyHolder, ans.text);
+        if (ans.isCorrect) {
+          txtSpan.appendChild(bodyHolder);
+        }
+        if (wasPicked) {
+          txtSpan.appendChild(document.createTextNode(' — '));
+          const em = document.createElement('em');
+          em.textContent = 'your answer';
+          txtSpan.appendChild(em);
+        }
+        lineDiv.appendChild(txtSpan);
+        itemDiv.appendChild(lineDiv);
+
+        if (ans.explanation) {
+          const explDiv = document.createElement('div');
+          explDiv.className = 'fc-expl';
+          appendFormattedText(explDiv, ans.explanation);
+          itemDiv.appendChild(explDiv);
+        }
+        root.appendChild(itemDiv);
+      }
+
+      const note = document.createElement('div');
+      note.className = 'fc-sub-note';
+      note.textContent = res.type === 'check'
+        ? (res.ok ? 'Saving progress in the background...' : 'Saving attempt & preparing explanation in the background...')
+        : 'Updating card state...';
+      root.appendChild(note);
+      return;
+    }
+
+    const optsWrap = document.createElement('div');
+    optsWrap.className = 'fc-options';
+    const selectedSet = new Set(ui.selected);
+
+    options.forEach((opt, idx) => {
+      const isChecked = selectedSet.has(opt.text);
+      const label = document.createElement('label');
+      label.className = 'fc-option' + (isChecked ? ' selected' : '');
+
+      const input = document.createElement('input');
+      input.type = multi ? 'checkbox' : 'radio';
+      input.name = multi ? `fc-cb-${qid}-${idx}` : `fc-radio-${qid}`;
+      input.checked = isChecked;
+      input.disabled = ui.submitting;
+      input.addEventListener('change', () => {
+        if (multi) {
+          const next = new Set(ui.selected);
+          if (input.checked) next.add(opt.text);
+          else next.delete(opt.text);
+          ui.selected = options.map((o) => o.text).filter((t) => next.has(t));
+        } else {
+          ui.selected = input.checked ? [opt.text] : [];
+        }
+        render();
+      });
+
+      const textSpan = document.createElement('span');
+      textSpan.className = 'fc-option-text';
+      appendFormattedText(textSpan, opt.text);
+
+      label.appendChild(input);
+      label.appendChild(textSpan);
+      optsWrap.appendChild(label);
+    });
+    root.appendChild(optsWrap);
+
+    const actionsRow = document.createElement('div');
+    actionsRow.className = 'fc-actions';
+
+    const checkBtn = document.createElement('button');
+    checkBtn.type = 'button';
+    checkBtn.className = 'fc-btn fc-btn-primary';
+    checkBtn.disabled = ui.submitting || ui.selected.length === 0;
+    checkBtn.textContent = ui.submitting ? 'Checking...' : '✓ Check answer';
+    checkBtn.addEventListener('click', () => {
+      if (ui.selected.length === 0 || ui.submitting) return;
+      const actionId = `${qid}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const cached = getCachedAnswer(qid);
+      if (cached) {
+        const ok = sameAnswerSet(ui.selected, cached.correct_texts);
+        ui.localResult = {
+          type: 'check',
+          qid,
+          selected: [...ui.selected],
+          ok,
+          cached,
+        };
+        render();
+        setTriggerValue('action', { id: actionId, type: 'check', qid, selected: [...ui.selected], ok });
+      } else {
+        ui.submitting = true;
+        render();
+        setTriggerValue('action', { id: actionId, type: 'check', qid, selected: [...ui.selected] });
+      }
+    });
+
+    const showBtn = document.createElement('button');
+    showBtn.type = 'button';
+    showBtn.className = 'fc-btn fc-btn-secondary';
+    showBtn.disabled = ui.submitting;
+    showBtn.textContent = '👁 Show answer';
+    showBtn.addEventListener('click', () => {
+      if (ui.submitting) return;
+      const actionId = `${qid}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const cached = getCachedAnswer(qid);
+      if (cached) {
+        ui.localResult = {
+          type: 'show',
+          qid,
+          selected: [],
+          ok: false,
+          cached,
+        };
+        render();
+        setTriggerValue('action', { id: actionId, type: 'show', qid });
+      } else {
+        ui.submitting = true;
+        render();
+        setTriggerValue('action', { id: actionId, type: 'show', qid });
+      }
+    });
+
+    actionsRow.appendChild(checkBtn);
+    actionsRow.appendChild(showBtn);
+    root.appendChild(actionsRow);
+  }
+
+  render();
+
+  if (!getCachedAnswer(qid) && !ui.localResult && ui.prefetchSentForQid !== qid) {
+    const elapsed = Date.now() - ui.dwellStartedAt;
+    const remaining = Math.max(0, dwellMs - elapsed);
+    ui.timerId = setTimeout(() => {
+      ui.timerId = null;
+      if (ui.activeQid === qid && !ui.localResult && ui.prefetchSentForQid !== qid) {
+        ui.prefetchSentForQid = qid;
+        setTriggerValue('prefetch', { qid, ts: Date.now() });
+      }
+    }, remaining);
+  }
+
+  return () => {
+    if (ui.timerId !== null) {
+      clearTimeout(ui.timerId);
+      ui.timerId = null;
+    }
+  };
+}
+""",
+    )
+
 
 # ------------------------------------------------
 # Flashcard
@@ -1623,6 +2177,9 @@ answers = st.session_state[key]
 attempt = attempts.get(qid)
 revealed_qids = st.session_state.setdefault("revealed_qids", set())
 is_revealed = qid in revealed_qids
+answer_overrides = study_state.get("answer_overrides") or {}
+reverted_versions = st.session_state.get("reverted_cache_versions") or {}
+cache_version = (answer_overrides.get(qid) or {}).get("updated_at") or reverted_versions.get(qid) or "v1"
 
 st.progress((i + 1) / total, text=f"Question {i + 1} of {total}")
 
@@ -1634,36 +2191,67 @@ with st.container(border=True):
     st.write("")
 
     if attempt is None and not is_revealed:
-        if multi:
-            selected = [a["text"] for a in answers if st.checkbox(md(a["text"]), key=f"cb-{qid}-{a['text']}")]
-        else:
-            choice = st.radio(
-                "Your answer",
-                [a["text"] for a in answers],
-                index=None,
-                format_func=md,
-                key=f"radio-{qid}",
-                label_visibility="collapsed",
-            )
-            selected = [choice] if choice else []
+        prefetched_qids = st.session_state.setdefault("prefetched_qids", set())
+        answer_payload = (
+            {
+                "qid": qid,
+                "correct_texts": [a["text"] for a in answers if a["isCorrect"]],
+                "answers": [
+                    {
+                        "text": a["text"],
+                        "isCorrect": bool(a["isCorrect"]),
+                        "explanation": a.get("explanation") or "",
+                    }
+                    for a in answers
+                ],
+            }
+            if qid in prefetched_qids
+            else None
+        )
+        fc_comp = _get_flashcard_question_component()
+        fc_res = fc_comp(
+            key="flashcard_question_bridge",
+            data={
+                "qid": qid,
+                "multi": multi,
+                "options": [{"text": a["text"]} for a in answers],
+                "dwell_ms": 5000,
+                "cache_key": storage.ANSWER_CACHE_STORAGE_KEY,
+                "cache_version": cache_version,
+                "reset_seq": st.session_state.get("flashcard_reset_seq", 0),
+                "answer_payload": answer_payload,
+            },
+            on_prefetch_change=lambda: None,
+            on_action_change=lambda: None,
+        )
 
-        chk_col, show_col = st.columns([2, 1])
-        if chk_col.button("Check answer", type="primary", icon=":material/check:", disabled=not selected, key=f"check-{qid}"):
-            ok = set(selected) == correct_texts
-            _mutate_study_state(storage.record_attempt, q, selected, ok)
-            if not ok:
-                existing_expls = get_explanations()
-                if qid in existing_expls:
-                    _maybe_correct_answer_from_explanation(
-                        q,
-                        existing_expls[qid].get("explanation", ""),
-                        existing_expls[qid].get("model", ""),
-                    )
-                else:
-                    start_background_explanation(q, trigger="wrong_answer")
-            st.rerun()
-        if show_col.button("Show answer", icon=":material/visibility:", key=f"show-{qid}", width="stretch"):
-            revealed_qids.add(qid)
+        action = getattr(fc_res, "action", None)
+        handled_actions = st.session_state.setdefault("handled_fc_actions", [])
+        if (
+            isinstance(action, dict)
+            and action.get("qid") == qid
+            and action.get("id") not in handled_actions
+        ):
+            if action.get("id"):
+                handled_actions.append(action["id"])
+                if len(handled_actions) > 50:
+                    del handled_actions[:-50]
+            if action.get("type") == "check":
+                selected = [opt for opt in (action.get("selected") or []) if isinstance(opt, str)]
+                if selected:
+                    _submit_flashcard_check(q, selected)
+                    st.rerun()
+            elif action.get("type") == "show":
+                revealed_qids.add(qid)
+                st.rerun()
+
+        prefetch_req = getattr(fc_res, "prefetch", None)
+        if (
+            isinstance(prefetch_req, dict)
+            and prefetch_req.get("qid") == qid
+            and qid not in prefetched_qids
+        ):
+            prefetched_qids.add(qid)
             st.rerun()
     else:
         if attempt is not None:
@@ -1674,7 +2262,6 @@ with st.container(border=True):
         else:
             st.info("Answer revealed (not counted in your score).", icon="👀")
 
-        answer_overrides = study_state.get("answer_overrides") or {}
         if qid in st.session_state.get("corrected_notices", {}) or qid in answer_overrides:
             st.info("Answer key updated permanently based on the explanation.", icon="🛠️")
 
@@ -1701,18 +2288,25 @@ with st.container(border=True):
             if act_cols[0].button("Try again", icon=":material/refresh:", key=f"retry-{qid}", width="stretch"):
                 revealed_qids.discard(qid)
                 if attempt is not None:
+                    _flush_background_attempt_jobs(qid)
                     _mutate_study_state(storage.clear_attempt, qid)
+                st.session_state.flashcard_reset_seq = st.session_state.get("flashcard_reset_seq", 0) + 1
                 st.rerun()
             if act_cols[1].button("Revert answer", icon=":material/undo:", key=f"revert-{qid}", width="stretch"):
+                _flush_background_attempt_jobs(qid)
                 _mutate_study_state(storage.revert_answer_override, q, data_dir=DATA_DIR)
                 load_questions.clear()
                 st.session_state.pop(f"shuffled-{qid}", None)
                 st.session_state.get("corrected_notices", {}).pop(qid, None)
+                st.session_state.setdefault("reverted_cache_versions", {})[qid] = str(time.time())
+                st.session_state.get("prefetched_qids", set()).discard(qid)
                 st.rerun()
         elif st.button("Try again", icon=":material/refresh:", key=f"retry-{qid}"):
             revealed_qids.discard(qid)
             if attempt is not None:
+                _flush_background_attempt_jobs(qid)
                 _mutate_study_state(storage.clear_attempt, qid)
+            st.session_state.flashcard_reset_seq = st.session_state.get("flashcard_reset_seq", 0) + 1
             st.rerun()
 
         render_ai_explanation_block(q, attempt, st.session_state.explanations)

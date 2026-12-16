@@ -24,6 +24,7 @@ STUDY_STATE_FILENAME = "study_state.json"
 MAX_ATTEMPT_LOG = 500
 MAX_EXAM_HISTORY = 30
 _EXPLANATIONS_LOCK = threading.Lock()
+_STUDY_STATE_LOCK = threading.RLock()
 
 
 def _storage_config() -> tuple[str, str, str, str]:
@@ -235,34 +236,42 @@ def _get_base_state(local_state: dict | None) -> dict:
     return normalize_study_state(local_state)
 
 
-def record_attempt(question: dict, selected: list[str], correct: bool, local_state: dict | None = None) -> dict:
-    """Persist a single question attempt and append to the attempt log."""
-    state = _get_base_state(local_state)
+def apply_attempt_to_state(state: dict, question: dict, selected: list[str], correct: bool) -> dict:
+    """Apply a single question attempt cleanly to an in-memory study state copy."""
+    updated = normalize_study_state(state)
     now = datetime.now(timezone.utc).isoformat()
     qid = question["question_id"]
     section = question["section_name"]
-    state["attempts"][qid] = {
+    updated["attempts"][qid] = {
         "selected": list(selected),
         "correct": bool(correct),
         "section_name": section,
         "updated_at": now,
     }
-    state["attempt_log"].append({
+    updated["attempt_log"].append({
         "question_id": qid,
         "section_name": section,
         "correct": bool(correct),
         "at": now,
     })
-    state["attempt_log"] = state["attempt_log"][-MAX_ATTEMPT_LOG:]
-    return _persist_study_state(state)
+    updated["attempt_log"] = updated["attempt_log"][-MAX_ATTEMPT_LOG:]
+    return updated
+
+
+def record_attempt(question: dict, selected: list[str], correct: bool, local_state: dict | None = None) -> dict:
+    """Persist a single question attempt and append to the attempt log."""
+    with _STUDY_STATE_LOCK:
+        state = apply_attempt_to_state(_get_base_state(local_state), question, selected, correct)
+        return _persist_study_state(state)
 
 
 def clear_attempt(question_id: str, local_state: dict | None = None) -> dict:
     """Remove a single question's recorded attempt so the user can retry it."""
-    state = _get_base_state(local_state)
-    state["attempts"].pop(question_id, None)
-    state["attempt_log"] = [entry for entry in state["attempt_log"] if entry.get("question_id") != question_id]
-    return _persist_study_state(state)
+    with _STUDY_STATE_LOCK:
+        state = _get_base_state(local_state)
+        state["attempts"].pop(question_id, None)
+        state["attempt_log"] = [entry for entry in state["attempt_log"] if entry.get("question_id") != question_id]
+        return _persist_study_state(state)
 
 
 def reset_progress(section_names: list[str] | None = None, local_state: dict | None = None) -> dict:
@@ -270,25 +279,26 @@ def reset_progress(section_names: list[str] | None = None, local_state: dict | N
 
     Preserves saved cheat sheet cards and exam history unless clearing everything explicitly.
     """
-    state = _get_base_state(local_state)
-    if not section_names:
-        state["attempts"] = {}
-        state["attempt_log"] = []
-        state["exam_session"] = None
-    else:
-        target = set(section_names)
-        state["attempts"] = {
-            qid: rec
-            for qid, rec in state["attempts"].items()
-            if rec.get("section_name") not in target
-        }
-        state["attempt_log"] = [
-            entry for entry in state["attempt_log"] if entry.get("section_name") not in target
-        ]
-        sess = state.get("exam_session")
-        if sess and set(sess.get("sections") or []) & target:
+    with _STUDY_STATE_LOCK:
+        state = _get_base_state(local_state)
+        if not section_names:
+            state["attempts"] = {}
+            state["attempt_log"] = []
             state["exam_session"] = None
-    return _persist_study_state(state)
+        else:
+            target = set(section_names)
+            state["attempts"] = {
+                qid: rec
+                for qid, rec in state["attempts"].items()
+                if rec.get("section_name") not in target
+            }
+            state["attempt_log"] = [
+                entry for entry in state["attempt_log"] if entry.get("section_name") not in target
+            ]
+            sess = state.get("exam_session")
+            if sess and set(sess.get("sections") or []) & target:
+                state["exam_session"] = None
+        return _persist_study_state(state)
 
 
 def add_cheat_sheet_cards(
@@ -298,55 +308,60 @@ def add_cheat_sheet_cards(
     local_state: dict | None = None,
 ) -> dict:
     """Add generated or manual cheat sheet flashcards, optionally replacing matching prior cards."""
-    state = _get_base_state(local_state)
-    existing = list(state["cheat_sheets"])
-    if replace_sections:
-        target_secs = set(replace_sections)
-        existing = [
-            c
-            for c in existing
-            if not (
-                c.get("section_name") in target_secs
-                and (replace_source is None or c.get("source") == replace_source)
-            )
-        ]
-    state["cheat_sheets"] = list(cards) + existing
-    return _persist_study_state(state)
+    with _STUDY_STATE_LOCK:
+        state = _get_base_state(local_state)
+        existing = list(state["cheat_sheets"])
+        if replace_sections:
+            target_secs = set(replace_sections)
+            existing = [
+                c
+                for c in existing
+                if not (
+                    c.get("section_name") in target_secs
+                    and (replace_source is None or c.get("source") == replace_source)
+                )
+            ]
+        state["cheat_sheets"] = list(cards) + existing
+        return _persist_study_state(state)
 
 
 def toggle_cheat_card_mastered(card_id: str, local_state: dict | None = None) -> dict:
     """Toggle the mastered flag on one cheat sheet card."""
-    state = _get_base_state(local_state)
-    for card in state["cheat_sheets"]:
-        if card.get("card_id") == card_id:
-            card["mastered"] = not bool(card.get("mastered", False))
-            break
-    return _persist_study_state(state)
+    with _STUDY_STATE_LOCK:
+        state = _get_base_state(local_state)
+        for card in state["cheat_sheets"]:
+            if card.get("card_id") == card_id:
+                card["mastered"] = not bool(card.get("mastered", False))
+                break
+        return _persist_study_state(state)
 
 
 def delete_cheat_card(card_id: str, local_state: dict | None = None) -> dict:
     """Delete a single cheat sheet card by card_id."""
-    state = _get_base_state(local_state)
-    state["cheat_sheets"] = [c for c in state["cheat_sheets"] if c.get("card_id") != card_id]
-    return _persist_study_state(state)
+    with _STUDY_STATE_LOCK:
+        state = _get_base_state(local_state)
+        state["cheat_sheets"] = [c for c in state["cheat_sheets"] if c.get("card_id") != card_id]
+        return _persist_study_state(state)
 
 
 def clear_cheat_sheets(section_names: list[str] | None = None, local_state: dict | None = None) -> dict:
     """Delete cheat sheet cards for selected sections or all sections."""
-    state = _get_base_state(local_state)
-    if not section_names:
-        state["cheat_sheets"] = []
-    else:
-        target = set(section_names)
-        state["cheat_sheets"] = [c for c in state["cheat_sheets"] if c.get("section_name") not in target]
-    return _persist_study_state(state)
+    with _STUDY_STATE_LOCK:
+        state = _get_base_state(local_state)
+        if not section_names:
+            state["cheat_sheets"] = []
+        else:
+            target = set(section_names)
+            state["cheat_sheets"] = [c for c in state["cheat_sheets"] if c.get("section_name") not in target]
+        return _persist_study_state(state)
 
 
 def save_exam_session(exam_session: dict | None, local_state: dict | None = None) -> dict:
     """Persist the active or completed practice exam session."""
-    state = _get_base_state(local_state)
-    state["exam_session"] = dict(exam_session) if exam_session else None
-    return _persist_study_state(state)
+    with _STUDY_STATE_LOCK:
+        state = _get_base_state(local_state)
+        state["exam_session"] = dict(exam_session) if exam_session else None
+        return _persist_study_state(state)
 
 
 def record_exam_submission(
@@ -356,27 +371,28 @@ def record_exam_submission(
     local_state: dict | None = None,
 ) -> dict:
     """Persist submitted exam session, append exam_history, and record answered questions in progress."""
-    state = _get_base_state(local_state)
-    now = datetime.now(timezone.utc).isoformat()
-    for question, selected, correct in answered_records:
-        qid = question["question_id"]
-        section = question["section_name"]
-        state["attempts"][qid] = {
-            "selected": list(selected),
-            "correct": bool(correct),
-            "section_name": section,
-            "updated_at": now,
-        }
-        state["attempt_log"].append({
-            "question_id": qid,
-            "section_name": section,
-            "correct": bool(correct),
-            "at": now,
-        })
-    state["attempt_log"] = state["attempt_log"][-MAX_ATTEMPT_LOG:]
-    state["exam_session"] = dict(exam_session)
-    state["exam_history"] = ([history_entry] + list(state["exam_history"]))[:MAX_EXAM_HISTORY]
-    return _persist_study_state(state)
+    with _STUDY_STATE_LOCK:
+        state = _get_base_state(local_state)
+        now = datetime.now(timezone.utc).isoformat()
+        for question, selected, correct in answered_records:
+            qid = question["question_id"]
+            section = question["section_name"]
+            state["attempts"][qid] = {
+                "selected": list(selected),
+                "correct": bool(correct),
+                "section_name": section,
+                "updated_at": now,
+            }
+            state["attempt_log"].append({
+                "question_id": qid,
+                "section_name": section,
+                "correct": bool(correct),
+                "at": now,
+            })
+        state["attempt_log"] = state["attempt_log"][-MAX_ATTEMPT_LOG:]
+        state["exam_session"] = dict(exam_session)
+        state["exam_history"] = ([history_entry] + list(state["exam_history"]))[:MAX_EXAM_HISTORY]
+        return _persist_study_state(state)
 
 
 def _apply_override_to_question_dict(q: dict, corrected_set: set[str]) -> None:
@@ -455,23 +471,24 @@ def save_answer_override(
     if not valid_texts:
         return normalize_study_state(local_state)
 
-    state = _get_base_state(local_state)
-    qid = question["question_id"]
-    existing_ov = state["answer_overrides"].get(qid) or {}
-    previous_correct = existing_ov.get("previous_correct_texts") or [
-        a["text"] for a in question["answers"] if a["isCorrect"]
-    ]
-    state["answer_overrides"][qid] = {
-        "question_id": qid,
-        "correct_texts": valid_texts,
-        "previous_correct_texts": previous_correct,
-        "model": model,
-        "updated_at": datetime.now(timezone.utc).isoformat(),
-    }
-    _regrade_attempt_for_override(state, qid, set(valid_texts))
-    if data_dir is not None:
-        apply_answer_override_to_files(qid, valid_texts, data_dir)
-    return _persist_study_state(state)
+    with _STUDY_STATE_LOCK:
+        state = _get_base_state(local_state)
+        qid = question["question_id"]
+        existing_ov = state["answer_overrides"].get(qid) or {}
+        previous_correct = existing_ov.get("previous_correct_texts") or [
+            a["text"] for a in question["answers"] if a["isCorrect"]
+        ]
+        state["answer_overrides"][qid] = {
+            "question_id": qid,
+            "correct_texts": valid_texts,
+            "previous_correct_texts": previous_correct,
+            "model": model,
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        }
+        _regrade_attempt_for_override(state, qid, set(valid_texts))
+        if data_dir is not None:
+            apply_answer_override_to_files(qid, valid_texts, data_dir)
+        return _persist_study_state(state)
 
 
 def revert_answer_override(
@@ -480,18 +497,20 @@ def revert_answer_override(
     local_state: dict | None = None,
 ) -> dict:
     """Revert a question's answer key back to its original dataset marking."""
-    state = _get_base_state(local_state)
-    qid = question["question_id"]
-    ov = state["answer_overrides"].pop(qid, None)
-    if ov and ov.get("previous_correct_texts"):
-        prev = list(ov["previous_correct_texts"])
-        _regrade_attempt_for_override(state, qid, set(prev))
-        if data_dir is not None:
-            apply_answer_override_to_files(qid, prev, data_dir)
-    return _persist_study_state(state)
+    with _STUDY_STATE_LOCK:
+        state = _get_base_state(local_state)
+        qid = question["question_id"]
+        ov = state["answer_overrides"].pop(qid, None)
+        if ov and ov.get("previous_correct_texts"):
+            prev = list(ov["previous_correct_texts"])
+            _regrade_attempt_for_override(state, qid, set(prev))
+            if data_dir is not None:
+                apply_answer_override_to_files(qid, prev, data_dir)
+        return _persist_study_state(state)
 
 
 SIDEBAR_PREFS_STORAGE_KEY = "cert_flashcards_sidebar_prefs_v1"
+ANSWER_CACHE_STORAGE_KEY = "cert_flashcards_answer_cache_v1"
 VALID_STATUS_FILTERS = ("All", "Unanswered", "Wrong")
 
 

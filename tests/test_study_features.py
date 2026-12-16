@@ -233,66 +233,88 @@ class TestNewStreamlitFlows(unittest.TestCase):
                 "created_at": "2026-12-15T00:00:00Z",
             }], "gemini-3.5-flash-lite")
 
-        with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
-            storage, "load_explanations", return_value={}
-        ), mock.patch.object(
-            storage, "load_study_state", side_effect=fake_load_state
-        ), mock.patch.object(
-            storage, "_write_json_object", side_effect=fake_write_obj
-        ), mock.patch.object(
-            explainer, "generate_explanation", return_value=("Mock expl", "gemini-3.5-flash-lite")
-        ), mock.patch.object(
-            explainer, "generate_cheat_sheet", side_effect=fake_cheat_sheet
-        ):
-            at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=20)
-            at.run()
-            self.assertFalse(at.exception)
+        import streamlit as st
+        from types import SimpleNamespace
 
-            # 1. Answer 1 question on Flashcards and verify persisted in remote_state
-            q1 = at.session_state.order[0]
-            choice = next(a["text"] for a in q1["answers"] if a["isCorrect"])
-            if at.radio:
-                at.radio[0].set_value(choice).run()
-            else:
-                for cb in at.checkbox:
-                    if choice in cb.label:
-                        cb.set_value(True).run()
-                        break
-            [b for b in at.button if "Check answer" in b.label][0].click().run()
-            self.assertIn(q1["question_id"], remote_state["attempts"])
+        queued_fc_action = {}
 
-            # 2. Switch to Cheat Sheets -> Generate card -> Flip -> Mark mastered
-            at.segmented_control[0].set_value("Cheat Sheets").run()
-            self.assertFalse(at.exception)
-            [b for b in at.button if "Generate Cheat Sheet Cards" in b.label][0].click().run()
-            self.assertFalse(at.exception)
-            self.assertEqual(len(remote_state["cheat_sheets"]), 1)
-            [b for b in at.button if "Flip Card" in b.label][0].click().run()
-            self.assertTrue(any("Mock Rule Back" in m.value for m in at.markdown))
-            [b for b in at.button if "Mark mastered" in b.label][0].click().run()
-            self.assertTrue(remote_state["cheat_sheets"][0]["mastered"])
+        def comp_factory(name, **comp_kwargs):
+            def mount(**call_kwargs):
+                if name == "flashcard_question_bridge":
+                    return SimpleNamespace(prefetch=None, action=queued_fc_action.pop("action", None))
+                return SimpleNamespace(prefs=None)
 
-            # 3. Switch to Practice Exam -> Start Quick Sprint -> Submit -> Confirm
-            at.segmented_control[0].set_value("Practice Exam").run()
-            self.assertFalse(at.exception)
-            [r for r in at.radio if r.label == "Length"][0].set_value("Quick Sprint (10 questions · 25 min)").run()
-            [b for b in at.button if "Start Practice Exam" in b.label][0].click().run()
-            self.assertFalse(at.exception)
-            self.assertIsNotNone(remote_state["exam_session"])
-            self.assertEqual(len(remote_state["exam_session"]["question_ids"]), 10)
-            [b for b in at.button if "Submit exam" in b.label][0].click().run()
-            [b for b in at.button if b.label == "Confirm"][0].click().run()
-            self.assertFalse(at.exception)
-            self.assertEqual(len(remote_state["exam_history"]), 1)
+            return mount
 
-            # 4. Back to Flashcards -> Restart progress to 0
-            at.segmented_control[0].set_value("Flashcards").run()
-            self.assertFalse(at.exception)
-            [b for b in at.sidebar.button if "Restart progress to 0" in b.label][0].click().run()
-            [b for b in at.sidebar.button if "All exams" in b.label][0].click().run()
-            self.assertFalse(at.exception)
-            self.assertEqual(remote_state["attempts"], {})
-            self.assertEqual(remote_state["attempt_log"], [])
+        st.cache_resource.clear()
+        try:
+            with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
+                storage, "load_explanations", return_value={}
+            ), mock.patch.object(
+                storage, "load_study_state", side_effect=fake_load_state
+            ), mock.patch.object(
+                storage, "_write_json_object", side_effect=fake_write_obj
+            ), mock.patch.object(
+                explainer, "generate_explanation", return_value=("Mock expl", "gemini-3.5-flash-lite")
+            ), mock.patch.object(
+                explainer, "generate_cheat_sheet", side_effect=fake_cheat_sheet
+            ), mock.patch(
+                "streamlit.components.v2.component", side_effect=comp_factory
+            ):
+                at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=20)
+                at.run()
+                self.assertFalse(at.exception)
+
+                # 1. Answer 1 question on Flashcards and verify persisted in background to remote_state
+                q1 = at.session_state.order[0]
+                choices = [a["text"] for a in q1["answers"] if a["isCorrect"]]
+                queued_fc_action["action"] = {
+                    "id": "study-act-1",
+                    "type": "check",
+                    "qid": q1["question_id"],
+                    "selected": choices,
+                }
+                at.run()
+                if "bg_attempt_jobs" in at.session_state:
+                    for aj in list(at.session_state["bg_attempt_jobs"].values()):
+                        if aj.get("thread") is not None:
+                            aj["thread"].join(timeout=5)
+                self.assertIn(q1["question_id"], remote_state["attempts"])
+
+                # 2. Switch to Cheat Sheets -> Generate card -> Flip -> Mark mastered
+                at.segmented_control[0].set_value("Cheat Sheets").run()
+                self.assertFalse(at.exception)
+                [b for b in at.button if "Generate Cheat Sheet Cards" in b.label][0].click().run()
+                self.assertFalse(at.exception)
+                self.assertEqual(len(remote_state["cheat_sheets"]), 1)
+                [b for b in at.button if "Flip Card" in b.label][0].click().run()
+                self.assertTrue(any("Mock Rule Back" in m.value for m in at.markdown))
+                [b for b in at.button if "Mark mastered" in b.label][0].click().run()
+                self.assertTrue(remote_state["cheat_sheets"][0]["mastered"])
+
+                # 3. Switch to Practice Exam -> Start Quick Sprint -> Submit -> Confirm
+                at.segmented_control[0].set_value("Practice Exam").run()
+                self.assertFalse(at.exception)
+                [r for r in at.radio if r.label == "Length"][0].set_value("Quick Sprint (10 questions · 25 min)").run()
+                [b for b in at.button if "Start Practice Exam" in b.label][0].click().run()
+                self.assertFalse(at.exception)
+                self.assertIsNotNone(remote_state["exam_session"])
+                self.assertEqual(len(remote_state["exam_session"]["question_ids"]), 10)
+                [b for b in at.button if "Submit exam" in b.label][0].click().run()
+                [b for b in at.button if b.label == "Confirm"][0].click().run()
+                self.assertFalse(at.exception)
+                self.assertEqual(len(remote_state["exam_history"]), 1)
+
+                # 4. Back to Flashcards -> Restart progress to 0
+                at.segmented_control[0].set_value("Flashcards").run()
+                self.assertFalse(at.exception)
+                [b for b in at.sidebar.button if "Restart progress to 0" in b.label][0].click().run()
+                [b for b in at.sidebar.button if "All exams" in b.label][0].click().run()
+                self.assertFalse(at.exception)
+                self.assertEqual(remote_state["attempts"], {})
+                self.assertEqual(remote_state["attempt_log"], [])
+        finally:
+            st.cache_resource.clear()
 
     def test_answer_correction_from_explanation_updates_permanently_and_regrades(self):
         remote_state = storage.default_study_state()
@@ -327,48 +349,76 @@ class TestNewStreamlitFlows(unittest.TestCase):
                 "gemini-3.5-flash-lite",
             )
 
-        with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
-            storage, "load_explanations", side_effect=fake_load_expl
-        ), mock.patch.object(
-            storage, "save_explanation", side_effect=fake_save_expl
-        ), mock.patch.object(
-            storage, "update_explanation_answers", side_effect=fake_update_expl
-        ), mock.patch.object(
-            storage, "load_study_state", side_effect=fake_load_state
-        ), mock.patch.object(
-            storage, "_write_json_object", side_effect=fake_write_obj
-        ), mock.patch.object(
-            storage, "apply_answer_override_to_files", return_value=False
-        ), mock.patch.object(
-            explainer, "generate_explanation", side_effect=fake_gen_expl
-        ):
-            at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=20)
-            at.run()
-            at.sidebar.text_input[0].set_value("77").run()
-            # Ensure we pick a single-choice question so picking 1 wrong option matches the 1 corrected option
-            idx_single = next(
-                idx for idx, item in enumerate(at.session_state.order)
-                if sum(1 for a in item["answers"] if a["isCorrect"]) == 1
-            )
-            at.sidebar.number_input[0].set_value(idx_single + 1).run()
-            at.sidebar.button[0].click().run()
-            q = at.session_state.order[at.session_state.index]
-            qid = q["question_id"]
-            wrong_choice = next(a["text"] for a in q["answers"] if not a["isCorrect"])
-            at.radio[0].set_value(wrong_choice).run()
-            [b for b in at.button if "Check answer" in b.label][0].click().run()
-            jobs = at.session_state["bg_explanation_jobs"] if "bg_explanation_jobs" in at.session_state else {}
-            if qid in jobs:
-                jobs[qid]["thread"].join(timeout=5)
-                at.run()
+        import streamlit as st
+        from types import SimpleNamespace
 
-            self.assertFalse(at.exception)
-            self.assertIn(qid, remote_state["answer_overrides"])
-            self.assertEqual(remote_state["answer_overrides"][qid]["correct_texts"], [wrong_choice])
-            self.assertTrue(remote_state["attempts"][qid]["correct"])
-            self.assertNotIn("CORRECTED_ANSWERS", remote_expl[qid]["explanation"])
-            self.assertEqual(remote_expl[qid]["correct_answers"], [wrong_choice])
-            self.assertTrue(any("Answer key updated permanently" in i.value for i in at.info))
+        queued_fc_action = {}
+
+        def comp_factory(name, **comp_kwargs):
+            def mount(**call_kwargs):
+                if name == "flashcard_question_bridge":
+                    return SimpleNamespace(prefetch=None, action=queued_fc_action.pop("action", None))
+                return SimpleNamespace(prefs=None)
+
+            return mount
+
+        st.cache_resource.clear()
+        try:
+            with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
+                storage, "load_explanations", side_effect=fake_load_expl
+            ), mock.patch.object(
+                storage, "save_explanation", side_effect=fake_save_expl
+            ), mock.patch.object(
+                storage, "update_explanation_answers", side_effect=fake_update_expl
+            ), mock.patch.object(
+                storage, "load_study_state", side_effect=fake_load_state
+            ), mock.patch.object(
+                storage, "_write_json_object", side_effect=fake_write_obj
+            ), mock.patch.object(
+                storage, "apply_answer_override_to_files", return_value=False
+            ), mock.patch.object(
+                explainer, "generate_explanation", side_effect=fake_gen_expl
+            ), mock.patch(
+                "streamlit.components.v2.component", side_effect=comp_factory
+            ):
+                at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=20)
+                at.run()
+                at.sidebar.text_input[0].set_value("77").run()
+                # Ensure we pick a single-choice question so picking 1 wrong option matches the 1 corrected option
+                idx_single = next(
+                    idx for idx, item in enumerate(at.session_state.order)
+                    if sum(1 for a in item["answers"] if a["isCorrect"]) == 1
+                )
+                at.sidebar.number_input[0].set_value(idx_single + 1).run()
+                at.sidebar.button[0].click().run()
+                q = at.session_state.order[at.session_state.index]
+                qid = q["question_id"]
+                wrong_choice = next(a["text"] for a in q["answers"] if not a["isCorrect"])
+                queued_fc_action["action"] = {
+                    "id": "override-act-1",
+                    "type": "check",
+                    "qid": qid,
+                    "selected": [wrong_choice],
+                }
+                at.run()
+                if "bg_attempt_jobs" in at.session_state:
+                    for aj in list(at.session_state["bg_attempt_jobs"].values()):
+                        if aj.get("thread") is not None:
+                            aj["thread"].join(timeout=5)
+                jobs = at.session_state["bg_explanation_jobs"] if "bg_explanation_jobs" in at.session_state else {}
+                if qid in jobs:
+                    jobs[qid]["thread"].join(timeout=5)
+                    at.run()
+
+                self.assertFalse(at.exception)
+                self.assertIn(qid, remote_state["answer_overrides"])
+                self.assertEqual(remote_state["answer_overrides"][qid]["correct_texts"], [wrong_choice])
+                self.assertTrue(remote_state["attempts"][qid]["correct"])
+                self.assertNotIn("CORRECTED_ANSWERS", remote_expl[qid]["explanation"])
+                self.assertEqual(remote_expl[qid]["correct_answers"], [wrong_choice])
+                self.assertTrue(any("Answer key updated permanently" in i.value for i in at.info))
+        finally:
+            st.cache_resource.clear()
 
 
 class TestAnswerOverrideHelpers(unittest.TestCase):
@@ -565,10 +615,16 @@ class TestSidebarLocalStoragePrefs(unittest.TestCase):
             "question_number": 12,
         })
 
-        def fake_comp(**kwargs):
-            calls.append(kwargs["data"])
-            # First call simulates browser returning saved localStorage JSON
-            return FakeResult(saved_json if len(calls) == 1 else saved_json)
+        from types import SimpleNamespace
+
+        def comp_factory(name, **comp_kwargs):
+            def mount(**kwargs):
+                if name == "sidebar_local_storage":
+                    calls.append(kwargs["data"])
+                    return FakeResult(saved_json if len(calls) == 1 else saved_json)
+                return SimpleNamespace(prefetch=None, action=None)
+
+            return mount
 
         remote_state = storage.default_study_state()
         import streamlit as st
@@ -581,7 +637,7 @@ class TestSidebarLocalStoragePrefs(unittest.TestCase):
                 storage, "load_study_state", side_effect=lambda: storage.normalize_study_state(remote_state)
             ), mock.patch.object(
                 storage, "_write_json_object", side_effect=lambda f, d: remote_state.update(d)
-            ), mock.patch("streamlit.components.v2.component", return_value=fake_comp):
+            ), mock.patch("streamlit.components.v2.component", side_effect=comp_factory):
                 at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=20)
                 at.run()
                 self.assertFalse(at.exception)
