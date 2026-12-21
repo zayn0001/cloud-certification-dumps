@@ -195,6 +195,26 @@ class TestPracticeExamLogic(unittest.TestCase):
         self.assertEqual(hist["minutes_used"], 2)
         self.assertEqual(len(answered_recs), 2)
 
+    def test_draw_uses_unanswered_before_answered(self):
+        section = "Google Cloud Professional ML Engineer"
+        pool = [q for q in SAMPLE_PMLE if q.get("section_name") == section]
+        n = max(1, len(pool) // 2)
+        # Mark everything answered except n questions, all skewed into whatever domains they fall in.
+        unanswered_ids = {q["question_id"] for q in pool[-n:]}
+        attempts = {
+            q["question_id"]: {"selected": ["Right"], "correct": i % 2 == 0}
+            for i, q in enumerate(pool) if q["question_id"] not in unanswered_ids
+        }
+        for seed in range(10):
+            drawn = practice_exam.draw_exam_questions(pool, [section], total_n=n, attempts=attempts, seed=seed)
+            self.assertEqual({q["question_id"] for q in drawn}, unanswered_ids)
+
+        # Asking for more than the unanswered count: all unanswered included, rest answered.
+        drawn = practice_exam.draw_exam_questions(pool, [section], total_n=n + 1, attempts=attempts, seed=3)
+        ids = {q["question_id"] for q in drawn}
+        self.assertEqual(len(ids), n + 1)
+        self.assertTrue(unanswered_ids <= ids)
+
 
 try:
     from streamlit.testing.v1 import AppTest

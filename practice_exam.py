@@ -270,38 +270,78 @@ def draw_exam_questions(
     questions: list[dict],
     section_names: list[str],
     total_n: int,
-    prioritize_unseen_or_wrong: bool = False,
+    prioritize_unseen_or_wrong: bool = True,
     attempts: dict | None = None,
     seed: int | None = None,
 ) -> list[dict]:
-    """Sample `total_n` questions according to the exam plan and return them shuffled."""
+    """Sample `total_n` questions according to the exam plan and return them shuffled.
+
+    With `prioritize_unseen_or_wrong` (the default), unanswered questions are always used first:
+    each domain takes its unanswered questions, any shortfall is filled with unanswered questions
+    from other domains, and previously answered questions (missed before correct) are only used
+    once every unanswered question in the selected exams is already in the draw.
+    """
     rng = random.Random(seed)
     plan = build_exam_plan(questions, section_names, total_n)
     attempts = attempts or {}
+    target_n = sum(row["target"] for row in plan)
     picked: list[dict] = []
     seen_ids: set[str] = set()
 
-    for row in plan:
-        need = row["target"]
-        if need <= 0:
-            continue
-        candidates = [q for q in row["_pool"] if q["question_id"] not in seen_ids]
-        if prioritize_unseen_or_wrong:
-            unseen = [q for q in candidates if q["question_id"] not in attempts]
-            wrong = [q for q in candidates if q["question_id"] in attempts and not attempts[q["question_id"]].get("correct")]
-            correct = [q for q in candidates if q["question_id"] in attempts and attempts[q["question_id"]].get("correct")]
-            rng.shuffle(unseen)
-            rng.shuffle(wrong)
-            rng.shuffle(correct)
-            ordered = unseen + wrong + correct
-        else:
-            ordered = list(candidates)
-            rng.shuffle(ordered)
-
-        chosen = ordered[:need]
-        for q in chosen:
+    def take(qs: list[dict], n: int) -> int:
+        count = 0
+        for q in qs:
+            if count >= n:
+                break
+            if q["question_id"] in seen_ids:
+                continue
             seen_ids.add(q["question_id"])
             picked.append(q)
+            count += 1
+        return count
+
+    if not prioritize_unseen_or_wrong:
+        for row in plan:
+            ordered = list(row["_pool"])
+            rng.shuffle(ordered)
+            take(ordered, row["target"])
+        rng.shuffle(picked)
+        return picked
+
+    def shuffled(qs: list[dict]) -> list[dict]:
+        out = list(qs)
+        rng.shuffle(out)
+        return out
+
+    # 1) Unanswered questions within each domain, following the plan's weights.
+    deficits: list[tuple[dict, int]] = []
+    for row in plan:
+        if row["target"] <= 0:
+            continue
+        unseen = shuffled([q for q in row["_pool"] if q["question_id"] not in attempts])
+        got = take(unseen, row["target"])
+        deficits.append((row, row["target"] - got))
+
+    # 2) Fill any shortfall with unanswered questions from anywhere in the selected exams.
+    remaining = target_n - len(picked)
+    if remaining > 0:
+        wanted = set(section_names)
+        unseen_all = shuffled([
+            q for q in questions
+            if q.get("section_name") in wanted and q["question_id"] not in attempts
+        ])
+        remaining -= take(unseen_all, remaining)
+
+    # 3) Only now fall back to answered questions: previously missed first, then correct.
+    for row, deficit in deficits:
+        if remaining <= 0:
+            break
+        if deficit <= 0:
+            continue
+        answered = [q for q in row["_pool"] if q["question_id"] in attempts]
+        wrong = shuffled([q for q in answered if not attempts[q["question_id"]].get("correct")])
+        correct = shuffled([q for q in answered if attempts[q["question_id"]].get("correct")])
+        remaining -= take(wrong + correct, min(deficit, remaining))
 
     rng.shuffle(picked)
     return picked
@@ -312,7 +352,7 @@ def create_exam_session(
     section_names: list[str],
     total_n: int,
     duration_min: int,
-    prioritize_unseen_or_wrong: bool = False,
+    prioritize_unseen_or_wrong: bool = True,
     attempts: dict | None = None,
     now_ts: float | None = None,
     seed: int | None = None,

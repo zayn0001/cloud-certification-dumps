@@ -1287,7 +1287,7 @@ def _render_exam_setup(questions: list[dict], selected_sections: list[str], stud
         c1, c2 = st.columns(2)
         actual_n = c1.number_input("Questions", min_value=5, max_value=pool_count, value=min(full_n, pool_count), step=5, key="pe_custom_n")
         req_min = c2.number_input("Time limit (minutes)", min_value=5, max_value=360, value=max(10, int(actual_n * 2)), step=5, key="pe_custom_min")
-    prioritize = st.checkbox("Prioritize unanswered and previously missed questions", value=True, key="pe_prioritize")
+    st.caption("Unanswered questions are used first; answered ones are only added once all unanswered questions are used up.")
 
     plan = practice_exam.build_exam_plan(questions, chosen_exams, actual_n)
     with st.expander(f"How the {actual_n} questions are drawn (pool: {pool_count})", expanded=False):
@@ -1301,7 +1301,7 @@ def _render_exam_setup(questions: list[dict], selected_sections: list[str], stud
             chosen_exams,
             total_n=actual_n,
             duration_min=req_min,
-            prioritize_unseen_or_wrong=prioritize,
+            prioritize_unseen_or_wrong=True,
             attempts=study_state.get("attempts") or {},
         )
         _mutate_study_state(storage.save_exam_session, session)
