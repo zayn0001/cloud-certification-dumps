@@ -565,11 +565,140 @@ def clear_cheat_sheets(section_names: list[str] | None = None, local_state: dict
         return _persist_study_state(state)
 
 
+def is_selection_correct(question: dict, selected: list[str]) -> bool:
+    """Return True when `selected` non-emptily matches all correct options of `question`."""
+    correct_set = {a["text"] for a in (question.get("answers") or []) if a.get("isCorrect")}
+    return bool(selected) and set(selected) == correct_set
+
+
+def _finalize_attempt_records(
+    state: dict,
+    records: list[tuple[dict, list[str], bool]],
+    now_dt: datetime | None = None,
+) -> dict:
+    """Write finalized attempt entries, append once to attempt_log, and advance SRS schedules."""
+    ref_dt = (now_dt or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    now_iso = ref_dt.isoformat()
+    for question, selected, correct in records:
+        qid = question["question_id"]
+        section = question["section_name"]
+        state["attempts"][qid] = {
+            "selected": list(selected),
+            "correct": bool(correct),
+            "section_name": section,
+            "updated_at": now_iso,
+        }
+        state["attempt_log"].append({
+            "question_id": qid,
+            "section_name": section,
+            "correct": bool(correct),
+            "at": now_iso,
+        })
+        state["srs"][qid] = compute_next_srs(
+            state["srs"].get(qid),
+            quality=3 if correct else 1,
+            now=ref_dt,
+            section_name=section,
+        )
+    state["attempt_log"] = state["attempt_log"][-MAX_ATTEMPT_LOG:]
+    return state
+
+
+def apply_exam_answer_to_state(state: dict, question: dict, selected: list[str], exam_id: str) -> dict:
+    """Sync an in-progress practice exam selection for an unanswered question into attempts."""
+    updated = normalize_study_state(state)
+    qid = question["question_id"]
+    existing = updated["attempts"].get(qid)
+    cleaned_sel = list(selected or [])
+    if cleaned_sel:
+        if existing is None or (exam_id and existing.get("exam_id") == exam_id):
+            updated["attempts"][qid] = {
+                "selected": cleaned_sel,
+                "correct": is_selection_correct(question, cleaned_sel),
+                "section_name": question["section_name"],
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+                "exam_id": str(exam_id or ""),
+            }
+    elif existing is not None and exam_id and existing.get("exam_id") == exam_id:
+        updated["attempts"].pop(qid, None)
+    return updated
+
+
+def sync_exam_answers_to_attempts(state: dict, questions_by_id: dict[str, dict]) -> tuple[dict, bool]:
+    """Backfill any answered practice exam questions missing from attempts."""
+    if not isinstance(state, dict) or not questions_by_id:
+        return state, False
+    sess = state.get("exam_session")
+    if not isinstance(sess, dict):
+        return state, False
+    exam_answers = sess.get("answers")
+    if not isinstance(exam_answers, dict) or not exam_answers:
+        return state, False
+
+    attempts = state.get("attempts") or {}
+    exam_id = str(sess.get("id") or "")
+    submitted = sess.get("submitted_at") is not None
+    missing_records: list[tuple[dict, list[str], bool]] = []
+    for qid, picked in exam_answers.items():
+        if not picked or qid not in questions_by_id or qid in attempts:
+            continue
+        q = questions_by_id[qid]
+        sel = list(picked)
+        missing_records.append((q, sel, is_selection_correct(q, sel)))
+
+    if not missing_records:
+        return state, False
+
+    updated = normalize_study_state(state)
+    now_dt = datetime.now(timezone.utc)
+    if submitted:
+        _finalize_attempt_records(updated, missing_records, now_dt=now_dt)
+    else:
+        now_iso = now_dt.isoformat()
+        for q, sel, is_ok in missing_records:
+            updated["attempts"][q["question_id"]] = {
+                "selected": sel,
+                "correct": is_ok,
+                "section_name": q["section_name"],
+                "updated_at": now_iso,
+                "exam_id": exam_id,
+            }
+    return updated, True
+
+
 def save_exam_session(exam_session: dict | None, local_state: dict | None = None) -> dict:
     """Persist the active or completed practice exam session."""
     with _STUDY_STATE_LOCK:
         state = _get_base_state(local_state)
         state["exam_session"] = dict(exam_session) if exam_session else None
+        return _persist_study_state(state)
+
+
+def discard_exam_session(
+    questions_by_id: dict[str, dict] | None = None,
+    local_state: dict | None = None,
+) -> dict:
+    """Finalize any unanswered questions answered during the exam before discarding the session."""
+    with _STUDY_STATE_LOCK:
+        state = _get_base_state(local_state)
+        sess = state.get("exam_session") or {}
+        exam_id = str(sess.get("id") or "")
+        exam_answers = sess.get("answers") or {}
+        qmap = questions_by_id or {}
+
+        to_finalize: list[tuple[dict, list[str], bool]] = []
+        for qid, picked in exam_answers.items():
+            if not picked or qid not in qmap:
+                continue
+            existing = state["attempts"].get(qid)
+            if existing is None or (exam_id and existing.get("exam_id") == exam_id):
+                q = qmap[qid]
+                sel = list(picked)
+                to_finalize.append((q, sel, is_selection_correct(q, sel)))
+
+        if to_finalize:
+            _finalize_attempt_records(state, to_finalize)
+        state["exam_session"] = None
         return _persist_study_state(state)
 
 
@@ -582,30 +711,7 @@ def record_exam_submission(
     """Persist submitted exam session, append exam_history, and record answered questions in progress."""
     with _STUDY_STATE_LOCK:
         state = _get_base_state(local_state)
-        now_dt = datetime.now(timezone.utc)
-        now = now_dt.isoformat()
-        for question, selected, correct in answered_records:
-            qid = question["question_id"]
-            section = question["section_name"]
-            state["attempts"][qid] = {
-                "selected": list(selected),
-                "correct": bool(correct),
-                "section_name": section,
-                "updated_at": now,
-            }
-            state["attempt_log"].append({
-                "question_id": qid,
-                "section_name": section,
-                "correct": bool(correct),
-                "at": now,
-            })
-            state["srs"][qid] = compute_next_srs(
-                state["srs"].get(qid),
-                quality=3 if correct else 1,
-                now=now_dt,
-                section_name=section,
-            )
-        state["attempt_log"] = state["attempt_log"][-MAX_ATTEMPT_LOG:]
+        _finalize_attempt_records(state, answered_records)
         state["exam_session"] = dict(exam_session)
         state["exam_history"] = ([history_entry] + list(state["exam_history"]))[:MAX_EXAM_HISTORY]
         return _persist_study_state(state)

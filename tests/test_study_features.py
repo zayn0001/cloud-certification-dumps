@@ -932,6 +932,160 @@ class TestBookmarksNotesAndSearchFlow(unittest.TestCase):
             storage.invalidate_explanations_cache()
             st.cache_resource.clear()
 
+    def test_in_progress_and_discarded_practice_exam_answers_count_toward_answered(self):
+        browser_ls = {"raw": "{}"}
+
+        import streamlit as st
+        from types import SimpleNamespace
+
+        def comp_factory(name, **comp_kwargs):
+            def mount(**call_kwargs):
+                data = call_kwargs.get("data") or {}
+                if name == "study_state_local_storage":
+                    if isinstance(data.get("write"), str):
+                        browser_ls["raw"] = data["write"]
+                    return SimpleNamespace(state=browser_ls["raw"])
+                if name == "flashcard_question_bridge":
+                    return SimpleNamespace(prefetch=None, action=None)
+                if name == "exam_timer_bridge":
+                    return SimpleNamespace(expired=None)
+                return SimpleNamespace(prefs=None)
+
+            return mount
+
+        st.cache_resource.clear()
+        try:
+            with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
+                storage, "load_explanations", return_value={}
+            ), mock.patch("streamlit.components.v2.component", side_effect=comp_factory):
+                at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=25)
+                at.run()
+                self.assertFalse(at.exception)
+
+                # Start Quick Sprint practice exam on default exam track
+                at.segmented_control[0].set_value("Practice Exam").run()
+                [r for r in at.radio if r.label == "Length"][0].set_value("Quick Sprint (10 questions · 25 min)").run()
+                [b for b in at.button if "Start Practice Exam" in b.label][0].click().run()
+                self.assertFalse(at.exception)
+
+                sess = at.session_state.study_state["exam_session"]
+                answered_qid = sess["question_ids"][0]
+                if at.radio:
+                    # First question is single choice -> pick first option
+                    pe_radio = [r for r in at.radio if r.label == "Your answer"][0]
+                    pe_radio.set_value(pe_radio.options[0]).run()
+                else:
+                    # First question is multiple select -> check first option
+                    at.checkbox[0].check().run()
+                self.assertFalse(at.exception)
+
+                # Immediately persisted to attempts while exam is still in progress
+                persisted = storage.parse_study_state_json(browser_ls["raw"])
+                self.assertIn(answered_qid, persisted["attempts"])
+
+                # Switching back to Flashcards counts it in "X of Y answered" and excludes it from Unanswered
+                at.segmented_control[0].set_value("Flashcards").run()
+                self.assertFalse(at.exception)
+                total_qs = len(at.session_state.order)
+                self.assertTrue(any(c.value.startswith(f"1 of {total_qs} answered") for c in at.sidebar.caption))
+                at.sidebar.selectbox[0].set_value("Unanswered").run()
+                self.assertFalse(at.exception)
+                self.assertEqual(len(at.session_state.order), total_qs - 1)
+                self.assertNotIn(answered_qid, {q["question_id"] for q in at.session_state.order})
+
+                # Discarding the active exam still preserves the answered question in progress
+                at.segmented_control[0].set_value("Practice Exam").run()
+                [b for b in at.button if "Abandon" in b.label][0].click().run()
+                [b for b in at.button if b.label == "Discard"][0].click().run()
+                self.assertFalse(at.exception)
+                persisted = storage.parse_study_state_json(browser_ls["raw"])
+                self.assertIsNone(persisted["exam_session"])
+                self.assertIn(answered_qid, persisted["attempts"])
+                self.assertEqual(len(persisted["attempt_log"]), 1)
+
+                # Legacy localStorage state with un-synced exam_session answers hydrates & syncs cleanly
+                q2 = at.session_state.order[0] if at.session_state.order[0]["question_id"] != answered_qid else at.session_state.order[1]
+                unsynced_state = storage.default_study_state()
+                unsynced_state["exam_session"] = {
+                    "id": "exam-unsynced",
+                    "sections": [q2["section_name"]],
+                    "question_ids": [q2["question_id"]],
+                    "answers": {q2["question_id"]: [q2["answers"][0]["text"]]},
+                    "marked": [],
+                    "index": 0,
+                    "duration_min": 25,
+                    "started_at": 1000.0,
+                    "ends_at": 9999999999.0,
+                    "submitted_at": None,
+                    "auto_submitted": False,
+                    "result": None,
+                }
+                browser_ls["raw"] = storage.build_study_state_json(unsynced_state)
+                at2 = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=25)
+                at2.run()
+                self.assertFalse(at2.exception)
+                hydrated_persisted = storage.parse_study_state_json(browser_ls["raw"])
+                self.assertIn(q2["question_id"], hydrated_persisted["attempts"])
+        finally:
+            st.cache_resource.clear()
+
+
+class TestPracticeExamSyncUnit(unittest.TestCase):
+    def test_sync_apply_and_discard_preserve_unanswered_exam_answers(self):
+        q_by_id = {q["question_id"]: q for q in SAMPLE_PMLE}
+        q_prior, q_new, q_multi = SAMPLE_PMLE[0], SAMPLE_PMLE[1], SAMPLE_PMLE[2]
+
+        state = storage.apply_attempt_to_state(storage.default_study_state(), q_prior, ["Right"], True)
+        # In-progress exam answers an unanswered card, changes answer, clears, then re-answers
+        state = storage.apply_exam_answer_to_state(state, q_new, ["Wrong"], "exam-live")
+        self.assertIn(q_new["question_id"], state["attempts"])
+        self.assertFalse(state["attempts"][q_new["question_id"]]["correct"])
+
+        state = storage.apply_exam_answer_to_state(state, q_new, ["Right"], "exam-live")
+        self.assertTrue(state["attempts"][q_new["question_id"]]["correct"])
+
+        state = storage.apply_exam_answer_to_state(state, q_new, [], "exam-live")
+        self.assertNotIn(q_new["question_id"], state["attempts"])
+
+        # Re-answer and try to alter previously answered card mid-exam (should preserve prior attempt until submit)
+        state = storage.apply_exam_answer_to_state(state, q_new, ["Right"], "exam-live")
+        state = storage.apply_exam_answer_to_state(state, q_prior, ["Wrong"], "exam-live")
+        self.assertTrue(state["attempts"][q_prior["question_id"]]["correct"])
+
+        # Analytics directly merges unanswered exam_session["answers"] as well
+        raw_state = storage.default_study_state()
+        raw_state["exam_session"] = {
+            "id": "exam-raw",
+            "answers": {q_multi["question_id"]: ["Right"]},
+            "submitted_at": None,
+        }
+        res = analytics.compute_exam_analytics(
+            SAMPLE_PMLE, raw_state, {}, ["Google Cloud Professional ML Engineer"]
+        )
+        self.assertEqual(res["answered_count"], 1)
+        self.assertEqual(res["correct_count"], 1)
+
+        # Sync helper backfills missing answers once and is idempotent
+        synced, changed = storage.sync_exam_answers_to_attempts(raw_state, q_by_id)
+        self.assertTrue(changed)
+        self.assertIn(q_multi["question_id"], synced["attempts"])
+        _, changed_again = storage.sync_exam_answers_to_attempts(synced, q_by_id)
+        self.assertFalse(changed_again)
+
+        # Discard finalizes in-progress unanswered exam answers once without clobbering pre-existing ones
+        state["exam_session"] = {
+            "id": "exam-live",
+            "answers": {q_new["question_id"]: ["Right"], q_prior["question_id"]: ["Wrong"]},
+            "submitted_at": None,
+        }
+        with mock.patch.object(storage, "is_configured", return_value=False):
+            discarded = storage.discard_exam_session(questions_by_id=q_by_id, local_state=state)
+        self.assertIsNone(discarded["exam_session"])
+        self.assertIn(q_new["question_id"], discarded["attempts"])
+        self.assertNotIn("exam_id", discarded["attempts"][q_new["question_id"]])
+        self.assertTrue(discarded["attempts"][q_prior["question_id"]]["correct"])
+        self.assertEqual(len(discarded["attempt_log"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

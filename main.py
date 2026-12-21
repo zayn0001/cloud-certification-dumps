@@ -52,6 +52,7 @@ def _get_cached_analytics(
         len(study_state.get("attempt_log") or []),
         len(study_state.get("cheat_sheets") or []),
         len(study_state.get("exam_history") or []),
+        len((study_state.get("exam_session") or {}).get("answers") or {}),
         len(study_state.get("bookmarks") or []),
         len(study_state.get("notes") or {}),
         len(study_state.get("srs") or {}),
@@ -404,11 +405,23 @@ def _flush_background_saves(qid: str | None = None) -> None:
             exam_job["error"] = None
 
 
-def start_background_exam_save(exam_session: dict | None) -> None:
+def start_background_exam_save(
+    exam_session: dict | None,
+    question: dict | None = None,
+    selected: list[str] | None = None,
+) -> None:
     """Update per-user exam_session immediately in memory (synced to browser localStorage)."""
     current = get_study_state()
     updated = storage.normalize_study_state(current)
     updated["exam_session"] = copy.deepcopy(exam_session) if exam_session else None
+    if question is not None and exam_session is not None:
+        updated = storage.apply_exam_answer_to_state(
+            updated,
+            question,
+            list(selected or []),
+            str(exam_session.get("id") or ""),
+        )
+        st.session_state.pop("state_key", None)
     st.session_state.study_state = updated
     st.session_state["study_state_dirty"] = True
     st.session_state["study_state_hydrated"] = True
@@ -1086,6 +1099,7 @@ def render_practice_exam_page(questions: list[dict], selected_sections: list[str
     if exam_session and exam_session.get("submitted_at") is None and time.time() >= float(exam_session["ends_at"]):
         updated, hist_entry, answered = practice_exam.score_exam(exam_session, questions_by_id, auto_submitted=True)
         _mutate_study_state(storage.record_exam_submission, updated, hist_entry, answered)
+        st.session_state.pop("state_key", None)
         st.warning("Time ran out — your practice exam was submitted automatically.")
         exam_session = updated
 
@@ -1280,6 +1294,7 @@ def _render_exam_active(exam_session: dict, questions_by_id: dict[str, dict]):
             latest_session = get_study_state().get("exam_session") or exam_session
             updated, hist_entry, answered_recs = practice_exam.score_exam(latest_session, questions_by_id)
             _mutate_study_state(storage.record_exam_submission, updated, hist_entry, answered_recs)
+            st.session_state.pop("state_key", None)
             st.rerun()
         st.session_state.pe_confirm_submit = True
     if a_col.button("Abandon", icon=":material/close:", key="pe_abandon_ask", width="stretch"):
@@ -1295,6 +1310,7 @@ def _render_exam_active(exam_session: dict, questions_by_id: dict[str, dict]):
             latest_session = get_study_state().get("exam_session") or exam_session
             updated, hist_entry, answered_recs = practice_exam.score_exam(latest_session, questions_by_id)
             _mutate_study_state(storage.record_exam_submission, updated, hist_entry, answered_recs)
+            st.session_state.pop("state_key", None)
             st.rerun()
         if n_col.button("Keep going", key="pe_submit_no", width="stretch"):
             st.session_state.pe_confirm_submit = False
@@ -1306,7 +1322,8 @@ def _render_exam_active(exam_session: dict, questions_by_id: dict[str, dict]):
         if y_col.button("Discard", type="primary", key="pe_abandon_yes", width="stretch"):
             st.session_state.pe_confirm_abandon = False
             _flush_background_saves()
-            _mutate_study_state(storage.save_exam_session, None)
+            _mutate_study_state(storage.discard_exam_session, questions_by_id=questions_by_id)
+            st.session_state.pop("state_key", None)
             st.rerun()
         if n_col.button("Cancel", key="pe_abandon_no", width="stretch"):
             st.session_state.pe_confirm_abandon = False
@@ -1385,7 +1402,7 @@ def _render_exam_active(exam_session: dict, questions_by_id: dict[str, dict]):
             else:
                 answers.pop(qid, None)
             updated = dict(exam_session, answers=answers)
-            start_background_exam_save(updated)
+            start_background_exam_save(updated, question=q, selected=new_sel)
             st.rerun()
 
     prev_col, _, next_col = st.columns([1, 2, 1])
@@ -1798,7 +1815,7 @@ export default function(component) {
     )
 
 
-def _sync_study_state_with_local_storage() -> dict:
+def _sync_study_state_with_local_storage(questions_by_id: dict[str, dict] | None = None) -> dict:
     """Hydrate per-user study state from browser localStorage on initial load and persist changes."""
     if "study_state" not in st.session_state:
         st.session_state.study_state = storage.default_study_state()
@@ -1808,6 +1825,19 @@ def _sync_study_state_with_local_storage() -> dict:
         st.session_state["study_state_hydrated"] = True
 
     hydrated = bool(st.session_state.get("study_state_hydrated", False))
+    if hydrated and questions_by_id:
+        storage.apply_answer_overrides_to_questions(
+            list(questions_by_id.values()),
+            (st.session_state.study_state or {}).get("answer_overrides"),
+        )
+        synced_state, sync_changed = storage.sync_exam_answers_to_attempts(st.session_state.study_state, questions_by_id)
+        if sync_changed:
+            st.session_state["study_state"] = synced_state
+            st.session_state["study_state_dirty"] = True
+            st.session_state.pop("state_key", None)
+            st.session_state.pop("_study_state_json_cache", None)
+            _bump_version("_study_ver")
+
     write_payload = None
     if hydrated:
         ver = int(st.session_state.get("_study_ver", 0))
@@ -1832,6 +1862,14 @@ def _sync_study_state_with_local_storage() -> dict:
     if not hydrated and raw_state is not None:
         st.session_state["study_state_hydrated"] = True
         parsed_state = storage.parse_study_state_json(raw_state)
+        if questions_by_id:
+            storage.apply_answer_overrides_to_questions(
+                list(questions_by_id.values()),
+                parsed_state.get("answer_overrides"),
+            )
+            parsed_state, sync_changed = storage.sync_exam_answers_to_attempts(parsed_state, questions_by_id)
+            if sync_changed:
+                st.session_state["study_state_dirty"] = True
         if parsed_state != st.session_state.study_state:
             st.session_state["study_state"] = parsed_state
             st.session_state.pop("state_key", None)
@@ -1977,7 +2015,7 @@ with st.sidebar:
     st.title("🧠 Cert Flashcards")
     sections = sorted({q["section_name"] for q in questions})
     _sync_sidebar_prefs_with_local_storage(sections)
-    _sync_study_state_with_local_storage()
+    _sync_study_state_with_local_storage({q["question_id"]: q for q in questions})
     selected_sections = st.multiselect(
         "Exam",
         sections,

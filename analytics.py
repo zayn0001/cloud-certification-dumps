@@ -231,10 +231,22 @@ def compute_exam_analytics(
     """Compute comprehensive readiness, domain, momentum, and blind-spot metrics for `section_names`."""
     target = set(section_names)
     scoped_questions = [q for q in questions if q.get("section_name") in target]
-    scoped_qids = {q["question_id"] for q in scoped_questions}
+    scoped_by_id = {q["question_id"]: q for q in scoped_questions}
+    scoped_qids = set(scoped_by_id)
 
     all_attempts = study_state.get("attempts") or {}
     scoped_attempts = {qid: rec for qid, rec in all_attempts.items() if qid in scoped_qids}
+    # Include unanswered questions already answered in an active/unsubmitted practice exam
+    exam_answers = ((study_state.get("exam_session") or {}).get("answers") or {})
+    for qid, picked in exam_answers.items():
+        if not picked or qid not in scoped_by_id or qid in scoped_attempts:
+            continue
+        q = scoped_by_id[qid]
+        scoped_attempts[qid] = {
+            "selected": list(picked),
+            "correct": storage.is_selection_correct(q, list(picked)),
+            "section_name": q.get("section_name", ""),
+        }
     scoped_log = [e for e in (study_state.get("attempt_log") or []) if e.get("question_id") in scoped_qids]
 
     total_questions = len(scoped_questions)
