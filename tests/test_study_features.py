@@ -454,7 +454,7 @@ class TestAnswerOverrideHelpers(unittest.TestCase):
         self.assertTrue(explainer.explanation_contradicts_answer("The dataset's marked answer is incorrect; option 1 is right."))
         self.assertFalse(explainer.explanation_contradicts_answer("Option 2 is correct because BigQuery ML uses SQL."))
 
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(storage, "is_configured", return_value=False):
             data_dir = Path(tmp)
             q_file = data_dir / "gcp-pmle.json"
             q_file.write_text(json.dumps([q], indent=2), encoding="utf-8")
@@ -727,6 +727,31 @@ class TestDomainClassification(unittest.TestCase):
             self.assertEqual(spec["duration_min"], 120)
             self.assertEqual(spec["half_questions"], 30)
 
+        clf_spec = practice_exam.recommended_exam_spec(["AWS Certified Cloud Practitioner (CLF-C02)"])
+        self.assertEqual(clf_spec["full_questions"], 65)
+        self.assertEqual(clf_spec["duration_min"], 90)
+        self.assertEqual(clf_spec["half_questions"], 33)
+
+    def test_aws_clf_c02_domain_classification_and_weighted_plan(self):
+        untagged_billing = {
+            "question_id": "aws-clf-u1",
+            "prompt": "Which AWS tool compares the cost of running workloads with Cost Explorer and Budgets?",
+            "answers": [{"text": "AWS Pricing Calculator", "isCorrect": True}],
+            "tags": ["aws_clf_c02"],
+            "section_name": "AWS Certified Cloud Practitioner (CLF-C02)",
+        }
+        self.assertEqual(
+            practice_exam.question_domain_label(untagged_billing),
+            "4. Billing, pricing & support",
+        )
+
+        data_dir = Path(__file__).resolve().parent.parent / "data"
+        aws_qs = json.loads((data_dir / "aws-clf-c02.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(aws_qs), 1900)
+        plan = practice_exam.build_exam_plan(aws_qs, ["AWS Certified Cloud Practitioner (CLF-C02)"], 65)
+        self.assertEqual(sum(r["target"] for r in plan), 65)
+        self.assertGreaterEqual(len([r for r in plan if r["weight"] > 0]), 4)
+
 
 class TestSpacedRepetitionBookmarksAndNotes(unittest.TestCase):
     def test_srs_schedule_bookmarks_notes_and_reset_preservation(self):
@@ -746,18 +771,19 @@ class TestSpacedRepetitionBookmarksAndNotes(unittest.TestCase):
 
         q = SAMPLE_PMLE[0]
         state = storage.default_study_state()
-        state = storage.toggle_bookmark(q["question_id"], local_state=state)
-        self.assertIn(q["question_id"], state["bookmarks"])
-        state = storage.save_note(q["question_id"], "Remember BQML syntax", local_state=state)
-        self.assertEqual(state["notes"][q["question_id"]], "Remember BQML syntax")
-        state = storage.record_attempt(q, ["Wrong"], False, local_state=state)
-        self.assertIn(q["question_id"], storage.get_srs_due_qids(state))
+        with mock.patch.object(storage, "is_configured", return_value=False):
+            state = storage.toggle_bookmark(q["question_id"], local_state=state)
+            self.assertIn(q["question_id"], state["bookmarks"])
+            state = storage.save_note(q["question_id"], "Remember BQML syntax", local_state=state)
+            self.assertEqual(state["notes"][q["question_id"]], "Remember BQML syntax")
+            state = storage.record_attempt(q, ["Wrong"], False, local_state=state)
+            self.assertIn(q["question_id"], storage.get_srs_due_qids(state))
 
-        state = storage.rate_srs(q["question_id"], 4, q["section_name"], local_state=state)
-        self.assertGreaterEqual(state["srs"][q["question_id"]]["interval"], 3.0)
+            state = storage.rate_srs(q["question_id"], 4, q["section_name"], local_state=state)
+            self.assertGreaterEqual(state["srs"][q["question_id"]]["interval"], 3.0)
 
-        # Reset progress preserves bookmarks and notes while clearing attempts & srs
-        state = storage.reset_progress(None, local_state=state)
+            # Reset progress preserves bookmarks and notes while clearing attempts & srs
+            state = storage.reset_progress(None, local_state=state)
         self.assertEqual(state["attempts"], {})
         self.assertEqual(state["srs"], {})
         self.assertIn(q["question_id"], state["bookmarks"])
