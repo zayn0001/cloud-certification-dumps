@@ -8,6 +8,15 @@ import uuid
 
 # Official exam specs anchored to vendor documentation (Microsoft Learn & Google Cloud Certification)
 EXAM_SPECS: dict[str, dict] = {
+    "AWS Certified Cloud Practitioner (CLF-C02)": {
+        "full_questions": 65,
+        "min_questions": 65,
+        "max_questions": 65,
+        "duration_min": 90,
+        "half_questions": 33,
+        "half_duration_min": 45,
+        "summary": "Official CLF-C02 format: 65 multiple-choice/multiple-response questions (50 scored) · 90 min · Pass 700/1000.",
+    },
     "Azure Administrator (AZ-104)": {
         "full_questions": 60,
         "min_questions": 40,
@@ -66,6 +75,12 @@ def recommended_exam_spec(section_names: list[str]) -> dict:
 
 # Official exam-guide domain weights keyed by section_name -> [(tag_slug, display_label, weight), ...]
 EXAM_DOMAINS: dict[str, list[tuple[str, str, float]]] = {
+    "AWS Certified Cloud Practitioner (CLF-C02)": [
+        ("cloud_concepts", "1. Cloud concepts", 24.0),
+        ("security_and_compliance", "2. Security & compliance", 30.0),
+        ("cloud_technology_and_services", "3. Cloud technology & services", 34.0),
+        ("billing_pricing_and_support", "4. Billing, pricing & support", 12.0),
+    ],
     "Azure Administrator (AZ-104)": [
         ("identities_and_governance", "1. Identities & governance", 22.5),
         ("implement_and_manage_storage", "2. Implement & manage storage", 17.5),

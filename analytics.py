@@ -150,6 +150,7 @@ def compute_weak_tags(
         "gcp_associate_cloud_engineer",
         "az-104",
         "az_104",
+        "aws_clf_c02",
     }
     by_tag: dict[str, dict] = {}
     for q in questions:

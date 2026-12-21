@@ -8,6 +8,7 @@ An interactive [Streamlit](https://streamlit.io) flashcard app for practising cl
 
 | Exam | File | Questions |
 | --- | --- | ---: |
+| AWS Certified Cloud Practitioner (CLF-C02) | `data/aws-clf-c02.json` | 197 |
 | Azure Administrator (AZ-104) | `data/az-104.json` | 216 |
 | Google Cloud Associate Cloud Engineer | `data/gcp-ace.json` | 183 |
 | Google Cloud Professional Cloud Architect | `data/gcp-pca.json` | 898 |
@@ -19,7 +20,7 @@ An interactive [Streamlit](https://streamlit.io) flashcard app for practising cl
 - Instant Flashcard answer verification after a 5-second dwell cache in browser `localStorage`, plus keyboard shortcuts (**1–9** select, **Enter** check, **S** reveal, **N**/**P** or **←**/**→** navigate)
 - Spaced repetition (SM-2) review scheduling (`Again` / `Hard` / `Good` / `Easy`), bookmarks, and persistent personal notes per question
 - **AI detailed explanations & follow-up tutor (Gemini + Supabase Storage)**: automatically generates and stores detailed explanations asynchronously when you miss a question, lets you generate explanations on demand after a correct answer, ask follow-up questions in-card, browse & export all saved explanations to Markdown, and automatically corrects miskeyed answers permanently
-- **Timed Practice Exams**: weighted across official exam domains for all 4 certifications, with a live countdown timer, mark-for-review, non-blocking saves, and one-click batch explanations for missed questions
+- **Timed Practice Exams**: weighted across official exam domains for all 5 certifications, with a live countdown timer, mark-for-review, non-blocking saves, and one-click batch explanations for missed questions
 - **AI Cheat Sheets & Readiness Analytics**: domain-weighted readiness vs. the 70% pass benchmark, streaks, rolling accuracy, weakest topics with direct drill shortcuts, and JSON/Markdown backups
 - Light and dark mode (follows your system setting)
 
@@ -85,4 +86,4 @@ Each file in `data/` is a JSON array of questions for **one** exam. Every questi
 
 ## Disclaimer
 
-This is an unofficial study aid, not affiliated with or endorsed by Microsoft or Google. Answers may be wrong or out of date, so always check them against the official documentation.
+This is an unofficial study aid, not affiliated with or endorsed by Amazon Web Services, Microsoft or Google. The AWS Cloud Practitioner questions are original practice questions written against the public CLF-C02 exam guide, not real exam content. Answers may be wrong or out of date, so always check them against the official documentation.
