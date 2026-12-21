@@ -1,7 +1,9 @@
-"""Supabase Storage persistence for AI explanations, study progress, cheat sheets, and practice exams.
+"""Persistence helpers: Supabase Storage for shared AI explanations, browser localStorage for user study data.
 
-Uses the shared Supabase project's private `default` bucket under an app-specific
-prefix (`cloud-certification-dumps/`) with JSON objects — no extra database tables required.
+`explanations.json` can live in Supabase Storage (`cloud-certification-dumps/`) so
+generated Gemini explanations are shared/reused cleanly, while all per-user study
+data (`study_state`: attempts, SRS, bookmarks, notes, cheat sheets, practice exams,
+and sidebar preferences) is persisted locally in each user's browser `localStorage`.
 """
 
 from datetime import datetime, timedelta, timezone
@@ -336,20 +338,16 @@ def get_srs_due_qids(state: dict, now: datetime | None = None) -> set[str]:
 
 
 def load_study_state() -> dict:
-    """Load persisted study state from Supabase Storage (or empty defaults if absent)."""
-    return normalize_study_state(_load_json_object(STUDY_STATE_FILENAME))
+    """Return a clean default study state (per-user state lives in browser localStorage)."""
+    return default_study_state()
 
 
 def _persist_study_state(state: dict) -> dict:
-    normalized = normalize_study_state(state)
-    if is_configured():
-        _write_json_object(STUDY_STATE_FILENAME, normalized)
-    return normalized
+    """Normalize study state without uploading per-user metrics to shared Supabase Storage."""
+    return normalize_study_state(state)
 
 
 def _get_base_state(local_state: dict | None) -> dict:
-    if is_configured():
-        return load_study_state()
     return normalize_study_state(local_state)
 
 
@@ -688,9 +686,26 @@ def revert_answer_override(
 
 
 SIDEBAR_PREFS_STORAGE_KEY = "cert_flashcards_sidebar_prefs_v1"
+STUDY_STATE_STORAGE_KEY = "cert_flashcards_study_state_v1"
 ANSWER_CACHE_STORAGE_KEY = "cert_flashcards_answer_cache_v1"
 VALID_STATUS_FILTERS = ("All", "Unanswered", "Wrong", "Due for Review", "Bookmarked")
 VALID_STUDY_ORDERS = ("Random shuffle", "Smart review (due & weak first)")
+
+
+def parse_study_state_json(raw_json: str | None) -> dict:
+    """Parse and normalize per-user study state loaded from browser localStorage."""
+    if not raw_json:
+        return default_study_state()
+    try:
+        parsed = json.loads(raw_json)
+    except (TypeError, json.JSONDecodeError):
+        return default_study_state()
+    return normalize_study_state(parsed if isinstance(parsed, dict) else None)
+
+
+def build_study_state_json(state: dict | None) -> str:
+    """Serialize per-user study state as compact JSON for browser localStorage."""
+    return json.dumps(normalize_study_state(state), ensure_ascii=False, separators=(",", ":"))
 
 
 def parse_sidebar_prefs(raw_json: str | None, valid_sections: list[str]) -> dict:

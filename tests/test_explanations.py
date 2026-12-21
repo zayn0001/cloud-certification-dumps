@@ -142,15 +142,7 @@ class TestStreamlitAppFlow(unittest.TestCase):
             stored.pop(qid, None)
             return dict(stored)
 
-        study_state = storage.default_study_state()
-
-        def fake_load_state():
-            return storage.normalize_study_state(json.loads(json.dumps(study_state)))
-
-        def fake_write_obj(filename, data):
-            if filename == storage.STUDY_STATE_FILENAME:
-                study_state.clear()
-                study_state.update(json.loads(json.dumps(data)))
+        browser_study_ls = {"raw": "{}"}
 
         gate = threading.Event()
         import streamlit as st
@@ -174,6 +166,10 @@ class TestStreamlitAppFlow(unittest.TestCase):
                         prefetch=queued_fc_events.pop("prefetch", None),
                         action=queued_fc_events.pop("action", None),
                     )
+                if name == "study_state_local_storage":
+                    if isinstance(data.get("write"), str):
+                        browser_study_ls["raw"] = data["write"]
+                    return SimpleNamespace(state=browser_study_ls["raw"])
                 return SimpleNamespace(prefs=None)
 
             return mount
@@ -187,10 +183,6 @@ class TestStreamlitAppFlow(unittest.TestCase):
                 "selected": list(selected_list),
             }
             at_obj.run()
-            if "bg_attempt_jobs" in at_obj.session_state:
-                for aj in list(at_obj.session_state["bg_attempt_jobs"].values()):
-                    if aj.get("thread") is not None:
-                        aj["thread"].join(timeout=5)
 
         st.cache_resource.clear()
         try:
@@ -199,9 +191,9 @@ class TestStreamlitAppFlow(unittest.TestCase):
             ), mock.patch.object(storage, "save_explanation", side_effect=fake_save), mock.patch.object(
                 storage, "delete_explanation", side_effect=fake_del
             ), mock.patch.object(
-                storage, "load_study_state", side_effect=fake_load_state
-            ), mock.patch.object(
-                storage, "_write_json_object", side_effect=fake_write_obj
+                storage,
+                "_write_json_object",
+                side_effect=AssertionError("Per-user study_state must stay in browser localStorage, not Supabase"),
             ), mock.patch.object(
                 explainer,
                 "generate_explanation",
@@ -226,7 +218,7 @@ class TestStreamlitAppFlow(unittest.TestCase):
                 self.assertIsNotNone(last_fc_data.get("answer_payload"))
                 self.assertEqual(last_fc_data["answer_payload"]["qid"], q1["question_id"])
 
-                # 1. Answer first question wrong -> shows correct answer immediately & runs attempt+explanation in background
+                # 1. Answer first question wrong -> shows correct answer immediately & saves to browser localStorage
                 wrong_choice = next(a["text"] for a in q1["answers"] if not a["isCorrect"])
                 correct_choice_q1 = next(a["text"] for a in q1["answers"] if a["isCorrect"])
                 submit_fc_check(at, q1, [wrong_choice])
@@ -234,7 +226,8 @@ class TestStreamlitAppFlow(unittest.TestCase):
                 self.assertTrue(any("Not quite." in e.value for e in at.error))
                 self.assertTrue(any(correct_choice_q1 in m.value for m in at.markdown))
                 self.assertTrue(any("Generating detailed explanation in the background" in i.value for i in at.info))
-                self.assertIn(q1["question_id"], study_state["attempts"])
+                persisted = storage.parse_study_state_json(browser_study_ls["raw"])
+                self.assertIn(q1["question_id"], persisted["attempts"])
                 self.assertNotIn(q1["question_id"], stored)
 
                 # Release background Gemini call, wait for completion, then verify card updates cleanly

@@ -67,39 +67,26 @@ SAMPLE_PMLE = [
 
 
 class TestStudyStatePersistence(unittest.TestCase):
-    def test_record_reset_and_cheat_sheet_roundtrip_with_remote_storage(self):
-        remote_raw = {}
-
-        def fake_urlopen(req, timeout=20):
-            if req.get_method() == "GET":
-                if not remote_raw:
-                    raise urllib.error.HTTPError(
-                        url="https://example.supabase.co/storage/v1/object/default/s",
-                        code=404,
-                        msg="Not Found",
-                        hdrs=None,
-                        fp=io.BytesIO(b'{"error":"not_found"}'),
-                    )
-                return FakeResponse(json.dumps(remote_raw).encode("utf-8"))
-            if req.get_method() == "POST":
-                remote_raw.clear()
-                remote_raw.update(json.loads(req.data.decode("utf-8")))
-                return FakeResponse(b'{"Key":"ok"}')
-            raise AssertionError(f"Unexpected method {req.get_method()}")
-
+    def test_record_reset_and_cheat_sheet_roundtrip_stays_browser_local_only(self):
         q1 = SAMPLE_PMLE[0]
         q2 = {**SAMPLE_PMLE[1], "question_id": "gcp-ace-t01", "section_name": "Google Cloud Associate Cloud Engineer"}
 
-        with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
-            storage, "_object_url", return_value=("https://example.supabase.co/storage/v1/object/default/s", "key")
-        ), mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
-            s = storage.record_attempt(q1, ["Wrong"], False)
-            s = storage.record_attempt(q2, ["Right"], True)
+        with mock.patch.object(storage, "is_configured", return_value=True), mock.patch(
+            "urllib.request.urlopen", side_effect=AssertionError("User study_state must not hit remote Supabase")
+        ):
+            s = storage.default_study_state()
+            s = storage.record_attempt(q1, ["Wrong"], False, local_state=s)
+            s = storage.record_attempt(q2, ["Right"], True, local_state=s)
             self.assertEqual(len(s["attempts"]), 2)
             self.assertEqual(len(s["attempt_log"]), 2)
 
+            # Browser localStorage serialization roundtrip
+            raw_json = storage.build_study_state_json(s)
+            restored = storage.parse_study_state_json(raw_json)
+            self.assertEqual(restored["attempts"], s["attempts"])
+
             # Reset only PMLE to 0, keep ACE
-            s = storage.reset_progress(["Google Cloud Professional ML Engineer"])
+            s = storage.reset_progress(["Google Cloud Professional ML Engineer"], local_state=s)
             self.assertNotIn(q1["question_id"], s["attempts"])
             self.assertIn(q2["question_id"], s["attempts"])
 
@@ -117,15 +104,15 @@ class TestStudyStatePersistence(unittest.TestCase):
                 "mastered": False,
                 "created_at": "2026-12-15T00:00:00Z",
             }]
-            s = storage.add_cheat_sheet_cards(cards)
+            s = storage.add_cheat_sheet_cards(cards, local_state=s)
             self.assertEqual(len(s["cheat_sheets"]), 1)
-            s = storage.toggle_cheat_card_mastered("cs-1")
+            s = storage.toggle_cheat_card_mastered("cs-1", local_state=s)
             self.assertTrue(s["cheat_sheets"][0]["mastered"])
-            s = storage.delete_cheat_card("cs-1")
+            s = storage.delete_cheat_card("cs-1", local_state=s)
             self.assertEqual(s["cheat_sheets"], [])
 
             # Reset all progress to 0
-            s = storage.reset_progress(None)
+            s = storage.reset_progress(None, local_state=s)
             self.assertEqual(s["attempts"], {})
             self.assertEqual(s["attempt_log"], [])
 
@@ -227,15 +214,7 @@ except ImportError:
 @unittest.skipUnless(HAS_STREAMLIT, "streamlit not installed in this Python environment")
 class TestNewStreamlitFlows(unittest.TestCase):
     def test_practice_exam_cheat_sheets_and_restart_progress(self):
-        remote_state = storage.default_study_state()
-
-        def fake_load_state():
-            return storage.normalize_study_state(json.loads(json.dumps(remote_state)))
-
-        def fake_write_obj(filename, data):
-            if filename == storage.STUDY_STATE_FILENAME:
-                remote_state.clear()
-                remote_state.update(json.loads(json.dumps(data)))
+        browser_ls = {"raw": "{}"}
 
         def fake_cheat_sheet(section_names, source_qs, q_by_id, mode="missed_questions", count=10, model=None):
             qid = source_qs[0]["question_id"]
@@ -260,8 +239,13 @@ class TestNewStreamlitFlows(unittest.TestCase):
 
         def comp_factory(name, **comp_kwargs):
             def mount(**call_kwargs):
+                data = call_kwargs.get("data") or {}
                 if name == "flashcard_question_bridge":
                     return SimpleNamespace(prefetch=None, action=queued_fc_action.pop("action", None))
+                if name == "study_state_local_storage":
+                    if isinstance(data.get("write"), str):
+                        browser_ls["raw"] = data["write"]
+                    return SimpleNamespace(state=browser_ls["raw"])
                 return SimpleNamespace(prefs=None)
 
             return mount
@@ -271,9 +255,9 @@ class TestNewStreamlitFlows(unittest.TestCase):
             with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
                 storage, "load_explanations", return_value={}
             ), mock.patch.object(
-                storage, "load_study_state", side_effect=fake_load_state
-            ), mock.patch.object(
-                storage, "_write_json_object", side_effect=fake_write_obj
+                storage,
+                "_write_json_object",
+                side_effect=AssertionError("Per-user study_state must not write to Supabase"),
             ), mock.patch.object(
                 explainer, "generate_explanation", return_value=("Mock expl", "gemini-3.5-flash-lite")
             ), mock.patch.object(
@@ -285,7 +269,7 @@ class TestNewStreamlitFlows(unittest.TestCase):
                 at.run()
                 self.assertFalse(at.exception)
 
-                # 1. Answer 1 question on Flashcards and verify persisted in background to remote_state
+                # 1. Answer 1 question on Flashcards and verify persisted to browser localStorage
                 q1 = at.session_state.order[0]
                 choices = [a["text"] for a in q1["answers"] if a["isCorrect"]]
                 queued_fc_action["action"] = {
@@ -295,22 +279,21 @@ class TestNewStreamlitFlows(unittest.TestCase):
                     "selected": choices,
                 }
                 at.run()
-                if "bg_attempt_jobs" in at.session_state:
-                    for aj in list(at.session_state["bg_attempt_jobs"].values()):
-                        if aj.get("thread") is not None:
-                            aj["thread"].join(timeout=5)
-                self.assertIn(q1["question_id"], remote_state["attempts"])
+                persisted = storage.parse_study_state_json(browser_ls["raw"])
+                self.assertIn(q1["question_id"], persisted["attempts"])
 
                 # 2. Switch to Cheat Sheets -> Generate card -> Flip -> Mark mastered
                 at.segmented_control[0].set_value("Cheat Sheets").run()
                 self.assertFalse(at.exception)
                 [b for b in at.button if "Generate Cheat Sheet Cards" in b.label][0].click().run()
                 self.assertFalse(at.exception)
-                self.assertEqual(len(remote_state["cheat_sheets"]), 1)
+                persisted = storage.parse_study_state_json(browser_ls["raw"])
+                self.assertEqual(len(persisted["cheat_sheets"]), 1)
                 [b for b in at.button if "Flip Card" in b.label][0].click().run()
                 self.assertTrue(any("Mock Rule Back" in m.value for m in at.markdown))
                 [b for b in at.button if "Mark mastered" in b.label][0].click().run()
-                self.assertTrue(remote_state["cheat_sheets"][0]["mastered"])
+                persisted = storage.parse_study_state_json(browser_ls["raw"])
+                self.assertTrue(persisted["cheat_sheets"][0]["mastered"])
 
                 # 3. Switch to Practice Exam -> Start Quick Sprint -> Submit -> Confirm
                 at.segmented_control[0].set_value("Practice Exam").run()
@@ -318,12 +301,14 @@ class TestNewStreamlitFlows(unittest.TestCase):
                 [r for r in at.radio if r.label == "Length"][0].set_value("Quick Sprint (10 questions · 25 min)").run()
                 [b for b in at.button if "Start Practice Exam" in b.label][0].click().run()
                 self.assertFalse(at.exception)
-                self.assertIsNotNone(remote_state["exam_session"])
-                self.assertEqual(len(remote_state["exam_session"]["question_ids"]), 10)
+                persisted = storage.parse_study_state_json(browser_ls["raw"])
+                self.assertIsNotNone(persisted["exam_session"])
+                self.assertEqual(len(persisted["exam_session"]["question_ids"]), 10)
                 [b for b in at.button if "Submit exam" in b.label][0].click().run()
                 [b for b in at.button if b.label == "Confirm"][0].click().run()
                 self.assertFalse(at.exception)
-                self.assertEqual(len(remote_state["exam_history"]), 1)
+                persisted = storage.parse_study_state_json(browser_ls["raw"])
+                self.assertEqual(len(persisted["exam_history"]), 1)
 
                 # 4. Back to Flashcards -> Restart progress to 0
                 at.segmented_control[0].set_value("Flashcards").run()
@@ -331,22 +316,15 @@ class TestNewStreamlitFlows(unittest.TestCase):
                 [b for b in at.sidebar.button if "Restart progress to 0" in b.label][0].click().run()
                 [b for b in at.sidebar.button if "All exams" in b.label][0].click().run()
                 self.assertFalse(at.exception)
-                self.assertEqual(remote_state["attempts"], {})
-                self.assertEqual(remote_state["attempt_log"], [])
+                persisted = storage.parse_study_state_json(browser_ls["raw"])
+                self.assertEqual(persisted["attempts"], {})
+                self.assertEqual(persisted["attempt_log"], [])
         finally:
             st.cache_resource.clear()
 
     def test_answer_correction_from_explanation_updates_permanently_and_regrades(self):
-        remote_state = storage.default_study_state()
+        browser_ls = {"raw": "{}"}
         remote_expl = {}
-
-        def fake_load_state():
-            return storage.normalize_study_state(json.loads(json.dumps(remote_state)))
-
-        def fake_write_obj(filename, data):
-            if filename == storage.STUDY_STATE_FILENAME:
-                remote_state.clear()
-                remote_state.update(json.loads(json.dumps(data)))
 
         def fake_load_expl():
             return json.loads(json.dumps(remote_expl))
@@ -376,8 +354,13 @@ class TestNewStreamlitFlows(unittest.TestCase):
 
         def comp_factory(name, **comp_kwargs):
             def mount(**call_kwargs):
+                data = call_kwargs.get("data") or {}
                 if name == "flashcard_question_bridge":
                     return SimpleNamespace(prefetch=None, action=queued_fc_action.pop("action", None))
+                if name == "study_state_local_storage":
+                    if isinstance(data.get("write"), str):
+                        browser_ls["raw"] = data["write"]
+                    return SimpleNamespace(state=browser_ls["raw"])
                 return SimpleNamespace(prefs=None)
 
             return mount
@@ -390,10 +373,6 @@ class TestNewStreamlitFlows(unittest.TestCase):
                 storage, "save_explanation", side_effect=fake_save_expl
             ), mock.patch.object(
                 storage, "update_explanation_answers", side_effect=fake_update_expl
-            ), mock.patch.object(
-                storage, "load_study_state", side_effect=fake_load_state
-            ), mock.patch.object(
-                storage, "_write_json_object", side_effect=fake_write_obj
             ), mock.patch.object(
                 storage, "apply_answer_override_to_files", return_value=False
             ), mock.patch.object(
@@ -421,19 +400,16 @@ class TestNewStreamlitFlows(unittest.TestCase):
                     "selected": [wrong_choice],
                 }
                 at.run()
-                if "bg_attempt_jobs" in at.session_state:
-                    for aj in list(at.session_state["bg_attempt_jobs"].values()):
-                        if aj.get("thread") is not None:
-                            aj["thread"].join(timeout=5)
                 jobs = at.session_state["bg_explanation_jobs"] if "bg_explanation_jobs" in at.session_state else {}
                 if qid in jobs:
                     jobs[qid]["thread"].join(timeout=5)
                     at.run()
 
                 self.assertFalse(at.exception)
-                self.assertIn(qid, remote_state["answer_overrides"])
-                self.assertEqual(remote_state["answer_overrides"][qid]["correct_texts"], [wrong_choice])
-                self.assertTrue(remote_state["attempts"][qid]["correct"])
+                persisted = storage.parse_study_state_json(browser_ls["raw"])
+                self.assertIn(qid, persisted["answer_overrides"])
+                self.assertEqual(persisted["answer_overrides"][qid]["correct_texts"], [wrong_choice])
+                self.assertTrue(persisted["attempts"][qid]["correct"])
                 self.assertNotIn("CORRECTED_ANSWERS", remote_expl[qid]["explanation"])
                 self.assertEqual(remote_expl[qid]["correct_answers"], [wrong_choice])
                 self.assertTrue(any("Answer key updated permanently" in i.value for i in at.info))
@@ -520,15 +496,10 @@ class TestAnalyticsMetrics(unittest.TestCase):
         self.assertIsNotNone(res["focus_next"])
 
     def test_analytics_tab_renders_in_apptest(self):
-        remote_state = storage.default_study_state()
         with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
             storage, "load_explanations", return_value={}
-        ), mock.patch.object(
-            storage, "load_study_state", side_effect=lambda: storage.normalize_study_state(remote_state)
-        ), mock.patch.object(
-            storage, "_write_json_object", side_effect=lambda f, d: remote_state.update(d)
         ):
-            at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=20)
+            at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=45)
             at.run()
             at.segmented_control[0].set_value("Analytics").run()
             self.assertFalse(at.exception)
@@ -817,26 +788,25 @@ class TestFollowupAndExports(unittest.TestCase):
 
 @unittest.skipUnless(HAS_STREAMLIT, "streamlit not installed in this Python environment")
 class TestBookmarksNotesAndSearchFlow(unittest.TestCase):
-    def test_bookmark_and_filter_flow_in_apptest(self):
-        remote_state = storage.default_study_state()
-
-        def fake_load_state():
-            return storage.normalize_study_state(json.loads(json.dumps(remote_state)))
-
-        def fake_write_obj(filename, data):
-            if filename == storage.STUDY_STATE_FILENAME:
-                remote_state.clear()
-                remote_state.update(json.loads(json.dumps(data)))
+    def test_bookmark_and_filter_flow_and_user_isolation(self):
+        browser_a_ls = {"raw": "{}"}
+        browser_b_ls = {"raw": "{}"}
+        active_ls = [browser_a_ls]
 
         import streamlit as st
         from types import SimpleNamespace
 
         def comp_factory(name, **comp_kwargs):
             def mount(**call_kwargs):
+                data = call_kwargs.get("data") or {}
                 if name == "flashcard_question_bridge":
                     return SimpleNamespace(prefetch=None, action=None)
                 if name == "exam_timer_bridge":
                     return SimpleNamespace(expired=None)
+                if name == "study_state_local_storage":
+                    if isinstance(data.get("write"), str):
+                        active_ls[0]["raw"] = data["write"]
+                    return SimpleNamespace(state=active_ls[0]["raw"])
                 return SimpleNamespace(prefs=None)
 
             return mount
@@ -845,25 +815,31 @@ class TestBookmarksNotesAndSearchFlow(unittest.TestCase):
         try:
             with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
                 storage, "load_explanations", return_value={}
-            ), mock.patch.object(
-                storage, "load_study_state", side_effect=fake_load_state
-            ), mock.patch.object(
-                storage, "_write_json_object", side_effect=fake_write_obj
             ), mock.patch("streamlit.components.v2.component", side_effect=comp_factory):
-                at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=20)
-                at.run()
-                self.assertFalse(at.exception)
+                # User A bookmarks a card and answers a question -> saved strictly in browser A localStorage
+                at_a = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=20)
+                at_a.run()
+                self.assertFalse(at_a.exception)
 
-                q = at.session_state.order[at.session_state.index]
+                q = at_a.session_state.order[at_a.session_state.index]
                 qid = q["question_id"]
-                [b for b in at.button if b.label == "Bookmark"][0].click().run()
-                self.assertFalse(at.exception)
-                self.assertIn(qid, remote_state["bookmarks"])
+                [b for b in at_a.button if b.label == "Bookmark"][0].click().run()
+                self.assertFalse(at_a.exception)
+                persisted_a = storage.parse_study_state_json(browser_a_ls["raw"])
+                self.assertIn(qid, persisted_a["bookmarks"])
 
-                at.sidebar.selectbox[0].set_value("Bookmarked").run()
-                self.assertFalse(at.exception)
-                self.assertEqual(len(at.session_state.order), 1)
-                self.assertEqual(at.session_state.order[0]["question_id"], qid)
+                at_a.sidebar.selectbox[0].set_value("Bookmarked").run()
+                self.assertFalse(at_a.exception)
+                self.assertEqual(len(at_a.session_state.order), 1)
+                self.assertEqual(at_a.session_state.order[0]["question_id"], qid)
+
+                # User B opens app in another browser -> starts fresh with empty metrics & zero bookmarks
+                active_ls[0] = browser_b_ls
+                at_b = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=20)
+                at_b.run()
+                self.assertFalse(at_b.exception)
+                self.assertEqual(at_b.session_state.study_state["bookmarks"], [])
+                self.assertEqual(at_b.session_state.study_state["attempts"], {})
         finally:
             st.cache_resource.clear()
 

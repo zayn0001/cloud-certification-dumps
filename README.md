@@ -18,10 +18,10 @@ An interactive [Streamlit](https://streamlit.io) flashcard app for practising cl
 
 - Filter by exam (section), official exam domain, card status (`All`, `Unanswered`, `Wrong`, `Due for Review`, `Bookmarked`), keyword/ID search, **Random shuffle**, or **Smart review** (due & missed cards first) with an optional repeatable shuffle seed
 - Instant Flashcard answer verification after a 5-second dwell cache in browser `localStorage`, plus keyboard shortcuts (**1–9** select, **Enter** check, **S** reveal, **N**/**P** or **←**/**→** navigate)
-- Spaced repetition (SM-2) review scheduling (`Again` / `Hard` / `Good` / `Easy`), bookmarks, and persistent personal notes per question
-- **AI detailed explanations & follow-up tutor (Gemini + Supabase Storage)**: automatically generates and stores detailed explanations asynchronously when you miss a question, lets you generate explanations on demand after a correct answer, ask follow-up questions in-card, browse & export all saved explanations to Markdown, and automatically corrects miskeyed answers permanently
-- **Timed Practice Exams**: weighted across official exam domains for all 5 certifications, with a live countdown timer, mark-for-review, non-blocking saves, and one-click batch explanations for missed questions
-- **AI Cheat Sheets & Readiness Analytics**: domain-weighted readiness vs. the 70% pass benchmark, streaks, rolling accuracy, weakest topics with direct drill shortcuts, and JSON/Markdown backups
+- Spaced repetition (SM-2) review scheduling (`Again` / `Hard` / `Good` / `Easy`), bookmarks, and persistent personal notes per question — stored per user in browser `localStorage` so each user keeps private metrics, progress, and practice exam history
+- **AI detailed explanations & follow-up tutor (Gemini + Supabase Storage)**: automatically generates and stores detailed explanations asynchronously when you miss a question (cached in Supabase Storage across questions), lets you generate explanations on demand after a correct answer, ask follow-up questions in-card, and browse & export all saved explanations to Markdown
+- **Timed Practice Exams**: weighted across official exam domains for all 5 certifications, with a live countdown timer, mark-for-review, browser-local session saves, and one-click batch explanations for missed questions
+- **AI Cheat Sheets & Readiness Analytics**: domain-weighted readiness vs. the 70% pass benchmark, streaks, rolling accuracy, weakest topics with direct drill shortcuts, and JSON backup/restore + Markdown exports
 - Light and dark mode (follows your system setting)
 
 ## Quick start

@@ -108,36 +108,28 @@ def get_explanations(force_refresh: bool = False) -> dict[str, dict]:
 
 
 def get_study_state(force_refresh: bool = False) -> dict:
-    """Return cached persisted study state (progress, cheat sheets, practice exams)."""
+    """Return cached per-user study state (hydrated from browser localStorage)."""
     if force_refresh or "study_state" not in st.session_state:
-        try:
-            st.session_state.study_state = storage.load_study_state()
-            st.session_state.pop("storage_error", None)
-        except Exception as e:
-            st.session_state.setdefault("study_state", storage.default_study_state())
-            st.session_state.storage_error = str(e)
+        st.session_state.study_state = storage.default_study_state()
+        if force_refresh:
+            st.session_state.pop("study_state_hydrated", None)
+            st.session_state.pop("study_state_dirty", None)
+            st.session_state.pop("_study_state_json_cache", None)
         _bump_version("_study_ver")
     return st.session_state.study_state
 
 
 def _mutate_study_state(fn, *args, **kwargs) -> dict:
-    """Apply a storage mutation cleanly with session-state fallback on error."""
+    """Apply a per-user study-state mutation cleanly in memory (synced to browser localStorage)."""
     _flush_background_saves()
     current = get_study_state()
-    try:
-        updated = fn(*args, local_state=current, **kwargs)
-        st.session_state.study_state = updated
-        st.session_state.pop("storage_error", None)
-        _bump_version("_study_ver")
-        return updated
-    except Exception as e:
-        st.session_state.storage_error = str(e)
-        # Fallback locally so the current interaction isn't lost
-        with _temporarily_unconfigured():
-            updated = fn(*args, local_state=current, **kwargs)
-        st.session_state.study_state = updated
-        _bump_version("_study_ver")
-        return updated
+    updated = fn(*args, local_state=current, **kwargs)
+    st.session_state.study_state = updated
+    st.session_state["study_state_dirty"] = True
+    st.session_state["study_state_hydrated"] = True
+    st.session_state.pop("_study_state_json_cache", None)
+    _bump_version("_study_ver")
+    return updated
 
 
 class _temporarily_unconfigured:
@@ -152,14 +144,14 @@ class _temporarily_unconfigured:
 
 
 def _apply_permanent_answer_correction(question: dict, corrected_texts: list[str], model_used: str = "") -> None:
-    """Persist an answer-key correction to study_state.json, local data/*.json, and cached explanations."""
+    """Persist a user answer-key override to browser-local study_state and update shared explanations if present."""
     qid = question["question_id"]
     updated_state = _mutate_study_state(
         storage.save_answer_override,
         question,
         corrected_texts,
         model=model_used,
-        data_dir=DATA_DIR,
+        data_dir=None,
     )
     overrides = updated_state.get("answer_overrides") or {}
     storage.apply_answer_overrides_to_questions([question, *(st.session_state.get("order") or [])], overrides)
@@ -411,95 +403,25 @@ def _flush_background_saves(qid: str | None = None) -> None:
 
 
 def start_background_exam_save(exam_session: dict | None) -> None:
-    """Update local exam_session immediately and persist to storage asynchronously with coalescing."""
+    """Update per-user exam_session immediately in memory (synced to browser localStorage)."""
     current = get_study_state()
     updated = storage.normalize_study_state(current)
     updated["exam_session"] = copy.deepcopy(exam_session) if exam_session else None
     st.session_state.study_state = updated
-    st.session_state.pop("storage_error", None)
+    st.session_state["study_state_dirty"] = True
+    st.session_state["study_state_hydrated"] = True
+    st.session_state.pop("_study_state_json_cache", None)
     _bump_version("_study_ver")
-
-    if not storage.is_configured():
-        return
-
-    job = st.session_state.get("bg_exam_save_state")
-    if job is None:
-        job = {
-            "lock": threading.Lock(),
-            "dirty": False,
-            "latest": None,
-            "running": False,
-            "thread": None,
-            "error": None,
-        }
-        st.session_state["bg_exam_save_state"] = job
-
-    snapshot = copy.deepcopy(exam_session) if exam_session else None
-
-    def _runner() -> None:
-        try:
-            while True:
-                with job["lock"]:
-                    if not job["dirty"]:
-                        job["running"] = False
-                        return
-                    payload = job["latest"]
-                    job["dirty"] = False
-                storage.save_exam_session(payload)
-        except Exception as e:
-            with job["lock"]:
-                job["error"] = str(e)
-                job["running"] = False
-
-    with job["lock"]:
-        job["latest"] = snapshot
-        job["dirty"] = True
-        job["error"] = None
-        if not job["running"]:
-            job["running"] = True
-            t = threading.Thread(target=_runner, daemon=True, name="bg-exam-save")
-            job["thread"] = t
-            t.start()
 
 
 def start_background_attempt(question: dict, selected: list[str], correct: bool) -> None:
-    """Update local study_state immediately and persist the attempt to storage in a background thread."""
-    qid = question["question_id"]
+    """Update per-user study_state immediately in memory (synced to browser localStorage)."""
     current = get_study_state()
     st.session_state.study_state = storage.apply_attempt_to_state(current, question, selected, correct)
-    st.session_state.pop("storage_error", None)
+    st.session_state["study_state_dirty"] = True
+    st.session_state["study_state_hydrated"] = True
+    st.session_state.pop("_study_state_json_cache", None)
     _bump_version("_study_ver")
-
-    if not storage.is_configured():
-        return
-
-    q_snapshot = copy.deepcopy(question)
-    sel_copy = list(selected)
-    ok = bool(correct)
-    jobs = st.session_state.setdefault("bg_attempt_jobs", {})
-    prev_job = jobs.get(qid)
-    if prev_job is not None and not prev_job.get("done") and prev_job.get("thread") is not None:
-        prev_job["thread"].join(timeout=5)
-
-    job: dict = {
-        "done": False,
-        "error": None,
-        "thread": None,
-        "question_id": qid,
-    }
-
-    def _worker() -> None:
-        try:
-            storage.record_attempt(q_snapshot, sel_copy, ok)
-        except Exception as e:
-            job["error"] = str(e)
-        finally:
-            job["done"] = True
-
-    thread = threading.Thread(target=_worker, daemon=True, name=f"bg-attempt-{qid}")
-    job["thread"] = thread
-    jobs[qid] = job
-    thread.start()
 
 
 def _submit_flashcard_check(question: dict, selected: list[str]) -> None:
@@ -1779,8 +1701,8 @@ def render_analytics_page(
                 st.session_state.active_page = "Flashcards"
                 st.rerun()
 
-    # Export / Backup study data
-    with st.expander("💾 Export & Backup Study Data", expanded=False):
+    # Export & Restore study data
+    with st.expander("💾 Export & Restore Your Browser Study Data", expanded=False):
         b1, b2 = st.columns(2)
         b1.download_button(
             "Download study_state.json",
@@ -1798,11 +1720,111 @@ def render_analytics_page(
             icon=":material/download:",
             width="stretch",
         )
+        uploaded = st.file_uploader("Restore progress from study_state_backup.json", type=["json"], key="restore_study_backup")
+        if uploaded is not None:
+            raw_bytes = uploaded.getvalue()
+            sig = f"{uploaded.name}:{len(raw_bytes)}:{hash(raw_bytes)}"
+            if st.session_state.get("_last_restored_sig") != sig:
+                try:
+                    parsed_backup = json.loads(raw_bytes.decode("utf-8"))
+                    if not isinstance(parsed_backup, dict):
+                        raise ValueError("Backup JSON must be an object.")
+                    restored = storage.normalize_study_state(parsed_backup)
+                    st.session_state.study_state = restored
+                    st.session_state["study_state_dirty"] = True
+                    st.session_state["study_state_hydrated"] = True
+                    st.session_state["_last_restored_sig"] = sig
+                    st.session_state.pop("_study_state_json_cache", None)
+                    st.session_state.pop("state_key", None)
+                    _bump_version("_study_ver")
+                    st.success("Restored study data to this browser's localStorage.")
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Could not import backup JSON: {e}")
 
 
 # ------------------------------------------------
 # App Initialization & Sidebar
 # ------------------------------------------------
+
+@st.cache_resource
+def _get_study_state_storage_component():
+    return st.components.v2.component(
+        "study_state_local_storage",
+        css=":host { display: none; }",
+        js="""
+export default function(component) {
+  const { data, setStateValue } = component;
+  const key = (data && data.key) || 'cert_flashcards_study_state_v1';
+  if (data && data.need_read) {
+    let raw = '{}';
+    try {
+      raw = window.localStorage.getItem(key) || '{}';
+    } catch (e) {}
+    setStateValue('state', raw);
+    return;
+  }
+  if (data && typeof data.write === 'string') {
+    try {
+      if (window.localStorage.getItem(key) !== data.write) {
+        window.localStorage.setItem(key, data.write);
+      }
+    } catch (e) {
+      try {
+        const parsed = JSON.parse(data.write);
+        if (parsed && Array.isArray(parsed.attempt_log)) {
+          parsed.attempt_log = parsed.attempt_log.slice(-500);
+          window.localStorage.setItem(key, JSON.stringify(parsed));
+        }
+      } catch (e2) {}
+    }
+  }
+}
+""",
+    )
+
+
+def _sync_study_state_with_local_storage() -> dict:
+    """Hydrate per-user study state from browser localStorage on initial load and persist changes."""
+    if "study_state" not in st.session_state:
+        st.session_state.study_state = storage.default_study_state()
+        _bump_version("_study_ver")
+
+    if st.session_state.get("study_state_dirty"):
+        st.session_state["study_state_hydrated"] = True
+
+    hydrated = bool(st.session_state.get("study_state_hydrated", False))
+    write_payload = None
+    if hydrated:
+        ver = int(st.session_state.get("_study_ver", 0))
+        cached = st.session_state.get("_study_state_json_cache")
+        if cached is not None and cached[0] == ver:
+            write_payload = cached[1]
+        else:
+            write_payload = storage.build_study_state_json(st.session_state.study_state)
+            st.session_state["_study_state_json_cache"] = (ver, write_payload)
+
+    comp = _get_study_state_storage_component()
+    res = comp(
+        key="study_state_local_bridge",
+        data={
+            "key": storage.STUDY_STATE_STORAGE_KEY,
+            "need_read": not hydrated,
+            "write": write_payload,
+        },
+        on_state_change=lambda: None,
+    )
+    raw_state = getattr(res, "state", None)
+    if not hydrated and raw_state is not None:
+        st.session_state["study_state_hydrated"] = True
+        parsed_state = storage.parse_study_state_json(raw_state)
+        if parsed_state != st.session_state.study_state:
+            st.session_state["study_state"] = parsed_state
+            st.session_state.pop("state_key", None)
+            st.session_state.pop("_study_state_json_cache", None)
+            _bump_version("_study_ver")
+            st.rerun()
+    return st.session_state.study_state
 
 @st.cache_resource
 def _get_sidebar_storage_component():
@@ -1903,18 +1925,25 @@ def _sync_sidebar_prefs_with_local_storage(sections: list[str]) -> None:
     if not hydrated and raw_prefs is not None:
         st.session_state["prefs_hydrated"] = True
         parsed = storage.parse_sidebar_prefs(raw_prefs, sections)
-        if "selected_sections" in parsed:
+        changed = False
+        if "selected_sections" in parsed and parsed["selected_sections"] != st.session_state.get("selected_sections_widget"):
             st.session_state["selected_sections_widget"] = parsed["selected_sections"]
-        if "seed" in parsed:
+            changed = True
+        if "seed" in parsed and parsed["seed"] != st.session_state.get("shuffle_seed_widget"):
             st.session_state["shuffle_seed_widget"] = parsed["seed"]
-        if "status_filter" in parsed:
+            changed = True
+        if "status_filter" in parsed and parsed["status_filter"] != st.session_state.get("flashcard_status_filter"):
             st.session_state["flashcard_status_filter"] = parsed["status_filter"]
-        if "study_order" in parsed:
+            changed = True
+        if "study_order" in parsed and parsed["study_order"] != st.session_state.get("fc_study_order"):
             st.session_state["fc_study_order"] = parsed["study_order"]
-        if "question_number" in parsed:
+            changed = True
+        if "question_number" in parsed and parsed["question_number"] > 1:
             st.session_state["pending_restore_question_number"] = parsed["question_number"]
             st.session_state["index"] = parsed["question_number"] - 1
-        st.rerun()
+            changed = True
+        if changed:
+            st.rerun()
 
 
 questions = load_questions()
@@ -1923,20 +1952,18 @@ if not questions:
     st.stop()
 
 explanations = get_explanations()
-study_state = get_study_state()
-storage.apply_answer_overrides_to_questions(questions, study_state.get("answer_overrides"))
 if _commit_completed_background_jobs(questions):
     explanations = st.session_state.explanations
-    study_state = st.session_state.study_state
-    storage.apply_answer_overrides_to_questions(st.session_state.get("order") or [], study_state.get("answer_overrides"))
-attempts = study_state.get("attempts") or {}
-attempt_log = study_state.get("attempt_log") or []
-cheat_cards = study_state.get("cheat_sheets") or []
+    storage.apply_answer_overrides_to_questions(
+        [*(questions or []), *(st.session_state.get("order") or [])],
+        get_study_state().get("answer_overrides"),
+    )
 
 with st.sidebar:
     st.title("🧠 Cert Flashcards")
     sections = sorted({q["section_name"] for q in questions})
     _sync_sidebar_prefs_with_local_storage(sections)
+    _sync_study_state_with_local_storage()
     selected_sections = st.multiselect(
         "Exam",
         sections,
@@ -1953,6 +1980,12 @@ with st.sidebar:
         list(storage.VALID_STATUS_FILTERS),
         key="flashcard_status_filter",
     )
+
+study_state = get_study_state()
+storage.apply_answer_overrides_to_questions(questions, study_state.get("answer_overrides"))
+attempts = study_state.get("attempts") or {}
+attempt_log = study_state.get("attempt_log") or []
+cheat_cards = study_state.get("cheat_sheets") or []
 
 # ------------------------------------------------
 # Top Navbar
@@ -1984,13 +2017,20 @@ st.session_state.active_page = active_page
 if st.session_state.get("storage_error"):
     st.warning(f"Supabase Storage sync issue: {st.session_state.storage_error}")
 
+def _render_storage_footer(attempts: dict, cheat_cards: list, explanations: dict) -> None:
+    if storage.is_configured():
+        st.caption(
+            f"💾 Browser local · {len(attempts)} answered · {len(cheat_cards)} cheat cards · "
+            f"☁️ {len(explanations)} shared explanations"
+        )
+    else:
+        st.caption(f"💾 Browser local · {len(attempts)} answered · {len(cheat_cards)} cheat cards")
+
+
 if active_page != "Flashcards":
     with st.sidebar:
         st.divider()
-        if storage.is_configured():
-            st.caption(f"☁️ Supabase Storage · {len(attempts)} answered · {len(cheat_cards)} cheat cards · {len(explanations)} explanations")
-        else:
-            st.caption("⚠️ Supabase Storage not configured (session-only)")
+        _render_storage_footer(attempts, cheat_cards, explanations)
 
 if active_page == "Explanations":
     render_explanations_page(questions, selected_sections, explanations)
@@ -2111,10 +2151,7 @@ total = len(order)
 if total == 0:
     with st.sidebar:
         st.divider()
-        if storage.is_configured():
-            st.caption(f"☁️ Supabase Storage · {len(attempts)} answered · {len(cheat_cards)} cheat cards")
-        else:
-            st.caption("⚠️ Supabase Storage not configured (session-only)")
+        _render_storage_footer(attempts, cheat_cards, explanations)
     st.info(f"No questions match '{status_filter}'" + (f" / '{domain_filter}'" if domain_filter != "All domains" else "") + (f" / '{search_query}'" if search_query else "") + ". Adjust filters above or in the sidebar.")
     st.stop()
 
@@ -2181,10 +2218,7 @@ with st.sidebar:
             st.rerun()
 
     st.divider()
-    if storage.is_configured():
-        st.caption(f"☁️ Supabase Storage · {len(attempts)} answered · {len(cheat_cards)} cheat cards · {len(explanations)} explanations")
-    else:
-        st.caption("⚠️ Supabase Storage not configured (session-only)")
+    _render_storage_footer(attempts, cheat_cards, explanations)
 
 # ------------------------------------------------
 # Flashcard Question Client Bridge (5s Answer Cache + Instant Check + Shortcuts)
@@ -2922,7 +2956,7 @@ with st.container(border=True):
                 st.rerun()
             if act_cols[1].button("Revert answer", icon=":material/undo:", key=f"revert-{qid}", width="stretch"):
                 _flush_background_saves(qid)
-                _mutate_study_state(storage.revert_answer_override, q, data_dir=DATA_DIR)
+                _mutate_study_state(storage.revert_answer_override, q, data_dir=None)
                 load_questions.clear()
                 st.session_state.pop(f"shuffled-{qid}", None)
                 st.session_state.get("corrected_notices", {}).pop(qid, None)
