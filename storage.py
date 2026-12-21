@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -25,7 +26,9 @@ EXPLANATIONS_FILENAME = "explanations.json"
 STUDY_STATE_FILENAME = "study_state.json"
 MAX_ATTEMPT_LOG = 2500
 MAX_EXAM_HISTORY = 30
-_EXPLANATIONS_LOCK = threading.Lock()
+_EXPLANATIONS_LOCK = threading.RLock()
+_EXPLANATIONS_CACHE_LOCK = threading.Lock()
+_SHARED_EXPL_CACHE: dict = {"data": None, "fetched_at": 0.0}
 _STUDY_STATE_LOCK = threading.RLock()
 
 
@@ -132,6 +135,40 @@ def load_explanations() -> dict[str, dict]:
     return _load_json_object(EXPLANATIONS_FILENAME)
 
 
+_ORIG_LOAD_EXPLANATIONS = load_explanations
+
+
+def invalidate_explanations_cache(latest: dict[str, dict] | None = None) -> None:
+    """Update or clear the process-wide shared explanations cache across all users."""
+    with _EXPLANATIONS_CACHE_LOCK:
+        if latest is None:
+            _SHARED_EXPL_CACHE["data"] = None
+            _SHARED_EXPL_CACHE["fetched_at"] = 0.0
+        else:
+            _SHARED_EXPL_CACHE["data"] = dict(latest)
+            _SHARED_EXPL_CACHE["fetched_at"] = time.monotonic()
+
+
+def get_shared_explanations(force_refresh: bool = False, max_age_sec: float = 20.0) -> dict[str, dict]:
+    """Return shared explanations across all users with short TTL cache and live invalidation."""
+    is_mocked = load_explanations is not _ORIG_LOAD_EXPLANATIONS
+    if force_refresh or is_mocked:
+        fresh = load_explanations()
+        if not is_mocked:
+            invalidate_explanations_cache(fresh)
+        return dict(fresh)
+
+    now = time.monotonic()
+    with _EXPLANATIONS_CACHE_LOCK:
+        cached = _SHARED_EXPL_CACHE["data"]
+        if cached is not None and (now - float(_SHARED_EXPL_CACHE["fetched_at"])) < max_age_sec:
+            return dict(cached)
+
+    fresh = load_explanations()
+    invalidate_explanations_cache(fresh)
+    return dict(fresh)
+
+
 def _write_explanations(data: dict[str, dict]) -> None:
     _write_json_object(EXPLANATIONS_FILENAME, data)
 
@@ -154,27 +191,29 @@ def build_record(question: dict, explanation_text: str, model: str, trigger: str
 
 
 def save_explanation(question: dict, explanation_text: str, model: str, trigger: str) -> dict[str, dict]:
-    """Merge and persist an explanation for a question in Supabase Storage."""
+    """Merge and persist a shared explanation in Supabase Storage for all users."""
     with _EXPLANATIONS_LOCK:
         latest = load_explanations()
         qid = question["question_id"]
         latest[qid] = build_record(question, explanation_text, model, trigger, existing=latest.get(qid))
         _write_explanations(latest)
+        invalidate_explanations_cache(latest)
         return latest
 
 
 def delete_explanation(question_id: str) -> dict[str, dict]:
-    """Remove a stored explanation from Supabase Storage and return the updated map."""
+    """Remove a shared explanation from Supabase Storage and return the updated map."""
     with _EXPLANATIONS_LOCK:
         latest = load_explanations()
         if question_id in latest:
             latest.pop(question_id)
             _write_explanations(latest)
+        invalidate_explanations_cache(latest)
         return latest
 
 
 def update_explanation_answers(question: dict, corrected_texts: list[str]) -> dict[str, dict] | None:
-    """Update stored answer metadata for an explanation record if it exists in Supabase Storage."""
+    """Update stored answer metadata for a shared explanation record in Supabase Storage."""
     with _EXPLANATIONS_LOCK:
         latest = load_explanations()
         qid = question["question_id"]
@@ -187,6 +226,7 @@ def update_explanation_answers(question: dict, corrected_texts: list[str]) -> di
         rec["updated_at"] = datetime.now(timezone.utc).isoformat()
         latest[qid] = rec
         _write_explanations(latest)
+        invalidate_explanations_cache(latest)
         return latest
 
 

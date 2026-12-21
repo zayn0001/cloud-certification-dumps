@@ -843,6 +843,95 @@ class TestBookmarksNotesAndSearchFlow(unittest.TestCase):
         finally:
             st.cache_resource.clear()
 
+    def test_shared_explanations_visible_across_two_users_while_progress_is_isolated(self):
+        browser_a_ls = {"raw": "{}"}
+        browser_b_ls = {"raw": "{}"}
+        active_ls = [browser_a_ls]
+        shared_expl = {}
+        queued_fc_action = {}
+
+        def fake_load_expl():
+            return json.loads(json.dumps(shared_expl))
+
+        def fake_save_expl(q, text, model, trigger):
+            shared_expl[q["question_id"]] = storage.build_record(
+                q, text, model, trigger, existing=shared_expl.get(q["question_id"])
+            )
+            return json.loads(json.dumps(shared_expl))
+
+        import streamlit as st
+        from types import SimpleNamespace
+
+        def comp_factory(name, **comp_kwargs):
+            def mount(**call_kwargs):
+                data = call_kwargs.get("data") or {}
+                if name == "flashcard_question_bridge":
+                    return SimpleNamespace(prefetch=None, action=queued_fc_action.pop("action", None))
+                if name == "study_state_local_storage":
+                    if isinstance(data.get("write"), str):
+                        active_ls[0]["raw"] = data["write"]
+                    return SimpleNamespace(state=active_ls[0]["raw"])
+                return SimpleNamespace(prefs=None)
+
+            return mount
+
+        st.cache_resource.clear()
+        storage.invalidate_explanations_cache()
+        try:
+            with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
+                storage, "load_explanations", side_effect=fake_load_expl
+            ), mock.patch.object(
+                storage, "save_explanation", side_effect=fake_save_expl
+            ), mock.patch.object(
+                explainer, "generate_explanation", return_value=("Shared Gemini explanation.", "gemini-3.5-flash-lite")
+            ) as gen_mock, mock.patch("streamlit.components.v2.component", side_effect=comp_factory):
+                # User A answers wrong on one card -> creates shared explanation in Supabase
+                at_a = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=20)
+                at_a.run()
+                at_a.sidebar.text_input[0].set_value("123").run()
+                q1 = at_a.session_state.order[at_a.session_state.index]
+                wrong_choice = next(a["text"] for a in q1["answers"] if not a["isCorrect"])
+                queued_fc_action["action"] = {
+                    "id": "shared-a-1",
+                    "type": "check",
+                    "qid": q1["question_id"],
+                    "selected": [wrong_choice],
+                }
+                at_a.run()
+                jobs_a = at_a.session_state["bg_explanation_jobs"] if "bg_explanation_jobs" in at_a.session_state else {}
+                if q1["question_id"] in jobs_a:
+                    jobs_a[q1["question_id"]]["thread"].join(timeout=5)
+                    at_a.run()
+                self.assertIn(q1["question_id"], shared_expl)
+                self.assertEqual(gen_mock.call_count, 1)
+
+                # User B opens app concurrently -> has 0 attempts, yet immediately sees & reuses User A's explanation!
+                active_ls[0] = browser_b_ls
+                at_b = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=20)
+                at_b.run()
+                at_b.sidebar.text_input[0].set_value("123").run()
+                self.assertEqual(at_b.session_state.study_state["attempts"], {})
+                self.assertIn(q1["question_id"], at_b.session_state.explanations)
+
+                # User B also checks the same card wrong -> reuses User A's shared explanation (0 new Gemini calls!)
+                queued_fc_action["action"] = {
+                    "id": "shared-b-1",
+                    "type": "check",
+                    "qid": q1["question_id"],
+                    "selected": [wrong_choice],
+                }
+                at_b.run()
+                self.assertEqual(gen_mock.call_count, 1)
+                self.assertTrue(any("Shared Gemini explanation." in m.value for m in at_b.markdown))
+
+                at_b.segmented_control[0].set_value("Explanations").run()
+                self.assertFalse(at_b.exception)
+                self.assertTrue(any(q1["question_id"] in c.value for c in at_b.caption))
+                self.assertTrue(any("Shared Gemini explanation." in m.value for m in at_b.markdown))
+        finally:
+            storage.invalidate_explanations_cache()
+            st.cache_resource.clear()
+
 
 if __name__ == "__main__":
     unittest.main()

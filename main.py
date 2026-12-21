@@ -95,15 +95,17 @@ def render_question_prompt(prompt: str) -> None:
 
 
 def get_explanations(force_refresh: bool = False) -> dict[str, dict]:
-    """Return cached Supabase Storage explanations, loading on first access."""
-    if force_refresh or "explanations" not in st.session_state:
-        try:
-            st.session_state.explanations = storage.load_explanations()
-            st.session_state.pop("storage_error", None)
-        except Exception as e:
-            st.session_state.setdefault("explanations", {})
-            st.session_state.storage_error = str(e)
-        _bump_version("_expl_ver")
+    """Return shared Supabase Storage explanations across all users (auto-refreshed via short TTL cache)."""
+    try:
+        latest = storage.get_shared_explanations(force_refresh=force_refresh)
+        prev = st.session_state.get("explanations")
+        if prev is None or len(latest) != len(prev) or latest != prev:
+            st.session_state.explanations = latest
+            _bump_version("_expl_ver")
+        st.session_state.pop("storage_error", None)
+    except Exception as e:
+        st.session_state.setdefault("explanations", {})
+        st.session_state.storage_error = str(e)
     return st.session_state.explanations
 
 
@@ -622,6 +624,7 @@ def render_explanations_page(questions: list[dict], selected_sections: list[str]
 
     top_left, top_mid, top_right = st.columns([3.5, 1, 1])
     top_left.subheader("Saved Explanations")
+    top_left.caption("Shared library stored in Supabase Storage and common across all users.")
     if top_right.button("Refresh", icon=":material/sync:", width="stretch"):
         explanations = get_explanations(force_refresh=True)
         st.rerun()
@@ -730,17 +733,28 @@ def render_explanations_page(questions: list[dict], selected_sections: list[str]
                 st.rerun()
 
             if act_right.button("Delete", icon=":material/delete:", key=f"lib-del-{qid}", width="stretch"):
-                try:
-                    if storage.is_configured():
-                        st.session_state.explanations = storage.delete_explanation(qid)
-                    else:
-                        updated_map = dict(st.session_state.get("explanations", {}))
-                        updated_map.pop(qid, None)
-                        st.session_state.explanations = updated_map
-                    _bump_version("_expl_ver")
+                st.session_state["expl_confirm_del_qid"] = qid
+                st.rerun()
+
+            if st.session_state.get("expl_confirm_del_qid") == qid:
+                dw_col, dy_col, dn_col = st.columns([3, 1, 1])
+                dw_col.warning("Delete this shared explanation for all users?")
+                if dy_col.button("Confirm", type="primary", key=f"lib-del-yes-{qid}", width="stretch"):
+                    try:
+                        if storage.is_configured():
+                            st.session_state.explanations = storage.delete_explanation(qid)
+                        else:
+                            updated_map = dict(st.session_state.get("explanations", {}))
+                            updated_map.pop(qid, None)
+                            st.session_state.explanations = updated_map
+                        st.session_state.pop("expl_confirm_del_qid", None)
+                        _bump_version("_expl_ver")
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"Could not delete explanation: {e}")
+                if dn_col.button("Cancel", key=f"lib-del-no-{qid}", width="stretch"):
+                    st.session_state.pop("expl_confirm_del_qid", None)
                     st.rerun()
-                except Exception as e:
-                    st.error(f"Could not delete explanation: {e}")
 
 
 # ------------------------------------------------
