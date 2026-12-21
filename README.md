@@ -8,7 +8,7 @@ An interactive [Streamlit](https://streamlit.io) flashcard app for practising cl
 
 | Exam | File | Questions |
 | --- | --- | ---: |
-| AWS Certified Cloud Practitioner (CLF-C02) | `data/aws-clf-c02.json` | 1977 |
+| AWS Certified Cloud Practitioner (CLF-C02) | `data/aws-clf-c02.json` | 1780 |
 | Azure Administrator (AZ-104) | `data/az-104.json` | 216 |
 | Google Cloud Associate Cloud Engineer | `data/gcp-ace.json` | 183 |
 | Google Cloud Professional Cloud Architect | `data/gcp-pca.json` | 898 |

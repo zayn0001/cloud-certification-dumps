@@ -747,7 +747,7 @@ class TestDomainClassification(unittest.TestCase):
 
         data_dir = Path(__file__).resolve().parent.parent / "data"
         aws_qs = json.loads((data_dir / "aws-clf-c02.json").read_text(encoding="utf-8"))
-        self.assertGreaterEqual(len(aws_qs), 1900)
+        self.assertGreaterEqual(len(aws_qs), 1700)
         plan = practice_exam.build_exam_plan(aws_qs, ["AWS Certified Cloud Practitioner (CLF-C02)"], 65)
         self.assertEqual(sum(r["target"] for r in plan), 65)
         self.assertGreaterEqual(len([r for r in plan if r["weight"] > 0]), 4)
