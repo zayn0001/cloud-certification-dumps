@@ -723,6 +723,22 @@ class TestDomainClassification(unittest.TestCase):
         self.assertEqual(sum(r["target"] for r in plan), 65)
         self.assertGreaterEqual(len([r for r in plan if r["weight"] > 0]), 4)
 
+    def test_every_google_cloud_question_has_explicit_domain_tag(self):
+        data_dir = Path(__file__).resolve().parent.parent / "data"
+        for fname in ("gcp-ace.json", "gcp-pca.json", "gcp-pmle.json"):
+            qs = json.loads((data_dir / fname).read_text(encoding="utf-8"))
+            self.assertTrue(qs)
+            section = qs[0]["section_name"]
+            valid_slugs = {slug for slug, _, _ in practice_exam.EXAM_DOMAINS[section]}
+            valid_labels = {label for _, label, _ in practice_exam.EXAM_DOMAINS[section]}
+            for q in qs:
+                slugs = {practice_exam._slug(t) for t in (q.get("tags") or [])}
+                self.assertTrue(
+                    slugs & valid_slugs,
+                    f"{fname} question {q['question_id']} is missing an explicit domain tag: {q.get('tags')}",
+                )
+                self.assertIn(practice_exam.question_domain_label(q), valid_labels)
+
 
 class TestSpacedRepetitionBookmarksAndNotes(unittest.TestCase):
     def test_srs_schedule_bookmarks_notes_and_reset_preservation(self):

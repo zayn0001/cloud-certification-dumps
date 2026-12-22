@@ -25,6 +25,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -58,6 +59,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -91,6 +93,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -124,6 +127,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -157,6 +161,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -190,6 +195,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -223,6 +229,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -256,6 +263,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -294,6 +302,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_select",
@@ -327,6 +336,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -360,6 +370,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -398,6 +409,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -431,6 +443,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -464,6 +477,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -497,6 +511,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -535,6 +550,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_select",
@@ -568,6 +584,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -601,6 +618,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -634,6 +652,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -667,6 +686,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -700,6 +720,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -733,6 +754,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -766,6 +788,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -799,6 +822,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -832,6 +856,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -870,6 +895,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_select",
@@ -903,6 +929,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -936,6 +963,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -969,6 +997,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1002,6 +1031,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1035,6 +1065,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1068,6 +1099,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1101,6 +1133,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1134,6 +1167,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1167,6 +1201,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1200,6 +1235,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1233,6 +1269,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1266,6 +1303,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1299,6 +1337,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1332,6 +1371,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_select",
@@ -1365,6 +1405,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1403,6 +1444,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_select",
@@ -1436,6 +1478,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1474,6 +1517,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1507,6 +1551,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1540,6 +1585,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1578,6 +1624,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1611,6 +1658,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1644,6 +1692,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1682,6 +1731,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1715,6 +1765,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1753,6 +1804,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_select",
@@ -1786,6 +1838,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1819,6 +1872,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1857,6 +1911,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1890,6 +1945,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1923,6 +1979,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1956,6 +2013,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -1989,6 +2047,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2022,6 +2081,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2055,6 +2115,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2088,6 +2149,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2121,6 +2183,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2154,6 +2217,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2187,6 +2251,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2220,6 +2285,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2253,6 +2319,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2286,6 +2353,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2319,6 +2387,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2352,6 +2421,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2385,6 +2455,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2423,6 +2494,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_select",
@@ -2456,6 +2528,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2489,6 +2562,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2522,6 +2596,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2555,6 +2630,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2593,6 +2669,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2626,6 +2703,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2659,6 +2737,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2697,6 +2776,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2730,6 +2810,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2763,6 +2844,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2796,6 +2878,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2829,6 +2912,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2862,6 +2946,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2895,6 +2980,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2928,6 +3014,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2966,6 +3053,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -2999,6 +3087,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3032,6 +3121,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3065,6 +3155,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3098,6 +3189,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3131,6 +3223,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3164,6 +3257,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3197,6 +3291,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3230,6 +3325,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3263,6 +3359,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3296,6 +3393,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3329,6 +3427,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3362,6 +3461,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3395,6 +3495,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3428,6 +3529,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3461,6 +3563,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3494,6 +3597,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3527,6 +3631,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3560,6 +3665,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3593,6 +3699,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3626,6 +3733,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3659,6 +3767,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3697,6 +3806,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3730,6 +3840,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3763,6 +3874,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3796,6 +3908,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3829,6 +3942,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3862,6 +3976,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3895,6 +4010,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3928,6 +4044,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3961,6 +4078,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -3994,6 +4112,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4027,6 +4146,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4060,6 +4180,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4093,6 +4214,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4126,6 +4248,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4164,6 +4287,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_select",
@@ -4197,6 +4321,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4230,6 +4355,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4263,6 +4389,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4296,6 +4423,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4329,6 +4457,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4362,6 +4491,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4395,6 +4525,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4428,6 +4559,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4461,6 +4593,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4494,6 +4627,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4527,6 +4661,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4560,6 +4695,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4593,6 +4729,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4626,6 +4763,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4659,6 +4797,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4692,6 +4831,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4725,6 +4865,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4758,6 +4899,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4791,6 +4933,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4824,6 +4967,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4857,6 +5001,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4890,6 +5035,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4923,6 +5069,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4956,6 +5103,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -4989,6 +5137,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5022,6 +5171,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5055,6 +5205,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5088,6 +5239,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5121,6 +5273,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5154,6 +5307,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5187,6 +5341,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5220,6 +5375,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5253,6 +5409,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5286,6 +5443,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5319,6 +5477,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5352,6 +5511,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5385,6 +5545,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5418,6 +5579,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5451,6 +5613,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5484,6 +5647,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5517,6 +5681,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5550,6 +5715,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5583,6 +5749,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5616,6 +5783,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5649,6 +5817,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5682,6 +5851,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5715,6 +5885,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5748,6 +5919,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5781,6 +5953,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5819,6 +5992,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_select",
@@ -5852,6 +6026,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5885,6 +6060,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5918,6 +6094,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5951,6 +6128,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -5984,6 +6162,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6017,6 +6196,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6050,6 +6230,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6083,6 +6264,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6116,6 +6298,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6149,6 +6332,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6182,6 +6366,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6215,6 +6400,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6248,6 +6434,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6281,6 +6468,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6314,6 +6502,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6352,6 +6541,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_select",
@@ -6385,6 +6575,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6418,6 +6609,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6446,6 +6638,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6479,6 +6672,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6512,6 +6706,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6545,6 +6740,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6578,6 +6774,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6611,6 +6808,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6644,6 +6842,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6677,6 +6876,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6710,6 +6910,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6743,6 +6944,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6781,6 +6983,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_select",
@@ -6814,6 +7017,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6847,6 +7051,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6880,6 +7085,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6913,6 +7119,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6946,6 +7153,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -6979,6 +7187,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7012,6 +7221,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7045,6 +7255,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7078,6 +7289,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7111,6 +7323,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7144,6 +7357,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7177,6 +7391,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7210,6 +7425,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7243,6 +7459,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7276,6 +7493,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7309,6 +7527,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7342,6 +7561,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7375,6 +7595,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7408,6 +7629,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7441,6 +7663,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7474,6 +7697,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7507,6 +7731,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7540,6 +7765,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7573,6 +7799,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7606,6 +7833,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7639,6 +7867,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7672,6 +7901,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7705,6 +7935,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7738,6 +7969,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7771,6 +8003,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7804,6 +8037,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7837,6 +8071,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7870,6 +8105,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7903,6 +8139,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7936,6 +8173,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -7969,6 +8207,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8002,6 +8241,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8035,6 +8275,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8068,6 +8309,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8101,6 +8343,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8134,6 +8377,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8167,6 +8411,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8200,6 +8445,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8233,6 +8479,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8266,6 +8513,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8299,6 +8547,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8332,6 +8581,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8365,6 +8615,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8398,6 +8649,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8431,6 +8683,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8464,6 +8717,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8497,6 +8751,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8530,6 +8785,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8563,6 +8819,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8596,6 +8853,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8629,6 +8887,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8662,6 +8921,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8695,6 +8955,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8728,6 +8989,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8761,6 +9023,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8794,6 +9057,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8827,6 +9091,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8860,6 +9125,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8893,6 +9159,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8926,6 +9193,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8959,6 +9227,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -8992,6 +9261,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9025,6 +9295,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9058,6 +9329,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9091,6 +9363,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9124,6 +9397,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9157,6 +9431,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9190,6 +9465,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9223,6 +9499,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9256,6 +9533,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9289,6 +9567,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9322,6 +9601,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9355,6 +9635,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9388,6 +9669,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9421,6 +9703,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9454,6 +9737,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9487,6 +9771,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9520,6 +9805,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9553,6 +9839,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9586,6 +9873,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9619,6 +9907,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9652,6 +9941,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9685,6 +9975,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9718,6 +10009,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9751,6 +10043,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9784,6 +10077,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9817,6 +10111,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9850,6 +10145,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9883,6 +10179,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9916,6 +10213,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9949,6 +10247,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -9982,6 +10281,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10015,6 +10315,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10048,6 +10349,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10081,6 +10383,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10114,6 +10417,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10147,6 +10451,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10180,6 +10485,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10213,6 +10519,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10246,6 +10553,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10279,6 +10587,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10312,6 +10621,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10345,6 +10655,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10378,6 +10689,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10411,6 +10723,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10444,6 +10757,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10477,6 +10791,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10510,6 +10825,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10543,6 +10859,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10576,6 +10893,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10609,6 +10927,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10642,6 +10961,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10675,6 +10995,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10708,6 +11029,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10741,6 +11063,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10774,6 +11097,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10807,6 +11131,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10840,6 +11165,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10873,6 +11199,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10906,6 +11233,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10939,6 +11267,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -10972,6 +11301,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11005,6 +11335,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11038,6 +11369,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11071,6 +11403,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11104,6 +11437,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11137,6 +11471,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11170,6 +11505,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11203,6 +11539,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11236,6 +11573,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11269,6 +11607,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11302,6 +11641,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11335,6 +11675,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11368,6 +11709,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11401,6 +11743,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11434,6 +11777,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11467,6 +11811,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11500,6 +11845,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11533,6 +11879,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11566,6 +11913,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11599,6 +11947,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11632,6 +11981,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11665,6 +12015,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11698,6 +12049,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11731,6 +12083,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11764,6 +12117,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11797,6 +12151,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11830,6 +12185,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11863,6 +12219,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11896,6 +12253,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11929,6 +12287,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11962,6 +12321,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -11995,6 +12355,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12028,6 +12389,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12061,6 +12423,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12094,6 +12457,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12127,6 +12491,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12160,6 +12525,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12193,6 +12559,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12226,6 +12593,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12259,6 +12627,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12292,6 +12661,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12325,6 +12695,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12358,6 +12729,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12391,6 +12763,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12424,6 +12797,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12457,6 +12831,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12490,6 +12865,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12523,6 +12899,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12556,6 +12933,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12589,6 +12967,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12622,6 +13001,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12655,6 +13035,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12688,6 +13069,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12721,6 +13103,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12754,6 +13137,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12787,6 +13171,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12820,6 +13205,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12853,6 +13239,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12886,6 +13273,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12919,6 +13307,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12952,6 +13341,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -12985,6 +13375,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13018,6 +13409,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13051,6 +13443,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13084,6 +13477,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13117,6 +13511,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13150,6 +13545,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13183,6 +13579,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13216,6 +13613,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13249,6 +13647,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13282,6 +13681,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13315,6 +13715,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13348,6 +13749,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13381,6 +13783,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13414,6 +13817,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13447,6 +13851,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13480,6 +13885,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13513,6 +13919,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13546,6 +13953,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13579,6 +13987,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13612,6 +14021,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13645,6 +14055,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13678,6 +14089,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13711,6 +14123,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13744,6 +14157,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13777,6 +14191,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13810,6 +14225,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13843,6 +14259,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13876,6 +14293,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13909,6 +14327,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13942,6 +14361,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -13975,6 +14395,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14008,6 +14429,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14041,6 +14463,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14074,6 +14497,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14107,6 +14531,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14140,6 +14565,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14173,6 +14599,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14206,6 +14633,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14239,6 +14667,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14272,6 +14701,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14305,6 +14735,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14338,6 +14769,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14371,6 +14803,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14404,6 +14837,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14437,6 +14871,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14470,6 +14905,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14503,6 +14939,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14536,6 +14973,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14569,6 +15007,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14602,6 +15041,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14635,6 +15075,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14668,6 +15109,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14701,6 +15143,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14734,6 +15177,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14767,6 +15211,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14800,6 +15245,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14833,6 +15279,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14866,6 +15313,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14899,6 +15347,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14932,6 +15381,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14965,6 +15415,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -14998,6 +15449,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15031,6 +15483,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15064,6 +15517,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15097,6 +15551,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15130,6 +15585,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15163,6 +15619,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15196,6 +15653,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15229,6 +15687,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15262,6 +15721,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15295,6 +15755,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15328,6 +15789,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15361,6 +15823,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15394,6 +15857,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15427,6 +15891,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15460,6 +15925,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15493,6 +15959,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15526,6 +15993,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15559,6 +16027,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15592,6 +16061,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15625,6 +16095,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15658,6 +16129,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15691,6 +16163,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15724,6 +16197,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15757,6 +16231,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15790,6 +16265,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15823,6 +16299,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15856,6 +16333,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15889,6 +16367,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15922,6 +16401,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15955,6 +16435,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -15988,6 +16469,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16021,6 +16503,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16054,6 +16537,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16087,6 +16571,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16120,6 +16605,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16153,6 +16639,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16186,6 +16673,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16219,6 +16707,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16252,6 +16741,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16285,6 +16775,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16318,6 +16809,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16351,6 +16843,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16384,6 +16877,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16417,6 +16911,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16450,6 +16945,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16483,6 +16979,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16516,6 +17013,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16549,6 +17047,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16582,6 +17081,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16615,6 +17115,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16648,6 +17149,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16681,6 +17183,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16714,6 +17217,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16747,6 +17251,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16780,6 +17285,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16813,6 +17319,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16846,6 +17353,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16879,6 +17387,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16912,6 +17421,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16945,6 +17455,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -16978,6 +17489,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17011,6 +17523,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17044,6 +17557,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17077,6 +17591,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17110,6 +17625,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17143,6 +17659,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17181,6 +17698,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17214,6 +17732,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17247,6 +17766,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17280,6 +17800,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17313,6 +17834,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17346,6 +17868,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17379,6 +17902,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17417,6 +17941,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_select",
@@ -17450,6 +17975,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17483,6 +18009,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17521,6 +18048,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_select",
@@ -17554,6 +18082,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17587,6 +18116,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17620,6 +18150,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17653,6 +18184,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17686,6 +18218,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17719,6 +18252,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17752,6 +18286,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17785,6 +18320,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17818,6 +18354,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17851,6 +18388,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17884,6 +18422,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17917,6 +18456,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17950,6 +18490,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -17983,6 +18524,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18016,6 +18558,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18049,6 +18592,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18082,6 +18626,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18115,6 +18660,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18148,6 +18694,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18181,6 +18728,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18214,6 +18762,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18247,6 +18796,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18280,6 +18830,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18313,6 +18864,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18346,6 +18898,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18379,6 +18932,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18412,6 +18966,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18445,6 +19000,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18478,6 +19034,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18511,6 +19068,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18544,6 +19102,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18577,6 +19136,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18610,6 +19170,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18643,6 +19204,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18676,6 +19238,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18709,6 +19272,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18742,6 +19306,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18775,6 +19340,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18808,6 +19374,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18841,6 +19408,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18874,6 +19442,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18907,6 +19476,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18940,6 +19510,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -18973,6 +19544,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19006,6 +19578,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19039,6 +19612,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19072,6 +19646,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19105,6 +19680,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19138,6 +19714,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19171,6 +19748,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19204,6 +19782,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19237,6 +19816,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19270,6 +19850,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19303,6 +19884,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19336,6 +19918,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19369,6 +19952,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19402,6 +19986,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19435,6 +20020,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19468,6 +20054,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19501,6 +20088,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19534,6 +20122,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19567,6 +20156,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19600,6 +20190,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19633,6 +20224,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19666,6 +20258,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19699,6 +20292,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19732,6 +20326,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19765,6 +20360,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19798,6 +20394,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19831,6 +20428,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19864,6 +20462,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19897,6 +20496,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19930,6 +20530,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19963,6 +20564,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -19996,6 +20598,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20029,6 +20632,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20062,6 +20666,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20095,6 +20700,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20128,6 +20734,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20161,6 +20768,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20194,6 +20802,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20227,6 +20836,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20260,6 +20870,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20293,6 +20904,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20326,6 +20938,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20359,6 +20972,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20392,6 +21006,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20425,6 +21040,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20458,6 +21074,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20491,6 +21108,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20524,6 +21142,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20557,6 +21176,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20590,6 +21210,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20623,6 +21244,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20656,6 +21278,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20689,6 +21312,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20722,6 +21346,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20755,6 +21380,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20788,6 +21414,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20821,6 +21448,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20854,6 +21482,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20887,6 +21516,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20920,6 +21550,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20953,6 +21584,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -20986,6 +21618,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21019,6 +21652,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21052,6 +21686,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21085,6 +21720,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21118,6 +21754,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21151,6 +21788,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21184,6 +21822,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21217,6 +21856,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21250,6 +21890,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21283,6 +21924,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21316,6 +21958,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21349,6 +21992,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21382,6 +22026,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21415,6 +22060,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21448,6 +22094,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21481,6 +22128,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21514,6 +22162,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21547,6 +22196,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21580,6 +22230,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21613,6 +22264,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21646,6 +22298,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21679,6 +22332,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21712,6 +22366,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21745,6 +22400,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21778,6 +22434,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21811,6 +22468,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21844,6 +22502,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21877,6 +22536,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21910,6 +22570,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21943,6 +22604,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -21976,6 +22638,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22009,6 +22672,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22042,6 +22706,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22075,6 +22740,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22108,6 +22774,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22141,6 +22808,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22174,6 +22842,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22207,6 +22876,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22240,6 +22910,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22273,6 +22944,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22306,6 +22978,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22339,6 +23012,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22372,6 +23046,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22405,6 +23080,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22438,6 +23114,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22471,6 +23148,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22504,6 +23182,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22537,6 +23216,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22570,6 +23250,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22603,6 +23284,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22636,6 +23318,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22669,6 +23352,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22702,6 +23386,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22735,6 +23420,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22768,6 +23454,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22801,6 +23488,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22834,6 +23522,7 @@
       }
     ],
     "tags": [
+      "managing_implementation",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22867,6 +23556,7 @@
       }
     ],
     "tags": [
+      "designing_for_security_and_compliance",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22900,6 +23590,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22933,6 +23624,7 @@
       }
     ],
     "tags": [
+      "ensuring_solution_and_operations_excellence",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22966,6 +23658,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -22999,6 +23692,7 @@
       }
     ],
     "tags": [
+      "designing_and_planning_a_cloud_solution_architecture",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -23032,6 +23726,7 @@
       }
     ],
     "tags": [
+      "managing_and_provisioning_a_cloud_solution_infrastructure",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -23065,6 +23760,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",
@@ -23098,6 +23794,7 @@
       }
     ],
     "tags": [
+      "analyzing_and_optimizing_technical_and_business_processes",
       "gcp_professional_cloud_architect"
     ],
     "question_choice_type": "multiple_choice",

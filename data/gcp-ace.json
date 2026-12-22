@@ -25,6 +25,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -58,6 +59,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -91,6 +93,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -124,6 +127,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -157,6 +161,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -190,6 +195,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -223,6 +229,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -256,6 +263,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -289,6 +297,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -322,6 +331,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -355,6 +365,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -388,6 +399,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -421,6 +433,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -454,6 +467,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -487,6 +501,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -520,6 +535,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -553,6 +569,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -586,6 +603,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -619,6 +637,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -652,6 +671,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -685,6 +705,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -718,6 +739,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -751,6 +773,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -784,6 +807,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -817,6 +841,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -850,6 +875,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -883,6 +909,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -916,6 +943,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -949,6 +977,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -982,6 +1011,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1015,6 +1045,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1048,6 +1079,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1081,6 +1113,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1114,6 +1147,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1147,6 +1181,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1180,6 +1215,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1213,6 +1249,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1246,6 +1283,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1279,6 +1317,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1312,6 +1351,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1345,6 +1385,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1378,6 +1419,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1411,6 +1453,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1444,6 +1487,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1477,6 +1521,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1510,6 +1555,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1543,6 +1589,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1576,6 +1623,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1609,6 +1657,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1642,6 +1691,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1675,6 +1725,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1708,6 +1759,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1741,6 +1793,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1774,6 +1827,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1807,6 +1861,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1840,6 +1895,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1873,6 +1929,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1906,6 +1963,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1939,6 +1997,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -1972,6 +2031,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2005,6 +2065,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2038,6 +2099,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2071,6 +2133,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2104,6 +2167,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2137,6 +2201,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2170,6 +2235,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2203,6 +2269,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2236,6 +2303,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2269,6 +2337,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2302,6 +2371,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2335,6 +2405,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2368,6 +2439,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2401,6 +2473,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2434,6 +2507,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2467,6 +2541,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2500,6 +2575,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2533,6 +2609,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2566,6 +2643,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2599,6 +2677,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2632,6 +2711,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2665,6 +2745,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2698,6 +2779,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2736,6 +2818,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_select",
@@ -2769,6 +2852,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2802,6 +2886,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2835,6 +2920,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2868,6 +2954,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2901,6 +2988,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2934,6 +3022,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -2967,6 +3056,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3000,6 +3090,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3033,6 +3124,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3066,6 +3158,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3099,6 +3192,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3132,6 +3226,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3165,6 +3260,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3198,6 +3294,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3231,6 +3328,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3264,6 +3362,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3297,6 +3396,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3330,6 +3430,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3363,6 +3464,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3396,6 +3498,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3429,6 +3532,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3462,6 +3566,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3495,6 +3600,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3528,6 +3634,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3561,6 +3668,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3594,6 +3702,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3627,6 +3736,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3660,6 +3770,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3693,6 +3804,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3726,6 +3838,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3759,6 +3872,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3792,6 +3906,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3825,6 +3940,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3858,6 +3974,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3891,6 +4008,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3924,6 +4042,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3957,6 +4076,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -3990,6 +4110,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4023,6 +4144,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4056,6 +4178,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4089,6 +4212,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4122,6 +4246,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4155,6 +4280,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4188,6 +4314,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4221,6 +4348,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4254,6 +4382,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4287,6 +4416,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4320,6 +4450,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4353,6 +4484,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4386,6 +4518,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4419,6 +4552,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4452,6 +4586,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4485,6 +4620,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4518,6 +4654,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4551,6 +4688,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4584,6 +4722,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4617,6 +4756,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4650,6 +4790,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4683,6 +4824,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4716,6 +4858,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4749,6 +4892,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4787,6 +4931,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_select",
@@ -4820,6 +4965,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4853,6 +4999,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4886,6 +5033,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4919,6 +5067,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4952,6 +5101,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -4985,6 +5135,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5018,6 +5169,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5051,6 +5203,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5084,6 +5237,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5117,6 +5271,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5150,6 +5305,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5183,6 +5339,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5216,6 +5373,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5249,6 +5407,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5282,6 +5441,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5315,6 +5475,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5348,6 +5509,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5381,6 +5543,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5414,6 +5577,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5447,6 +5611,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5480,6 +5645,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5513,6 +5679,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5546,6 +5713,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5579,6 +5747,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5612,6 +5781,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5645,6 +5815,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5678,6 +5849,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5711,6 +5883,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5744,6 +5917,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5777,6 +5951,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5810,6 +5985,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5843,6 +6019,7 @@
       }
     ],
     "tags": [
+      "configuring_access_and_security",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5876,6 +6053,7 @@
       }
     ],
     "tags": [
+      "deploying_and_implementing_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5909,6 +6087,7 @@
       }
     ],
     "tags": [
+      "ensuring_successful_operation",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5942,6 +6121,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -5975,6 +6155,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -6008,6 +6189,7 @@
       }
     ],
     "tags": [
+      "planning_and_configuring_solutions",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
@@ -6041,6 +6223,7 @@
       }
     ],
     "tags": [
+      "setting_up_a_cloud_environment",
       "gcp_associate_cloud_engineer"
     ],
     "question_choice_type": "multiple_choice",
