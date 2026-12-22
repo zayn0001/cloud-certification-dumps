@@ -1103,5 +1103,128 @@ class TestPracticeExamSyncUnit(unittest.TestCase):
         self.assertEqual(len(discarded["attempt_log"]), 2)
 
 
+class TestCloudUserSync(unittest.TestCase):
+    def test_user_id_validation_paths_and_storage_roundtrip(self):
+        self.assertEqual(storage.normalize_user_id("  Mishal_01  "), "mishal_01")
+        self.assertEqual(storage.normalize_user_id(""), "")
+        self.assertEqual(storage.user_study_state_filename("User-42"), "users/user-42.json")
+
+        for bad in ("ab", "../secret", "foo/bar", "bad id", "-leading", "_leading", "x" * 65):
+            with self.assertRaises(ValueError):
+                storage.normalize_user_id(bad)
+
+        raw_prefs = storage.build_sidebar_prefs(["Exam A"], "seed", "All", user_id="Mishal_01")
+        self.assertEqual(storage.parse_sidebar_prefs(raw_prefs, ["Exam A"])["user_id"], "mishal_01")
+
+        remote_files = {}
+
+        def fake_write(filename, data):
+            remote_files[filename] = json.loads(json.dumps(data))
+
+        def fake_load(filename):
+            return json.loads(json.dumps(remote_files.get(filename, {})))
+
+        sample_state = storage.apply_attempt_to_state(storage.default_study_state(), SAMPLE_PMLE[0], ["Right"], True)
+        with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
+            storage, "_write_json_object", side_effect=fake_write
+        ), mock.patch.object(storage, "_load_json_object", side_effect=fake_load):
+            # Missing user file returns (default, False)
+            missing_state, found = storage.load_user_study_state("ghost_user")
+            self.assertFalse(found)
+            self.assertEqual(missing_state["attempts"], {})
+
+            # Save & load by userId stores strictly under users/<uid>.json
+            storage.save_user_study_state("Mishal_01", sample_state)
+            self.assertIn("users/mishal_01.json", remote_files)
+            loaded, found = storage.load_user_study_state("mishal_01")
+            self.assertTrue(found)
+            self.assertEqual(loaded["attempts"], sample_state["attempts"])
+
+            # Other userId stays isolated
+            other, other_found = storage.load_user_study_state("alice_02")
+            self.assertFalse(other_found)
+            self.assertEqual(other["attempts"], {})
+
+    @unittest.skipUnless(HAS_STREAMLIT, "streamlit not installed in this Python environment")
+    def test_save_load_and_autosync_between_two_browsers_via_user_id(self):
+        browser_a_ls = {"raw": "{}"}
+        browser_b_ls = {"raw": "{}"}
+        active_ls = [browser_a_ls]
+        remote_files = {}
+
+        def fake_write(filename, data):
+            remote_files[filename] = json.loads(json.dumps(data))
+
+        def fake_load(filename):
+            return json.loads(json.dumps(remote_files.get(filename, {})))
+
+        import streamlit as st
+        from types import SimpleNamespace
+
+        def comp_factory(name, **comp_kwargs):
+            def mount(**call_kwargs):
+                data = call_kwargs.get("data") or {}
+                if name == "study_state_local_storage":
+                    if isinstance(data.get("write"), str):
+                        active_ls[0]["raw"] = data["write"]
+                    return SimpleNamespace(state=active_ls[0]["raw"])
+                if name == "flashcard_question_bridge":
+                    return SimpleNamespace(prefetch=None, action=None)
+                if name == "exam_timer_bridge":
+                    return SimpleNamespace(expired=None)
+                return SimpleNamespace(prefs=None)
+
+            return mount
+
+        st.cache_resource.clear()
+        try:
+            with mock.patch.object(storage, "is_configured", return_value=True), mock.patch.object(
+                storage, "load_explanations", return_value={}
+            ), mock.patch.object(
+                storage, "_write_json_object", side_effect=fake_write
+            ), mock.patch.object(
+                storage, "_load_json_object", side_effect=fake_load
+            ), mock.patch("streamlit.components.v2.component", side_effect=comp_factory):
+                # Browser A bookmarks a card, enters User ID, and clicks Save
+                at_a = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=25)
+                at_a.run()
+                self.assertFalse(at_a.exception)
+                q1 = at_a.session_state.order[at_a.session_state.index]
+                [b for b in at_a.button if b.label == "Bookmark"][0].click().run()
+                uid_input_a = [ti for ti in at_a.sidebar.text_input if ti.label == "User ID"][0]
+                uid_input_a.set_value("Mishal_Sync").run()
+                [b for b in at_a.sidebar.button if b.label == "Save"][0].click().run()
+                self.assertFalse(at_a.exception)
+                self.assertIn("users/mishal_sync.json", remote_files)
+                self.assertIn(q1["question_id"], remote_files["users/mishal_sync.json"]["bookmarks"])
+
+                # Browser B starts empty, types same User ID -> must NOT overwrite remote file before Load
+                active_ls[0] = browser_b_ls
+                at_b = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "main.py"), default_timeout=25)
+                at_b.run()
+                uid_input_b = [ti for ti in at_b.sidebar.text_input if ti.label == "User ID"][0]
+                uid_input_b.set_value("mishal_sync").run()
+                self.assertIn(q1["question_id"], remote_files["users/mishal_sync.json"]["bookmarks"])
+
+                # Browser B clicks Load -> receives Browser A's bookmark and persists to Browser B localStorage
+                [b for b in at_b.sidebar.button if b.label == "Load"][0].click().run()
+                self.assertFalse(at_b.exception)
+                self.assertIn(q1["question_id"], at_b.session_state.study_state["bookmarks"])
+                self.assertIn(q1["question_id"], storage.parse_study_state_json(browser_b_ls["raw"])["bookmarks"])
+
+                # Now that Browser B is armed, mutating a bookmark auto-syncs to users/mishal_sync.json
+                [b for b in at_b.button if "Next" in b.label][0].click().run()
+                q2 = at_b.session_state.order[at_b.session_state.index]
+                [b for b in at_b.button if b.label == "Bookmark"][0].click().run()
+                self.assertFalse(at_b.exception)
+                cloud_state = at_b.session_state["bg_cloud_sync_state"]
+                thread = cloud_state.get("thread")
+                if thread is not None:
+                    thread.join(timeout=5)
+                self.assertIn(q2["question_id"], remote_files["users/mishal_sync.json"]["bookmarks"])
+        finally:
+            st.cache_resource.clear()
+
+
 if __name__ == "__main__":
     unittest.main()

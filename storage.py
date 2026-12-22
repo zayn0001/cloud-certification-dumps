@@ -9,6 +9,7 @@ and sidebar preferences) is persisted locally in each user's browser `localStora
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
+import re
 import threading
 import time
 import urllib.error
@@ -24,6 +25,8 @@ from config import (
 
 EXPLANATIONS_FILENAME = "explanations.json"
 STUDY_STATE_FILENAME = "study_state.json"
+USERS_DIRNAME = "users"
+USER_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{2,63}$")
 MAX_ATTEMPT_LOG = 2500
 MAX_EXAM_HISTORY = 30
 _EXPLANATIONS_LOCK = threading.RLock()
@@ -380,6 +383,45 @@ def get_srs_due_qids(state: dict, now: datetime | None = None) -> set[str]:
 def load_study_state() -> dict:
     """Return a clean default study state (per-user state lives in browser localStorage)."""
     return default_study_state()
+
+
+def normalize_user_id(raw_user_id: str | None) -> str:
+    """Normalize and validate a userId safe for Supabase Storage object paths."""
+    cleaned = str(raw_user_id or "").strip().lower()
+    if not cleaned:
+        return ""
+    if not USER_ID_RE.match(cleaned):
+        raise ValueError("User ID must be 3–64 characters using letters, numbers, '-' or '_', starting with a letter or number.")
+    return cleaned
+
+
+def user_study_state_filename(user_id: str) -> str:
+    """Return the Supabase Storage relative JSON file path for a user's study data."""
+    uid = normalize_user_id(user_id)
+    if not uid:
+        raise ValueError("User ID cannot be empty.")
+    return f"{USERS_DIRNAME}/{uid}.json"
+
+
+def save_user_study_state(user_id: str, state: dict) -> dict:
+    """Save a user's normalized study state to their JSON file in Supabase Storage."""
+    if not is_configured():
+        raise RuntimeError("Supabase Storage is not configured.")
+    filename = user_study_state_filename(user_id)
+    payload = normalize_study_state(state)
+    _write_json_object(filename, payload)
+    return payload
+
+
+def load_user_study_state(user_id: str) -> tuple[dict, bool]:
+    """Load a user's study state JSON file from Supabase Storage. Returns (state, found)."""
+    if not is_configured():
+        raise RuntimeError("Supabase Storage is not configured.")
+    filename = user_study_state_filename(user_id)
+    raw = _load_json_object(filename)
+    if not raw:
+        return default_study_state(), False
+    return normalize_study_state(raw), True
 
 
 def _persist_study_state(state: dict) -> dict:
@@ -880,6 +922,13 @@ def parse_sidebar_prefs(raw_json: str | None, valid_sections: list[str]) -> dict
         out["question_number"] = qnum
     if parsed.get("study_order") in VALID_STUDY_ORDERS:
         out["study_order"] = parsed["study_order"]
+    if isinstance(parsed.get("user_id"), str):
+        try:
+            uid = normalize_user_id(parsed["user_id"])
+            if uid:
+                out["user_id"] = uid
+        except ValueError:
+            pass
     return out
 
 
@@ -889,6 +938,7 @@ def build_sidebar_prefs(
     status_filter: str,
     question_number: int = 1,
     study_order: str | None = None,
+    user_id: str | None = None,
 ) -> str:
     """Serialize current sidebar settings as JSON for browser localStorage."""
     payload: dict = {
@@ -899,4 +949,11 @@ def build_sidebar_prefs(
     }
     if study_order in VALID_STUDY_ORDERS and study_order != VALID_STUDY_ORDERS[0]:
         payload["study_order"] = study_order
+    if user_id:
+        try:
+            uid = normalize_user_id(user_id)
+            if uid:
+                payload["user_id"] = uid
+        except ValueError:
+            pass
     return json.dumps(payload, ensure_ascii=False)

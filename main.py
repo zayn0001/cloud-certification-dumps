@@ -351,8 +351,23 @@ def _apply_explanation_job_result(res: dict, target_question: dict) -> bool:
 
 
 def _commit_completed_background_jobs(questions_list: list[dict] | None = None) -> bool:
-    """Harvest completed background explanation and attempt threads into session state."""
+    """Harvest completed background explanation, attempt, and cloud-sync threads into session state."""
     changed = False
+    cloud_state = st.session_state.get("bg_cloud_sync_state")
+    if cloud_state is not None:
+        with cloud_state["lock"]:
+            cloud_err = cloud_state.get("error")
+            if cloud_err:
+                cloud_state["error"] = None
+            saved_notice = cloud_state.get("last_saved_notice")
+            if saved_notice:
+                cloud_state["last_saved_notice"] = None
+        if cloud_err:
+            st.session_state.storage_error = cloud_err
+            changed = True
+        if saved_notice:
+            st.session_state["cloud_last_saved"] = saved_notice
+
     attempt_jobs = st.session_state.get("bg_attempt_jobs")
     if attempt_jobs:
         done_attempt_qids = [aqid for aqid, ajob in list(attempt_jobs.items()) if ajob.get("done")]
@@ -1815,6 +1830,193 @@ export default function(component) {
     )
 
 
+def _flush_background_cloud_sync() -> None:
+    """Wait briefly for any in-flight Supabase user-file upload before manual Save/Load."""
+    cloud_state = st.session_state.get("bg_cloud_sync_state")
+    if cloud_state is None:
+        return
+    with cloud_state["lock"]:
+        thread = cloud_state.get("thread")
+    if thread is not None and thread.is_alive():
+        thread.join(timeout=10)
+    with cloud_state["lock"]:
+        if cloud_state.get("error"):
+            st.session_state.storage_error = cloud_state["error"]
+            cloud_state["error"] = None
+
+
+def _get_validated_cloud_user_id() -> tuple[str, str | None]:
+    raw = str(st.session_state.get("cloud_user_id_input") or "")
+    try:
+        return storage.normalize_user_id(raw), None
+    except ValueError as e:
+        return "", str(e)
+
+
+def _start_background_cloud_user_save(user_id: str, study_state: dict, serialized_json: str) -> None:
+    """Upload the user's study_state JSON file to Supabase Storage asynchronously, coalescing rapid updates."""
+    cloud_state = st.session_state.get("bg_cloud_sync_state")
+    if cloud_state is None:
+        cloud_state = {
+            "lock": threading.Lock(),
+            "running": False,
+            "pending": None,
+            "thread": None,
+            "error": None,
+            "last_saved_notice": None,
+        }
+        st.session_state["bg_cloud_sync_state"] = cloud_state
+
+    snapshot = copy.deepcopy(study_state)
+    with cloud_state["lock"]:
+        cloud_state["pending"] = (user_id, snapshot)
+        if cloud_state["running"]:
+            st.session_state["_cloud_synced_payload"] = serialized_json
+            return
+        cloud_state["running"] = True
+
+    def _worker() -> None:
+        while True:
+            with cloud_state["lock"]:
+                item = cloud_state["pending"]
+                cloud_state["pending"] = None
+                if item is None:
+                    cloud_state["running"] = False
+                    return
+            target_uid, target_state = item
+            try:
+                storage.save_user_study_state(target_uid, target_state)
+                with cloud_state["lock"]:
+                    cloud_state["error"] = None
+                    cloud_state["last_saved_notice"] = f"users/{target_uid}.json"
+            except Exception as exc:
+                with cloud_state["lock"]:
+                    cloud_state["error"] = str(exc)
+
+    thread = threading.Thread(target=_worker, daemon=True)
+    with cloud_state["lock"]:
+        cloud_state["thread"] = thread
+    st.session_state["_cloud_synced_payload"] = serialized_json
+    thread.start()
+
+
+def _maybe_auto_sync_cloud_user(study_state: dict, serialized_json: str | None) -> None:
+    """Auto-upload mutations to Supabase Storage when a valid User ID is armed and configured."""
+    if not serialized_json or not storage.is_configured():
+        return
+    if not st.session_state.get("study_state_dirty"):
+        return
+    uid, err = _get_validated_cloud_user_id()
+    if err or not uid:
+        return
+    if st.session_state.get("cloud_sync_armed_uid") != uid:
+        return
+    if st.session_state.get("_cloud_synced_payload") == serialized_json:
+        return
+    _start_background_cloud_user_save(uid, study_state, serialized_json)
+
+
+def _render_cloud_sync_section(study_state: dict, questions_by_id: dict[str, dict]) -> None:
+    """Render sidebar User ID controls to save/load per-user study data as a Supabase Storage JSON file."""
+    _, uid_err = _get_validated_cloud_user_id()
+    notice = st.session_state.get("cloud_sync_notice")
+    expanded = bool(notice or uid_err or st.session_state.get("_cloud_sync_expanded"))
+
+    with st.expander("☁️ Cloud Sync (User ID)", expanded=expanded):
+        st.caption("Optional: enter a unique User ID to save and load your progress from a file in Supabase Storage (`users/<id>.json`).")
+        st.text_input(
+            "User ID",
+            placeholder="e.g. mishal_01",
+            key="cloud_user_id_input",
+            help="3–64 characters: letters, numbers, '-' or '_'. Explanations remain shared across all users.",
+        )
+        uid, uid_err = _get_validated_cloud_user_id()
+        configured = storage.is_configured()
+        if not configured:
+            st.caption("Supabase Storage is not configured in this environment.")
+        elif uid_err:
+            st.warning(uid_err)
+        elif uid:
+            if st.session_state.get("cloud_sync_armed_uid") == uid:
+                last_file = st.session_state.get("cloud_last_saved") or f"users/{uid}.json"
+                st.caption(f"Auto-sync active → `{last_file}`")
+            else:
+                st.caption(f"File: `users/{uid}.json` — click **Load** to restore or **Save** to upload & enable auto-sync.")
+
+        b_save, b_load = st.columns(2)
+        disabled = (not configured) or (not uid) or bool(uid_err)
+        if b_save.button("Save", icon=":material/cloud_upload:", key="cloud_sync_save", disabled=disabled, width="stretch"):
+            _flush_background_saves()
+            _flush_background_cloud_sync()
+            try:
+                latest_state = get_study_state()
+                saved = storage.save_user_study_state(uid, latest_state)
+                st.session_state["cloud_sync_armed_uid"] = uid
+                st.session_state["_cloud_synced_payload"] = storage.build_study_state_json(saved)
+                st.session_state["cloud_last_saved"] = f"users/{uid}.json"
+                st.session_state["cloud_sync_notice"] = (
+                    "success",
+                    f"Saved {len(saved.get('attempts') or {})} answered question(s) to `users/{uid}.json`.",
+                )
+                st.session_state["_cloud_sync_expanded"] = True
+                st.session_state.pop("storage_error", None)
+                st.rerun()
+            except Exception as exc:
+                st.session_state["cloud_sync_notice"] = ("error", f"Cloud save failed: {exc}")
+                st.session_state["_cloud_sync_expanded"] = True
+                st.rerun()
+
+        if b_load.button("Load", icon=":material/cloud_download:", key="cloud_sync_load", disabled=disabled, width="stretch"):
+            _flush_background_saves()
+            _flush_background_cloud_sync()
+            try:
+                loaded_state, found = storage.load_user_study_state(uid)
+                if not found:
+                    st.session_state["cloud_sync_notice"] = (
+                        "info",
+                        f"No saved file found for `{uid}` yet. Click **Save** to upload your current progress.",
+                    )
+                    st.session_state["_cloud_sync_expanded"] = True
+                    st.rerun()
+                else:
+                    if questions_by_id:
+                        storage.apply_answer_overrides_to_questions(
+                            list(questions_by_id.values()),
+                            loaded_state.get("answer_overrides"),
+                        )
+                        loaded_state, _ = storage.sync_exam_answers_to_attempts(loaded_state, questions_by_id)
+                    st.session_state["study_state"] = loaded_state
+                    st.session_state["study_state_hydrated"] = True
+                    st.session_state["study_state_dirty"] = False
+                    st.session_state["cloud_sync_armed_uid"] = uid
+                    st.session_state["_cloud_synced_payload"] = storage.build_study_state_json(loaded_state)
+                    st.session_state["cloud_last_saved"] = f"users/{uid}.json"
+                    st.session_state.pop("_study_state_json_cache", None)
+                    st.session_state.pop("state_key", None)
+                    st.session_state.pop("storage_error", None)
+                    _bump_version("_study_ver")
+                    st.session_state["cloud_sync_notice"] = (
+                        "success",
+                        f"Loaded {len(loaded_state.get('attempts') or {})} answered question(s) from `users/{uid}.json`.",
+                    )
+                    st.session_state["_cloud_sync_expanded"] = True
+                    st.rerun()
+            except Exception as exc:
+                st.session_state["cloud_sync_notice"] = ("error", f"Cloud load failed: {exc}")
+                st.session_state["_cloud_sync_expanded"] = True
+                st.rerun()
+
+        active_notice = st.session_state.pop("cloud_sync_notice", None)
+        if active_notice:
+            level, msg = active_notice
+            if level == "success":
+                st.success(msg)
+            elif level == "info":
+                st.info(msg)
+            else:
+                st.error(msg)
+
+
 def _sync_study_state_with_local_storage(questions_by_id: dict[str, dict] | None = None) -> dict:
     """Hydrate per-user study state from browser localStorage on initial load and persist changes."""
     if "study_state" not in st.session_state:
@@ -1847,6 +2049,7 @@ def _sync_study_state_with_local_storage(questions_by_id: dict[str, dict] | None
         else:
             write_payload = storage.build_study_state_json(st.session_state.study_state)
             st.session_state["_study_state_json_cache"] = (ver, write_payload)
+        _maybe_auto_sync_cloud_user(st.session_state.study_state, write_payload)
 
     comp = _get_study_state_storage_component()
     res = comp(
@@ -1935,6 +2138,8 @@ def _sync_sidebar_prefs_with_local_storage(sections: list[str]) -> None:
         st.session_state["fc_study_order"] = storage.VALID_STUDY_ORDERS[0]
     if "fc_search_query" not in st.session_state:
         st.session_state["fc_search_query"] = ""
+    if "cloud_user_id_input" not in st.session_state:
+        st.session_state["cloud_user_id_input"] = ""
 
     current_tuple = (
         list(st.session_state["selected_sections_widget"]),
@@ -1952,6 +2157,7 @@ def _sync_sidebar_prefs_with_local_storage(sections: list[str]) -> None:
         and not st.session_state.get("pending_restore_question_number")
     )
     effective_qnum = 1 if will_reset_index else (st.session_state.get("index", 0) + 1)
+    saved_uid, _ = _get_validated_cloud_user_id()
     write_payload = (
         storage.build_sidebar_prefs(
             st.session_state["selected_sections_widget"],
@@ -1959,6 +2165,7 @@ def _sync_sidebar_prefs_with_local_storage(sections: list[str]) -> None:
             st.session_state["flashcard_status_filter"],
             question_number=effective_qnum,
             study_order=st.session_state.get("fc_study_order"),
+            user_id=saved_uid,
         )
         if hydrated
         else None
@@ -1990,6 +2197,10 @@ def _sync_sidebar_prefs_with_local_storage(sections: list[str]) -> None:
         if "study_order" in parsed and parsed["study_order"] != st.session_state.get("fc_study_order"):
             st.session_state["fc_study_order"] = parsed["study_order"]
             changed = True
+        if "user_id" in parsed and parsed["user_id"] != st.session_state.get("cloud_user_id_input"):
+            st.session_state["cloud_user_id_input"] = parsed["user_id"]
+            st.session_state["cloud_sync_armed_uid"] = parsed["user_id"]
+            changed = True
         if "question_number" in parsed and parsed["question_number"] > 1:
             st.session_state["pending_restore_question_number"] = parsed["question_number"]
             st.session_state["index"] = parsed["question_number"] - 1
@@ -2002,6 +2213,7 @@ questions = load_questions()
 if not questions:
     st.error("No question files found in `data/`.")
     st.stop()
+questions_by_id = {q["question_id"]: q for q in questions}
 
 explanations = get_explanations()
 if _commit_completed_background_jobs(questions):
@@ -2015,7 +2227,7 @@ with st.sidebar:
     st.title("🧠 Cert Flashcards")
     sections = sorted({q["section_name"] for q in questions})
     _sync_sidebar_prefs_with_local_storage(sections)
-    _sync_study_state_with_local_storage({q["question_id"]: q for q in questions})
+    _sync_study_state_with_local_storage(questions_by_id)
     selected_sections = st.multiselect(
         "Exam",
         sections,
@@ -2070,9 +2282,15 @@ if st.session_state.get("storage_error"):
     st.warning(f"Supabase Storage sync issue: {st.session_state.storage_error}")
 
 def _render_storage_footer(attempts: dict, cheat_cards: list, explanations: dict) -> None:
+    uid, uid_err = _get_validated_cloud_user_id()
+    cloud_tag = (
+        f" · ☁️ user: `{uid}`"
+        if storage.is_configured() and uid and not uid_err and st.session_state.get("cloud_sync_armed_uid") == uid
+        else ""
+    )
     if storage.is_configured():
         st.caption(
-            f"💾 Browser local · {len(attempts)} answered · {len(cheat_cards)} cheat cards · "
+            f"💾 Browser local{cloud_tag} · {len(attempts)} answered · {len(cheat_cards)} cheat cards · "
             f"☁️ {len(explanations)} shared explanations"
         )
     else:
@@ -2082,6 +2300,7 @@ def _render_storage_footer(attempts: dict, cheat_cards: list, explanations: dict
 if active_page != "Flashcards":
     with st.sidebar:
         st.divider()
+        _render_cloud_sync_section(study_state, questions_by_id)
         _render_storage_footer(attempts, cheat_cards, explanations)
 
 if active_page == "Explanations":
@@ -2203,6 +2422,7 @@ total = len(order)
 if total == 0:
     with st.sidebar:
         st.divider()
+        _render_cloud_sync_section(study_state, questions_by_id)
         _render_storage_footer(attempts, cheat_cards, explanations)
     st.info(f"No questions match '{status_filter}'" + (f" / '{domain_filter}'" if domain_filter != "All domains" else "") + (f" / '{search_query}'" if search_query else "") + ". Adjust filters above or in the sidebar.")
     st.stop()
@@ -2270,6 +2490,7 @@ with st.sidebar:
             st.rerun()
 
     st.divider()
+    _render_cloud_sync_section(study_state, questions_by_id)
     _render_storage_footer(attempts, cheat_cards, explanations)
 
 # ------------------------------------------------
